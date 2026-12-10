@@ -14,6 +14,7 @@ Come per i resoconti: rileggi il database della verifica (`domande`, `valutazion
 - Tre-cinque frasi, una per riga (ogni riga diventa un paragrafo in Moodle). Nell'ordine: che cosa è andato bene, con gli esercizi (T1, E2…); che cosa ha fatto perdere punti, per competenza (le stesse della griglia: conoscenze teoriche, lettura del codice, individuazione degli errori, scrittura del codice); una o due cose da riprendere, concrete.
 - Gli errori ricorrenti valgono più dei singoli: «in due esercizi stampi il risultato invece di restituirlo con `return`».
 - Il codice tra apici inversi, come nei commenti delle domande; niente blocchi lunghi.
+- Come nei commenti delle domande, ogni frase fa capire se parla di ciò che lo studente ha fatto o di ciò che serviva («hai stampato il risultato», «il risultato va restituito con `return`»): `criteri.md`, «Che cosa hai scritto e che cosa serve».
 - Niente ipotesi sulle cause («forse non hai studiato», «probabilmente il tempo»), niente confronti con la classe o con altri studenti, niente riferimenti alle somiglianze tra le risposte (sono decisioni del docente, non del feedback). Niente aggettivi o participi che attribuiscano un genere: si parla della prova o delle azioni («la prova si ferma a metà dell'E2», «hai lasciato vuoto il D1»).
 - Per gli studenti PDP non si nomina il PDP: la riduzione la mostra la griglia («Riduzione dei contenuti per PDP: tolti …»). Il feedback parla solo degli esercizi che ha svolto.
 - Domande lasciate vuote: si dicono, senza giudizio, e diventano una delle cose da riprendere.

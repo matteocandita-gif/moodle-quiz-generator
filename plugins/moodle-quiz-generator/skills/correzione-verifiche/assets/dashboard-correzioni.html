@@ -24,6 +24,8 @@ body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:1
 .wrap{max-width:1100px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 60px}
 h1{font-family:var(--f-display);font-size:1.6rem;margin:0;text-wrap:balance}
 .sub{color:var(--muted);margin:4px 0 0}
+.chat{color:var(--muted);margin:4px 0 0;font-size:.92em}
+.chat a{color:inherit}
 header.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
 .stato{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .indietro{font:inherit;font-size:.85rem;background:none;border:0;color:var(--accent);cursor:pointer;padding:0;margin-bottom:6px}
@@ -255,6 +257,7 @@ details.somi-scartate summary{cursor:pointer;color:var(--muted);font-size:.9rem;
       <button class="indietro" id="indietro" hidden>← Tutte le verifiche</button>
       <h1 id="titolo">Correzione verifiche</h1>
       <p class="sub" id="sottotitolo">Le verifiche da correggere, con le proposte di punteggio e commento da riportare in Moodle.</p>
+      <p class="chat" id="chatVer" hidden></p>
     </div>
     <div class="stato" id="stato">Caricamento…</div>
   </header>
@@ -581,7 +584,7 @@ details.somi-scartate summary{cursor:pointer;color:var(--muted);font-size:.9rem;
 /* incluso: griglia.js — fine */
 </script>
 <script>
-const VERSIONE_PAGINA="1.7.0"; /* alzala a ogni modifica della pagina: la skill propone l'aggiornamento */
+const VERSIONE_PAGINA="1.8.0"; /* alzala a ogni modifica della pagina: la skill propone l'aggiornamento */
 const DISCLAIMER_STD = "Il seguente feedback è stato scritto con l'aiuto di una IA generativa. La valutazione è stata svolta dal docente.";
 const st = { nuova:false, verifiche:{}, vid:null, domande:{}, val:{}, res:{}, resClasse:null, fb:{}, fbEsiste:false, somi:null, vista:"domanda", ordine:1, tab:null, stud:null, soloMoodle:false, nascondiRisp:false, db:null, unsub:[] };
 const $ = s => document.querySelector(s);
@@ -873,7 +876,22 @@ ${dove}</div>
 }
 
 /* ---------- elenco delle verifiche ---------- */
+/* Le chat con Claude che hanno lavorato sulla verifica: le scrive Claude nel campo chat della verifica
+   ([{url, quando, cosa}]); la pagina le mostra soltanto, dalla più recente, sotto il titolo */
+function chatVerifica(v){
+  const l = (Array.isArray(v?.chat) ? v.chat : []).filter(c => c && typeof c.url === "string" && /^https:\/\/claude\.ai\/[A-Za-z0-9_\/-]+$/.test(c.url))
+    .sort((a,b) => String(b.quando||"").localeCompare(String(a.quando||"")));
+  const el = $("#chatVer");
+  if (!l.length) { el.hidden = true; el.innerHTML = ""; return; }
+  el.innerHTML = (l.length === 1 ? "Chat della correzione: " : "Chat della correzione, dalla più recente: ") + l.map(c => {
+    const d = /^\d{4}-\d{2}-\d{2}/.test(String(c.quando||"")) ? String(c.quando).slice(0,10).split("-").reverse().join("/") : "";
+    return `<a href="${esc(c.url)}" target="_blank" rel="noopener" title="Apri la chat in una nuova scheda">${d ? "chat del " + esc(d) : "chat"} ↗</a>${c.cosa ? " (" + esc(String(c.cosa)) + ")" : ""}`;
+  }).join(" · ");
+  el.hidden = false;
+}
+
 function renderElenco(){
+  chatVerifica(null);
   $("#indietro").hidden = true; $("#comandi").hidden = true; $("#tabs").hidden = true;
   $("#titolo").textContent = "Correzione verifiche";
   $("#sottotitolo").textContent = "Le verifiche da correggere, con le proposte di punteggio e commento da riportare in Moodle.";
@@ -2051,6 +2069,7 @@ function uniscitabella(html){
   return null;
 }
 function renderNuova(){
+  chatVerifica(null);
   $("#indietro").hidden = false; $("#comandi").hidden = true; $("#tabs").hidden = true;
   $("#titolo").textContent = "Nuova correzione"; $("#sottotitolo").textContent = "L'Excel con i nomi resta nel tuo browser: si salvano solo sigle, domande e risposte.";
   $("#stato").textContent = "";
@@ -2126,6 +2145,7 @@ function render(){
   $("#ordine").textContent = st.ordine === 1 ? "A → Z" : "Z → A";
   $("#titolo").textContent = v.titolo || st.vid;
   $("#sottotitolo").textContent = (v.sottotitolo ? v.sottotitolo + " · " : "") + "ordine di cognome, come in Valutazione manuale";
+  chatVerifica(v);
   document.querySelectorAll("#viste button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.vista === st.vista)));
   if (!Object.keys(st.domande).length) { $("#tabs").hidden = true; return; }
   if (!st.tab || !st.domande[st.tab] || isNota(st.domande[st.tab])) st.tab = domOrd()[0]?.id || null;
