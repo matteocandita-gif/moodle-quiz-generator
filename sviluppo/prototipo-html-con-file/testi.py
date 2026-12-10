@@ -377,8 +377,9 @@ DESCRIZIONE_CSS_CON_TEST = "\n".join([
     "scegliere nella domanda il linguaggio dell'editor html.</p>",
     "<p><strong>Controllo visibile o nascosto</strong>: con il pulsante Verifica e i risultati dei test visibili "
     "lo studente corregge da solo; con Verifica nascosto (" + m("Nascondi Verifica") + ") e "
-    + m("Mostra feedback: Forza nascondi") + " il punteggio si calcola alla consegna senza mostrare i controlli, "
-    "come in una verifica.</p>",
+    + m("Mostra feedback: Mostra sempre") + " lo studente non vede i controlli durante la prova e il punteggio "
+    "si calcola alla consegna; i controlli li vede quando può aprire la revisione del tentativo, e il docente li "
+    "vede sempre in correzione. Non usare " + m("Forza nascondi") + ": nasconde i controlli anche al docente.</p>",
     "<p>Ogni test è un requisito: nel campo <em>Test</em> una funzione di controllo, in <em>Output atteso</em> "
     + m("OK") + ", in <em>Extra</em> la frase che lo studente vede nella colonna «Controllo». Le funzioni sono "
     "quelle descritte nel prototipo html_con_file; quelle sui file della cartella del sito qui non servono.</p>",

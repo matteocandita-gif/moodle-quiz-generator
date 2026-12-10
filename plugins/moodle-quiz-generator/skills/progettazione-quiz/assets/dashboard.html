@@ -1642,7 +1642,7 @@ function renderHeader(){
   ["home","scaletta","dettaglio"].forEach(function(v){$("#tab-"+v).setAttribute("aria-selected",(S.view===v||(v==="home"&&S.view==="nuovo"))?"true":"false");});
 }
 /* ------------------------------------------------------------------ vista iniziale e nuovo quiz */
-const VERSIONE_PAGINA="0.8.3";
+const VERSIONE_PAGINA="0.8.4";
 const PERCORSO_IMPOSTAZIONI="impostazioni/avvio";
 /* depositi delle domande (banche qbank dei corsi deposito): li scrive Claude leggendo un backup */
 const PERCORSO_DEPOSITI="impostazioni/depositi";
@@ -1795,10 +1795,33 @@ function impostazioniHTML(){
   return '<details class="panel" id="imp"'+(S.impOpen?" open":"")+'><summary>Impostazioni '+(t?tag("ok","check","avvio automatico attivo"):tag("plain","info","avvio automatico non configurato"))+ico("chev","chev")+'</summary><div class="panel-body">'+
     "<p>«Inizia» avvia la sessione di Claude con un'attività programmata del tuo account, che Claude crea quando installa la dashboard. Senza, «Inizia» salva il quiz e ti dà una frase da incollare in chat.</p>"+
     '<label class="fld wide"><span>Id dell\'attività «Avvia quiz dalla dashboard»</span><input class="ctl mono" id="impTrigger" value="'+esc(S.impBozza!=null?S.impBozza:t)+'" placeholder="trig_…" spellcheck="false"></label>'+
+    aiutiEditorHTML()+
     '<h3 style="font-size:14px;margin:16px 0 4px">Depositi delle domande</h3>'+
     (depositiNoti().length?'<ul style="margin:0 0 10px;padding-left:1.2em">'+depositiNoti().map(function(d){const n=(d.categorie||[]).length;return "<li><strong>"+esc(d.nome||d.id)+"</strong>"+(d.corso&&d.corso!==d.nome?" · corso «"+esc(d.corso)+"»":"")+" · "+n+(n===1?" categoria nota":" categorie note")+"</li>";}).join("")+"</ul>":"<p class=\"muted\">Nessun deposito registrato.</p>")+
     "<p class=\"hint\">Per mandare le domande direttamente nella banca di un deposito, manda a Claude il backup di un quiz che usa quella banca: registra il deposito e le sue categorie. Quando crei o sposti categorie nel deposito, rimanda un backup per aggiornarle.</p>"+
     '<div class="actrow"><button class="btn" data-act="salva-imp">Salva</button><span class="hint">Versione della pagina '+esc(VERSIONE_PAGINA)+(S.imp&&S.imp.versione&&S.imp.versione!==VERSIONE_PAGINA?" · impostazioni scritte con la "+esc(S.imp.versione):"")+"</span></div></div></details>";
+}
+/* ---- aiuti dell'editor del sito (documento impostazioni/editor: {verifiche: [...], esercitazioni: [...]}): li usa la
+   parte 2 per le domande «Sito con l'editor» e «Sito PHP con l'editor» senza «aiuti:» nella riga. Una chiave assente
+   vuol dire «non ancora scelto»: vale la chiusura dei tag e Claude chiede la preferenza alla prima domanda con l'editor */
+const AIUTI_EDITOR=[["chiusura","Chiusura dei tag","tag, virgolette e parentesi si chiudono da soli"],["completamento","Completamento","proposte di tag, attributi e proprietà mentre si scrive"],["errori","Errori nel margine","errori di sintassi segnati accanto al codice"]];
+const AIUTI_TIPI=[["verifiche","Verifiche"],["esercitazioni","Esercitazioni e altri quiz"]];
+function aiutiScelti(tipo){const e=(S.impScarico||{}).editor||{};return Array.isArray(e[tipo])?e[tipo]:null;}
+function aiutiEditorHTML(){
+  return '<h3 style="font-size:14px;margin:16px 0 4px">Aiuti dell\'editor del sito (HTML e PHP)</h3>'+
+    '<p class="muted" style="margin:0 0 6px">Valgono per le domande «Sito con l\'editor» e «Sito PHP con l\'editor», quando nella traccia di una domanda non si sceglie altro. Si salvano subito.</p>'+
+    AIUTI_TIPI.map(function(tp){
+      const sc=aiutiScelti(tp[0]),att=sc||["chiusura"];
+      return '<div class="fld wide"><span>'+esc(tp[1])+(sc?"":' <span class="muted">· non ancora scelto: per ora la chiusura dei tag, Claude te lo chiede alla prima domanda con l\'editor</span>')+"</span><div>"+
+        AIUTI_EDITOR.map(function(a){return '<label class="chk" style="display:inline-flex;margin:4px 16px 4px 0" title="'+esc(a[2])+'"><input type="checkbox" data-aiuto="'+tp[0]+'" value="'+a[0]+'"'+(att.indexOf(a[0])>=0?" checked":"")+"> "+esc(a[1])+"</label>";}).join(" ")+
+        "</div></div>";
+    }).join("");
+}
+function salvaAiuti(tipo){
+  if(!S.db)return;
+  const scelti=Array.prototype.slice.call(document.querySelectorAll('input[data-aiuto="'+tipo+'"]')).filter(function(x){return x.checked;}).map(function(x){return x.value;});
+  const doc=Object.assign({},(S.impScarico||{}).editor||{});doc[tipo]=scelti;doc.aggiornato=new Date().toISOString();
+  S.db.doc("impostazioni/editor").set(doc).then(function(){toast("Aiuti dell'editor salvati: "+(scelti.length?scelti.map(function(x){return (AIUTI_EDITOR.find(function(a){return a[0]===x;})||[x,x])[1].toLowerCase();}).join(", "):"nessuno")+".");},function(e){toast("Non sono riuscito a salvare"+(e&&e.code?" ("+e.code+")":"")+".",true);});
 }
 function nuovoHTML(){
   const n=S.nuovo||(S.nuovo=nuovoVuoto()),ver=n.tipoQuiz==="V"||n.tipoQuiz==="VT";
@@ -1904,7 +1927,7 @@ function chatHTML(q){
 }
 /* ---- scarico: il quiz in un solo file (quiz, righe, impostazioni), per le chat in cui Claude non può salvare
    il database su file. Lo legge genera_quiz.py di materiali-moodle (spacchetta_quiz.py) */
-const IMPOSTAZIONI_SCARICO=["depositi","seb","note","pdp"];
+const IMPOSTAZIONI_SCARICO=["depositi","seb","note","pdp","editor"];
 function pacchettoQuiz(q,rows,imp,quando){
   return {formato:"bozze-dei-quiz",versione:1,pagina:VERSIONE_PAGINA,scaricato:quando,quiz:Object.assign({},q),
     domande:rows.map(function(r){return Object.assign({},r);}),impostazioni:imp||{}};
@@ -2551,6 +2574,7 @@ main.addEventListener("input",function(e){
 });
 main.addEventListener("change",function(e){
   const t=e.target;
+  if(t.dataset.aiuto)return void salvaAiuti(t.dataset.aiuto);
   if(t.dataset.grp){
     let v=t.dataset.t==="b"?t.checked:t.value;
     if(t.dataset.t==="n")v=Math.max(0,num(v));
@@ -2643,7 +2667,7 @@ async function init(){
     S.ready=true;selectQuiz();render();
   },function(err){if(err&&err.code==="revoked")S.error="revoked";else toast("Non riesco a leggere i quiz.",true);render();});
   S.impScarico={};
-  IMPOSTAZIONI_SCARICO.forEach(function(n){db.doc("impostazioni/"+n).onSnapshot(function(snap){if(snap.exists)S.impScarico[n]=snap.data()||{};else delete S.impScarico[n];},function(){});});
+  IMPOSTAZIONI_SCARICO.forEach(function(n){db.doc("impostazioni/"+n).onSnapshot(function(snap){if(snap.exists)S.impScarico[n]=snap.data()||{};else delete S.impScarico[n];if(n==="editor")render();},function(){});});
   window.claude.use("downloads").then(function(dl){if(dl&&dl.save){S.downloads=dl;render();}},function(){});
   try{const c=await window.claude.use("comments");if(c&&c.openComposer){S.comments=c;render();}}catch(e){}
 }

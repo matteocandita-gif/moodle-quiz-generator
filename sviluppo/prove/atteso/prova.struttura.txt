@@ -2133,7 +2133,7 @@ FakeDB::configure(['user' => 'root', 'password' => '', 'database' => 'biblioteca
     <templateparamsevald>{}</templateparamsevald>
     <twigall>0</twigall>
     <uiplugin>html_sito</uiplugin>
-    <uiparameters></uiparameters>
+    <uiparameters>{"chiusura_automatica": true}</uiparameters>
     <attachments>0</attachments>
     <attachmentsrequired>0</attachmentsrequired>
     <maxfilesize>10240</maxfilesize>
@@ -2245,7 +2245,7 @@ FakeDB::configure(['user' => 'root', 'password' => '', 'database' => 'biblioteca
     <maxfilesize>10240</maxfilesize>
     <filenamesregex></filenamesregex>
     <filenamesexplain></filenamesexplain>
-    <displayfeedback>2</displayfeedback>
+    <displayfeedback>1</displayfeedback>
     <giveupallowed>0</giveupallowed>
     <prototypeextra></prototypeextra>
     <testcases>
@@ -2795,7 +2795,7 @@ if ($eta &gt;= 18) {
     <templateparamsevald>{}</templateparamsevald>
     <twigall>0</twigall>
     <uiplugin>html_sito</uiplugin>
-    <uiparameters></uiparameters>
+    <uiparameters>{"chiusura_automatica": true}</uiparameters>
     <attachments>0</attachments>
     <attachmentsrequired>0</attachmentsrequired>
     <maxfilesize>10240</maxfilesize>

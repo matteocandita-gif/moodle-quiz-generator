@@ -405,6 +405,22 @@ def depositi(export):
     return (d.get("data", d) or {}).get("depositi", [])
 
 
+# Aiuti dell'editor del sito scelti dal docente (documento impostazioni/editor della dashboard): si usano quando la riga
+# non ha «aiuti:». main() li legge dall'esportazione; None = il docente non ha ancora scelto.
+AIUTI_PREFERITI = {}
+AIUTI_PREDEFINITI = ["chiusura"]
+
+
+def aiuti_editor(export):
+    """Aiuti preferiti del docente: {"verifiche": [...], "esercitazioni": [...]} (chiave assente: non ancora scelto)."""
+    p = os.path.join(export, "impostazioni", "editor.json")
+    if not os.path.exists(p):
+        return {}
+    d = json.load(open(p, encoding="utf-8"))
+    d = d.get("data", d) or {}
+    return {k: d[k] for k in ("verifiche", "esercitazioni") if isinstance(d.get(k), list)}
+
+
 def nome_moodle(quiz, r):
     tipo, pre = CATALOGO.get(r.get("tipologia"), ("", PREFISSI_CR.get(r.get("tipologia"), "")))
     if r.get("tipologia") == "paginablocco" and quiz.get("tipoQuiz") in TIPI_RIPASSO:
@@ -834,14 +850,13 @@ OPZIONI_CONTROLLO = {"risposta": ("css", "html"), "controllo": ("visibile", "nas
 
 def feedback_coderunner(quiz, nascosto):
     """Il «Mostra feedback» di CodeRunner (displayfeedback) per i controlli visibili o nascosti.
-    Visibili: 1, Forza mostra. Nascosti in una verifica: 0, Impostato dal quiz. Il preset «verifica» spegne già il
-    feedback specifico per gli studenti, e il docente in revisione e in Valutazione manuale vede la tabella dei
-    controlli; alla restituzione la mostra agli studenti accendendo il feedback specifico nelle opzioni di revisione.
-    Con 2, Forza nascondi, CodeRunner toglie la tabella a chiunque guardi il tentativo, docente compreso.
-    Nascosti fuori da una verifica: 2, perché lì la revisione mostra il feedback specifico."""
-    if not nascosto:
-        return "1"
-    return "0" if quiz.get("tipoQuiz") in ("V", "VT") else "2"
+    Sempre 1, Forza mostra («Mostra sempre»), visibili o nascosti, in tutti i tipi di quiz (decisione dell'autore,
+    10/12/2026, provata in Moodle): con il controllo nascosto il pulsante Verifica non c'è (hidecheck), quindi durante
+    il tentativo lo studente non vede i controlli; dopo la consegna li vede quando può aprire la revisione del
+    tentativo, senza dover accendere il feedback specifico (che varrebbe per tutte le domande del quiz); il docente li
+    vede sempre in correzione. Mai 0, Impostato dal quiz, per lo stesso motivo, e mai 2, Forza nascondi, che toglie la
+    tabella dei controlli anche al docente."""
+    return "1"
 
 
 def db_sqlite(nome, sql):
@@ -1163,14 +1178,24 @@ def specifica_sito(quiz, r):
     if (p_files or p_cartelle or p_immagini) and (verifica or tipologia == "consegna_php"):
         raise ValueError("il sito di partenza (=== partenza …) non va nelle verifiche (niente codice di partenza) né "
                          "nelle consegne PHP (lo studente carica il suo .zip)")
-    aiuti = [x.strip().lower() for x in re.split(r"[,;\s]+", opzioni.get("aiuti", "")) if x.strip()]
+    if "aiuti" in opzioni:
+        aiuti = [x.strip().lower() for x in re.split(r"[,;\s]+", opzioni.get("aiuti", "")) if x.strip()]
+    elif tipologia == "consegna_php":
+        aiuti = []   # senza editor: gli aiuti non servono
+    else:
+        # niente «aiuti:» nella riga: la preferenza del docente per verifiche o esercitazioni, altrimenti la chiusura
+        aiuti = AIUTI_PREFERITI.get("verifiche" if verifica else "esercitazioni")
+        if aiuti is None:
+            aiuti = list(AIUTI_PREDEFINITI)
+        aiuti = [str(x).strip().lower() for x in aiuti if str(x).strip()]
     if aiuti in (["nessuno"], []):
         aiuti = []
     elif aiuti == ["tutti"]:
         aiuti = list(AIUTI_SITO)
     elif any(x not in AIUTI_SITO for x in aiuti):
-        raise ValueError("«aiuti: %s» non valido: nessuno, tutti, oppure chiusura, completamento, errori"
-                         % opzioni.get("aiuti"))
+        raise ValueError("«aiuti: %s» non valido: nessuno, tutti, oppure chiusura, completamento, errori%s"
+                         % (opzioni.get("aiuti", ", ".join(aiuti)),
+                            "" if "aiuti" in opzioni else " (preferenza del docente in impostazioni/editor)"))
     carica = (opzioni.get("file_pc") or "no").lower() in SI
     if carica and verifica:
         raise ValueError("«file_pc: sì» non va nelle verifiche: riapre il file system del PC dentro SEB")
@@ -1530,6 +1555,13 @@ def main():
         raise SystemExit(__doc__)
     export, qid, usc = a
     quiz, righe = carica(export, qid)
+    AIUTI_PREFERITI.clear()
+    AIUTI_PREFERITI.update(aiuti_editor(export))
+    tipo_aiuti = "verifiche" if quiz.get("tipoQuiz") in ("V", "VT") else "esercitazioni"
+    if tipo_aiuti not in AIUTI_PREFERITI and any(r.get("tipologia") in ("sito_html", "sito_php") for r in righe):
+        print("AVVISO: il docente non ha ancora scelto gli aiuti dell'editor per le %s (impostazioni/editor): le domande "
+              "con l'editor senza «aiuti:» hanno la chiusura dei tag. Chiediglielo e salva la scelta "
+              "(tracce-html.md di progettazione-quiz, «Aiuti dell'editor»)." % tipo_aiuti)
     var = next((x.split("=", 1)[1] for x in sys.argv[1:] if x.startswith("--varianti=")), "")
     if var:
         scelte = {v.strip().lower() for v in var.split(",") if v.strip()}

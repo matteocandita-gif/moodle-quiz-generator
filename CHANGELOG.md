@@ -2,6 +2,20 @@
 
 Le novità di ogni versione di «Moodle: quiz generator». Le righe segnate **Dashboard** cambiano la pagina «Bozze dei quiz», quelle segnate **Editor mappe** la pagina «Mappe dei prerequisiti», quelle segnate **Tracce** la pagina «Tracce di progettazione»: Claude propone di aggiornarle, e quiz e mappe salvati restano.
 
+## 0.16.8 — 10/12/2026
+
+I controlli delle domande CodeRunner si vedono sempre con «Mostra sempre», anche quando sono nascosti durante la prova. Nell'editor del sito la chiusura dei tag è attiva di norma, e ogni docente sceglie i suoi aiuti.
+
+- **Aiuti dell'editor scelti dal docente** (dashboard «Bozze dei quiz», pagina 0.8.4): nel pannello «Impostazioni» c'è il riquadro «Aiuti dell'editor del sito», con una scelta per le verifiche e una per le esercitazioni (chiusura dei tag, completamento, errori nel margine). Vale per le domande «Sito con l'editor» e «Sito PHP con l'editor» quando nella traccia non si sceglie altro, e si salva subito. Finché non scegli è attiva la **chiusura dei tag**, anche nelle verifiche (prima il predefinito era «nessun aiuto»). Alla prima domanda con l'editor in una verifica, e alla prima in un'esercitazione, Claude ti chiede che cosa preferisci e salva la risposta.
+- **Domande ripristinate da un backup**: tengono gli aiuti che avevano, anche «nessuno», e non prendono la preferenza.
+
+- **Mostra feedback: «Mostra sempre»** in tutte le domande con i controlli (sito con l'editor ed esercizio con controllo), con il controllo visibile o nascosto e in ogni tipo di quiz, come già nelle domande JavaScript. Con il controllo nascosto il pulsante Verifica non c'è, quindi durante la prova lo studente non vede i controlli (provato in Moodle). Dopo la consegna li vede quando può aprire la revisione del tentativo, senza dover accendere il feedback specifico, che varrebbe per tutte le domande del quiz. Tu li vedi sempre in correzione.
+- Prende il posto della regola della 0.16.7 («Impostato dal quiz» nelle verifiche). «Forza nascondi» non si usa più, perché nascondeva i controlli anche al docente.
+- **Domande già in Moodle**: quelle generate prima restano come sono. Per una verifica già svolta, Claude spiega come cambiare l'impostazione sulle versioni usate.
+- **Descrizione del prototipo «css_con_test»** aggiornata. Reimportarlo serve solo se vuoi vedere in Moodle la descrizione nuova: le domande non cambiano.
+- **Da fare**: aggiornare la pagina «Bozze dei quiz».
+- Prove superate. Nel quiz di prova cambiano tre domande, come previsto: quella con il controllo nascosto ha «Mostra sempre» invece di «Forza nascondi», e due siti con l'editor senza aiuti scelti hanno la chiusura dei tag.
+
 ## 0.16.7 — 10/12/2026
 
 Nelle verifiche con il «Sito con l'editor» il docente vede di nuovo i controlli automatici in correzione; dalla dashboard delle correzioni si torna alla chat della correzione, e i commenti dicono più chiaramente dov'è l'errore.

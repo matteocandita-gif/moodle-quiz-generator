@@ -943,8 +943,9 @@ class Importatore:
                 opzioni.append("immagini: %s" % ui["immagini"])
             aiuti = [k for k, v in (("chiusura", "chiusura_automatica"), ("completamento", "completamento"),
                                     ("errori", "segnala_errori")) if ui.get(v) in (True, 1, "1", "true")]
-            if aiuti:
-                opzioni.append("aiuti: %s" % ", ".join(aiuti))
+            # sempre scritto, anche «nessuno»: senza la riga varrebbe la preferenza del docente, non quella della domanda
+            if not consegna:
+                opzioni.append("aiuti: %s" % (", ".join(aiuti) if aiuti else "nessuno"))
             if ui.get("file_pc") in (True, 1, "1", "true") or ui.get("carica_immagini") in (True, 1, "1", "true"):
                 opzioni.append("file_pc: sì")
             if ui.get("anteprima_php") in (True, 1, "1", "true"):

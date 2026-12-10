@@ -29,7 +29,7 @@ Nelle immagini, un nome è un'immagine fornita dalla domanda; un `data:` è un'i
 
 ## I parametri dell'interfaccia
 
-Tutti facoltativi; `da_dashboard.py` li scrive dalle opzioni della riga.
+Tutti facoltativi; `da_dashboard.py` li scrive dalle opzioni della riga. Gli aiuti (`chiusura_automatica`, `completamento`, `segnala_errori`), quando la riga non ha `aiuti:`, vengono dalla preferenza del docente in `impostazioni/editor` (`tracce-html.md` di `progettazione-quiz`, «Aiuti dell'editor»), e senza preferenza è accesa la chiusura automatica.
 
 | Parametro | Opzione della riga | Che cosa fa |
 |---|---|---|
