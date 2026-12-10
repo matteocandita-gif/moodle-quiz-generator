@@ -2,6 +2,14 @@
 
 Le novità di ogni versione di «Moodle: quiz generator». Le righe segnate **Dashboard** cambiano la pagina «Bozze dei quiz», quelle segnate **Editor mappe** la pagina «Mappe dei prerequisiti», quelle segnate **Tracce** la pagina «Tracce di progettazione»: Claude propone di aggiornarle, e quiz e mappe salvati restano.
 
+## 0.16.7 — 10/12/2026
+
+Nelle verifiche con il «Sito con l'editor» il docente vede di nuovo i controlli automatici in correzione.
+
+- **Controlli nascosti solo agli studenti**: con il controllo nascosto, la domanda era impostata in Moodle con «Mostra feedback: Forza nascondi». Così la tabella dei controlli spariva per tutti, anche per il docente in revisione e in Valutazione manuale. Ora nelle verifiche il feedback è «Impostato dal quiz»: durante la prova gli studenti non vedono né il pulsante Verifica né i controlli (le impostazioni della verifica spengono già il feedback specifico), il docente li vede in correzione e alla restituzione li mostra agli studenti accendendo il «Feedback specifico» nelle opzioni di revisione del quiz, come per le altre domande CodeRunner. Vale anche per l'«Esercizio con controllo» con il controllo nascosto. Nelle esercitazioni il controllo nascosto resta «Forza nascondi».
+- **Verifiche già in Moodle**: le domande generate prima restano con «Forza nascondi». Cambiarle dall'interfaccia non serve per i tentativi già svolti, perché Moodle crea una nuova versione della domanda; per una verifica già fatta Claude spiega come cambiare l'impostazione sulle versioni usate.
+- Prove superate.
+
 ## 0.16.6 — 26/11/2026
 
 Le verifiche con il «Sito con l'editor» si correggono come le altre, anche quando il sito cresce di domanda in domanda.

@@ -832,6 +832,18 @@ PROTOTIPO_CONTROLLO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "
 OPZIONI_CONTROLLO = {"risposta": ("css", "html"), "controllo": ("visibile", "nascosto")}
 
 
+def feedback_coderunner(quiz, nascosto):
+    """Il «Mostra feedback» di CodeRunner (displayfeedback) per i controlli visibili o nascosti.
+    Visibili: 1, Forza mostra. Nascosti in una verifica: 0, Impostato dal quiz. Il preset «verifica» spegne già il
+    feedback specifico per gli studenti, e il docente in revisione e in Valutazione manuale vede la tabella dei
+    controlli; alla restituzione la mostra agli studenti accendendo il feedback specifico nelle opzioni di revisione.
+    Con 2, Forza nascondi, CodeRunner toglie la tabella a chiunque guardi il tentativo, docente compreso.
+    Nascosti fuori da una verifica: 2, perché lì la revisione mostra il feedback specifico."""
+    if not nascosto:
+        return "1"
+    return "0" if quiz.get("tipoQuiz") in ("V", "VT") else "2"
+
+
 def db_sqlite(nome, sql):
     """Il file SQLite (bytes) di un database del quiz, come lo allega crea_xml.py di domande-php-mysqli-mock."""
     import sqlite3
@@ -970,7 +982,7 @@ def specifica_controllo(r):
 def domanda_controllo(quiz, r):
     """Esercizio con controllo automatico (prototipo css_con_test), già in Moodle XML: casella di risposta con
     l'editor CSS o HTML, un test per controllo con il peso scritto nella riga. Con «controllo: nascosto» il
-    pulsante Verifica e i risultati dei test sono nascosti (hidecheck, displayfeedback 2: Forza nascondi) e il
+    pulsante Verifica e i risultati dei test sono nascosti (hidecheck; displayfeedback da feedback_coderunner) e il
     punteggio si calcola alla consegna, come in una verifica."""
     opzioni, pagina, test, answer, preload = specifica_controllo(r)
     tr = r.get("traccia") or ""
@@ -1006,7 +1018,7 @@ def domanda_controllo(quiz, r):
          t("uiplugin", ""), t("uiparameters", ""),
          t("attachments", "0"), t("attachmentsrequired", "0"), t("maxfilesize", "10240"),
          t("filenamesregex", ""), t("filenamesexplain", ""),
-         t("displayfeedback", "2" if nascosto else "1"), t("giveupallowed", "0"), t("prototypeextra", ""),
+         t("displayfeedback", feedback_coderunner(quiz, nascosto)), t("giveupallowed", "0"), t("prototypeextra", ""),
          "    <testcases>\n"]
     for c in test:
         x.append('      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="%.7f" >\n'
@@ -1318,7 +1330,7 @@ def domanda_sito(quiz, r):
          t("uiplugin", interfaccia[0]), t("uiparameters", interfaccia[1]),
          t("attachments", allegati[0]), t("attachmentsrequired", allegati[1]), t("maxfilesize", allegati[2]),
          t("filenamesregex", allegati[3]), t("filenamesexplain", allegati[4]),
-         t("displayfeedback", "2" if nascosto else "1"), t("giveupallowed", "0"), t("prototypeextra", ""),
+         t("displayfeedback", feedback_coderunner(quiz, nascosto)), t("giveupallowed", "0"), t("prototypeextra", ""),
          "    <testcases>\n"]
     for c in test:
         x.append('      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="%.7f" >\n'
