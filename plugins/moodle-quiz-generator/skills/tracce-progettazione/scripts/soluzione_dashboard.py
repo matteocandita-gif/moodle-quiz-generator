@@ -2,16 +2,19 @@
 """Il campo «soluzione» di una traccia della dashboard «Tracce di progettazione», dal modello E/R (file .er).
 
 Uso:
-    python3 soluzione_dashboard.py MODELLO.er --png ID_ASSET [--generata AAAA-MM-GG] [--uscita FILE.json]
+    python3 soluzione_dashboard.py MODELLO.er --png ID_ASSET [--tabelle TABELLE.sql] [--generata AAAA-MM-GG]
+                                  [--uscita FILE.json]
 
 Scrive (su schermo o in FILE.json) il JSON da mettere in `soluzione` del documento della traccia
 (references/dashboard.md):
     {"png": ID_ASSET, "ipotesi": [...], "documentazione": "<Markdown>", "schema": "<Markdown>",
-     "query": [{"richiesta": "...", "sql": "..."}], "generata": "AAAA-MM-GG"}
+     "tabelle": "<CREATE TABLE …>", "query": [{"richiesta": "...", "sql": "..."}], "generata": "AAAA-MM-GG"}
 
 - documentazione e schema sono quelli di diagrammi-er (documentazione.py, schema_relazionale.py --formato=libro);
 - le query vengono dai blocchi «query:» del .er, nell'ordine; la pagina le numera da sola (1, 2, 3…),
   quindi nel .er la richiesta si scrive senza numero;
+- tabelle (solo con --tabelle) è il codice SQL dei CREATE TABLE in MySQL, già provato: serve quando la traccia
+  chiede la definizione SQL delle tabelle (testo.presentare.sql_tabelle);
 - ID_ASSET è l'id dell'immagine del diagramma caricata come asset della pagina («-» se non c'è ancora:
   il campo png resta vuoto e la scheda mostra la soluzione senza diagramma).
 Note e avvisi degli script di diagrammi-er escono su stderr: vanno letti.
@@ -30,7 +33,7 @@ import documentazione as doc  # noqa: E402
 import schema_relazionale as sr  # noqa: E402
 
 
-def soluzione(testo_er, png, generata):
+def soluzione(testo_er, png, generata, tabelle=None):
     m = leggi(testo_er)
     documentazione, avvisi = doc.documentazione(m)
     relazioni, vincoli = sr.traduci(leggi(testo_er))
@@ -47,12 +50,15 @@ def soluzione(testo_er, png, generata):
         query.append({"richiesta": richiesta, "sql": "\n".join(q["sql"]).strip("\n")})
     if not query:
         print("AVVISO: nel .er non ci sono blocchi «query:»", file=sys.stderr)
-    return {"png": None if png in (None, "", "-") else png,
-            "ipotesi": list(m["ipotesi"]),
-            "documentazione": documentazione,
-            "schema": sr.formatta(relazioni, vincoli, "libro"),
-            "query": query,
-            "generata": generata}
+    s = {"png": None if png in (None, "", "-") else png,
+         "ipotesi": list(m["ipotesi"]),
+         "documentazione": documentazione,
+         "schema": sr.formatta(relazioni, vincoli, "libro"),
+         "query": query,
+         "generata": generata}
+    if tabelle:
+        s["tabelle"] = tabelle.strip("\n")
+    return s
 
 
 def main():
@@ -72,7 +78,8 @@ def main():
     if not pos or "png" not in opz:
         raise SystemExit(__doc__)
     generata = opz.get("generata") or datetime.date.today().isoformat()
-    s = soluzione(open(pos[0], encoding="utf-8").read(), opz["png"], generata)
+    tabelle = open(opz["tabelle"], encoding="utf-8").read() if opz.get("tabelle") else None
+    s = soluzione(open(pos[0], encoding="utf-8").read(), opz["png"], generata, tabelle)
     testo = json.dumps(s, ensure_ascii=False, indent=1)
     if opz.get("uscita"):
         open(opz["uscita"], "w", encoding="utf-8").write(testo + "\n")

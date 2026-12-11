@@ -2,6 +2,15 @@
 
 Le novità di ogni versione di «Moodle: quiz generator». Le righe segnate **Dashboard** cambiano la pagina «Bozze dei quiz», quelle segnate **Editor mappe** la pagina «Mappe dei prerequisiti», quelle segnate **Tracce** la pagina «Tracce di progettazione»: Claude propone di aggiornarle, e quiz e mappe salvati restano.
 
+## 0.16.11 — 11/12/2026
+
+Le soluzioni delle tracce di progettazione sono scritte e provate in MySQL, e quando la traccia chiede la definizione SQL delle tabelle la soluzione ha anche i CREATE TABLE.
+
+- **Dialetto MySQL** (in classe si usa MySQL): le query delle tracce e delle soluzioni si scrivono per MySQL 8 e Claude le prova su MySQL, non più solo su SQLite, che accetta cose che MySQL rifiuta.
+- **CREATE TABLE nella soluzione** (pagina «Tracce di progettazione» 1.1.4): se la traccia chiede la definizione SQL delle tabelle, la soluzione ha la sezione «Definizione delle tabelle in SQL», tra lo schema relazionale e le query. Ci sono tutte le tabelle, con chiavi primarie ed esterne, NOT NULL e i CHECK dei vincoli della documentazione (valori ammessi, valori positivi, date). Claude le prova su MySQL anche con righe che devono essere respinte. La sezione compare nella scheda, nel Word e nell'HTML della soluzione; nel Word ogni tabella è un blocco a sé, così il codice non resta staccato dal titolo.
+- **Da fare**: aggiornare la pagina «Tracce di progettazione».
+- Prove superate.
+
 ## 0.16.10 — 11/12/2026
 
 Le tracce già scritte si possono aggiungere alla dashboard «Tracce di progettazione» chiedendo in chat.

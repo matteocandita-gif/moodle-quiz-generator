@@ -345,7 +345,7 @@
   function datiSoluzione(t) {
     var s = t.soluzione || {}, d = dividiIpotesi(mdBlocchi(s.documentazione));
     var ipotesi = (s.ipotesi || []).concat(d.ipotesi.filter(function (x) { return (s.ipotesi || []).indexOf(x) < 0; }));
-    return { ipotesi: ipotesi, documentazione: d.resto, schema: mdBlocchi(s.schema), query: s.query || [] };
+    return { ipotesi: ipotesi, documentazione: d.resto, schema: mdBlocchi(s.schema), tabelle: String(s.tabelle || "").trim(), query: s.query || [] };
   }
   function dimPng(b) {
     if (!b || b.length < 24) return null;
@@ -426,6 +426,8 @@
     if (ds.documentazione.length) { b.push(titoloW("Documentazione", 1)); b.push(blocchiWord(ds.documentazione)); }
     b.push(titoloW("Schema relazionale", 1));
     b.push(blocchiWord(ds.schema));
+    /* un blocco per tabella: un blocco di codice non si spezza tra le pagine */
+    if (ds.tabelle) { b.push(titoloW("Definizione delle tabelle in SQL", 1)); ds.tabelle.split(/\n\s*\n/).forEach(function (c) { b.push(codiceWord(c)); }); }
     if (ds.query.length) {
       b.push(titoloW("Query SQL", 1));
       ds.query.forEach(function (q, i) { b.push(titoloW((i + 1) + ". " + q.richiesta, 2)); b.push(codiceWord(q.sql)); });
@@ -490,6 +492,7 @@
     o.push(hS(2, "Diagramma E/R") + (png ? '<img alt="Diagramma E/R: ' + esc(t.titolo) + '" src="data:image/png;base64,' + base64(png) + '"' + st("img") + ">" : pS("*(diagramma non disponibile)*")));
     if (ds.documentazione.length) o.push(hS(2, "Documentazione") + htmlBlocchi(ds.documentazione));
     o.push(hS(2, "Schema relazionale") + htmlBlocchi(ds.schema));
+    if (ds.tabelle) o.push(hS(2, "Definizione delle tabelle in SQL") + "<pre" + st("pre") + ">" + esc(ds.tabelle) + "</pre>");
     if (ds.query.length) o.push(hS(2, "Query SQL") + ds.query.map(function (q, i) { return hS(3, (i + 1) + ". " + htmlInline(q.richiesta)) + "<pre" + st("pre") + ">" + esc(q.sql) + "</pre>"; }).join(""));
     return "<div" + st("box") + ">\n" + o.join("\n") + "\n</div>";
   }
