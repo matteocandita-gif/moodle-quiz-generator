@@ -1093,7 +1093,7 @@ if (typeof require !== "undefined" && typeof module !== "undefined" && require.m
 <script>
 (function(){
 "use strict";
-var VERSIONE_PAGINA="1.1.2";
+var VERSIONE_PAGINA="1.1.3";
 var CONNETTORE="Claude Code Remote";
 var $=function(s){return document.querySelector(s);};
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});};
@@ -1179,6 +1179,7 @@ function elencoHTML(){
   if(!tutte.length)h+='<div class="vuoto"><strong>Nessuna traccia ancora.</strong><br>Con «Nuova traccia» scegli il preset e scrivi che cosa ti serve: Claude propone la traccia, la soluzione e le note per la correzione.</div>';
   else if(!attive.length&&!arch.length)h+='<div class="vuoto">Nessuna traccia corrisponde alla ricerca.</div>';
   else h+='<div class="elenco">'+attive.map(cartaHTML).join("")+"</div>";
+  h+='<p class="mini muted">Hai già una traccia (una verifica passata, un esercizio risolto in chat)? Per aggiungerla qui chiedi in chat a Claude «importa questa traccia nella dashboard», allegando il Word o incollando il testo: ricostruisce modello e soluzione e te la mette in elenco.</p>';
   if(arch.length)h+='<details class="riquadro"><summary>Archiviate ('+arch.length+')</summary><div class="dentro"><div class="elenco">'+arch.map(cartaHTML).join("")+"</div></div></details>";
   var trig=S.imp&&S.imp.trigger;
   h+='<details class="riquadro"><summary>Impostazioni</summary><div class="dentro"><p class="mini muted">«Inizia», «Applica le modifiche» e «Genera la soluzione» avviano una sessione di Claude con un\'attività programmata del tuo account, che Claude crea quando installa la pagina. Senza, la pagina ti dà una frase da incollare in chat.</p>'+

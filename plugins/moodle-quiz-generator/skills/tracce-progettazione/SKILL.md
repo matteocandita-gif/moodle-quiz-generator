@@ -1,6 +1,6 @@
 ---
 name: "tracce-progettazione"
-description: "Crea tracce di progettazione di database da dare agli studenti (E/R, documentazione, schema relazionale, query SQL, pagina PHP facoltativa) con preset di difficoltà Base, Intermedio, Avanzato, Esame e voci regolabili (entità, associazioni, ricorsive, deboli, ISA, livello del testo, ipotesi aggiuntive, query); parte dal modello bersaglio, prova le query, scrive note per il docente e consegna il Word della verifica (con griglia e copia PDP) o l'HTML per la descrizione di un Compito Moodle. La soluzione la fa diagrammi-er dallo stesso modello. Usala per «una traccia di progettazione su…», «prepara la verifica sul modello E/R», «un esercizio E/R per le quinte», «una simulazione della seconda prova», «rendi più difficile questa traccia»."
+description: "Crea tracce di progettazione di database da dare agli studenti (E/R, documentazione, schema relazionale, query SQL, pagina PHP facoltativa) con preset di difficoltà Base, Intermedio, Avanzato, Esame e voci regolabili (entità, associazioni, ricorsive, deboli, ISA, livello del testo, ipotesi aggiuntive, query); parte dal modello bersaglio, prova le query, scrive note per il docente e consegna il Word della verifica (con griglia e copia PDP) o l'HTML per la descrizione di un Compito Moodle. La soluzione la fa diagrammi-er dallo stesso modello. Usala per «una traccia di progettazione su…», «prepara la verifica sul modello E/R», «un esercizio E/R per le quinte», «una simulazione della seconda prova», «rendi più difficile questa traccia», «importa questa traccia nella dashboard»."
 ---
 
 # Tracce di progettazione
@@ -16,9 +16,10 @@ Questa skill **crea** tracce di progettazione di database per gli studenti di qu
 | `references/opzioni.md` | **sempre**, prima di cominciare: le voci, i preset e il significato dei tre livelli del testo |
 | `references/formato.md` | il documento JSON della traccia (è anche quello della dashboard) e come escono Word, Word PDP e HTML |
 | `references/griglia.md` | pesi, fasce e descrittori della griglia di valutazione, la domanda aperta dentro la griglia, le righe personalizzate |
-| `references/dashboard.md` | la dashboard: collezioni, stati, avvio delle sessioni, installazione |
+| `references/dashboard.md` | la dashboard: collezioni, stati, avvio delle sessioni, importazione di una traccia già scritta, installazione |
 | `scripts/griglia.js` | il modulo comune delle griglie (livelli, descrittori, fasce, voto), incluso anche nella dashboard |
 | `scripts/uscite_traccia.js` | Word della verifica, Word PDP e HTML per Moodle dal JSON della traccia (Node, nessuna libreria); lo stesso codice gira nella dashboard |
+| `scripts/soluzione_dashboard.py` | il campo `soluzione` della dashboard (ipotesi, documentazione, schema, query) dal `.er`, con gli script di `diagrammi-er` |
 | `esempi/` | tracce complete nel formato standard, con il loro `.er` |
 
 ## Il processo
@@ -30,6 +31,8 @@ Questa skill **crea** tracce di progettazione di database per gli studenti di qu
 5. **Rilettura da studente.** Rileggi solo la traccia, senza guardare il modello, e ricava il modello che ne verrebbe. Ogni differenza dal modello bersaglio è un'ambiguità da togliere dal testo oppure un'ipotesi voluta, da scrivere nelle note per il docente. Controlla anche le regole qui sotto.
 6. **Consegna.** Scrivi il JSON della traccia (`references/formato.md`): blocchi del testo, query con gradino e requisito, note per il docente (costrutti, ipotesi attese, punti delicati da guardare in correzione, durata stimata, il `.er`). Con la dashboard la salvi nella scheda in stato «Da rivedere»; in chat consegni il testo e, se servono, i file con `node scripts/uscite_traccia.js TRACCIA.json --word --pdp --html` (stampa errori e avvisi: leggili). Riferisci all'utente in poche righe contesto, costrutti, ipotesi lasciate aperte e durata stimata.
 7. **Soluzione**, quando la chiede l'utente o la scheda: `diagrammi-er` con il `.er` della traccia, nel modulo «soluzione completa» (il blocco `traccia:` è il testo della realtà).
+
+Se l'utente chiede di **importare** nella dashboard una traccia già scritta (sua o risolta in chat), non rifarla: segui «Importare una traccia già scritta» in `references/dashboard.md`.
 
 Se l'utente chiede di **modificare** una traccia (più difficile, meno entità, un'altra ISA), cambia prima il modello, poi il testo, poi rifai i passi 3 e 5.
 

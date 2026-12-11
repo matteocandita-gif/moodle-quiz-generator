@@ -2,6 +2,15 @@
 
 Le novità di ogni versione di «Moodle: quiz generator». Le righe segnate **Dashboard** cambiano la pagina «Bozze dei quiz», quelle segnate **Editor mappe** la pagina «Mappe dei prerequisiti», quelle segnate **Tracce** la pagina «Tracce di progettazione»: Claude propone di aggiornarle, e quiz e mappe salvati restano.
 
+## 0.16.10 — 11/12/2026
+
+Le tracce già scritte si possono aggiungere alla dashboard «Tracce di progettazione» chiedendo in chat.
+
+- **Importare una traccia** (pagina «Tracce di progettazione» 1.1.3): una verifica passata (Word, PDF, testo incollato) o una traccia risolta in chat si mette nella dashboard chiedendo a Claude «importa questa traccia nella dashboard». Claude chiede classe, data, uso e stato, divide il testo nei blocchi della traccia senza riscriverlo, ricostruisce il modello se manca, prova le query, scrive le note per il docente e genera la soluzione. Non serve nessun pulsante né attività programmata. La traccia importata è come le altre: scheda, Word, Word PDP, HTML per Moodle, griglia. Le query con sottopunti (3b, 3c) diventano query numerate a parte. Sotto l'elenco delle tracce una frase lo ricorda.
+- **Soluzione nella dashboard più regolare**: ipotesi, documentazione, schema e query della soluzione ora li compone sempre lo stesso script, sia per «Genera la soluzione» sia per le tracce importate.
+- **Da fare**: aggiornare la pagina «Tracce di progettazione».
+- Prove superate.
+
 ## 0.16.9 — 11/12/2026
 
 La griglia di valutazione incollata in Moodle mostra il livello raggiunto, e i testi da leggere per intero vanno a capo da soli.

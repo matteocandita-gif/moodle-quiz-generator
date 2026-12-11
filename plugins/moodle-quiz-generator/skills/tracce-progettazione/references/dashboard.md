@@ -13,6 +13,7 @@ Una pagina privata per tutte le tracce dell'utente. Il codice sta in `assets/das
   - In testa alla scheda, se c'è `sessione`, il link «apri la chat» alla conversazione in cui Claude ha scritto la traccia.
   - *Uscite*: Word, Word PDP, HTML (copia o file), le riduzioni PDP punto per punto, la griglia: pesi delle aree (compresa la domanda aperta, totale 100) oppure, con «Personalizza le righe», righe con nomi, punti e descrittori propri, salvate nella traccia (`griglia.md`).
 - **Stato** della traccia a mano (Richiesta, Da rivedere, Approvata, Usata); **archivia** o **elimina** (con conferma nella pagina).
+- **Importare** una traccia già scritta: non dalla pagina ma chiedendo in chat (sezione «Importare una traccia già scritta»); la pagina lo ricorda sotto l'elenco.
 
 ## Il database
 
@@ -49,8 +50,22 @@ L'utente non è presente: niente domande, le scelte e i dubbi in `nota` (una rig
 1. Leggi il documento; segna `inLavorazione`. Il modello è quello di `docente.er` così come è salvato: se `nota` o i punti delicati dicono di una decisione presa in chat che il `.er` non riflette (per esempio una query da togliere), seguila e scrivilo nella `nota`.
 2. Scrivi il `.er` di `docente.er` in un file e genera con `diagrammi-er`: il PNG (`disegna_er.py`, guardalo prima di caricarlo), lo schema (`schema_relazionale.py --formato=libro`), la documentazione (`documentazione.py`) e la soluzione completa in HTML e Word (`soluzione.py`, `--file=docx`).
 3. Carica il PNG come asset della pagina (`Artifact`, `action: "publish"` con l'`url` della pagina, `file_path` del PNG e `asset: true`) e prendi l'id dal risultato.
-4. `update` del documento con `soluzione` (vedi sopra; le query dai blocchi `query:` del `.er`), togli `inLavorazione`.
+4. Componi `soluzione` con `python3 scripts/soluzione_dashboard.py MODELLO.er --png <id> --uscita soluzione.json` (ipotesi, documentazione, schema e query dal `.er`; leggi note e avvisi), poi `update` del documento con `soluzione` e togli `inLavorazione`.
 5. Consegna nella sessione con `SendUserFile` il `.drawio` (da ritoccare); Word e HTML della soluzione l'utente li scarica dalla scheda, ma se te li chiede in chat generali con `uscite_traccia.js --soluzione-word/--soluzione-html --png`.
+
+## Importare una traccia già scritta
+
+Quando l'utente chiede **in chat** di mettere nella dashboard una traccia che esiste già («importa questa traccia nella dashboard», «aggiungi alle tracce quella del macello»): una traccia data in passato (Word, PDF, testo incollato) o una traccia risolta in chat con `diagrammi-er`. Non c'è pulsante né attività programmata: si fa tutto nella chat, con l'utente presente, e il risultato è una traccia come le altre (scheda, note, soluzione, uscite). La dashboard è l'artifact il cui titolo comincia con «Tracce di progettazione»; se non c'è, proponi di installarla (sezione «Installare»).
+
+1. **Dati della destinazione.** Chiedi in una sola domanda quelli che mancano: classe, data (basta il mese), uso (`verifica`, `compito`, `esercizio`, `esame`), stato (per una traccia già data agli studenti di solito «Usata») e se serve la copia PDP. Con più tracce, una riga per traccia.
+2. **Doppioni.** Leggi la collezione `tracce`: se c'è già una traccia con lo stesso titolo e la stessa classe, chiedi se va sostituita o se è un'altra.
+3. **Testo così com'è.** Dividi il testo nei blocchi di `formato.md` **senza riscriverlo**: correggi solo i refusi evidenti, e dillo. La realtà va in `testo.realta` (un paragrafo per riga vuota); le istruzioni di consegna («Presentare…», «Caricare in un unico documento…») non vanno nella realtà ma in `testo.presentare`; le query in `testo.query`, con il testo che leggevano gli studenti; la pagina PHP in `testo.php`. I sottopunti di una query (3b, 3c) diventano query separate, perché pagina e uscite numerano da sole (1, 2, 3…): dillo all'utente. Ciò che il formato non prevede (una domanda aperta) va in fondo alla realtà, come nelle tracce già salvate, con una riga nei `punti_delicati`.
+4. **Modello e query.** Se la traccia è stata risolta in questa chat, parti da quel `.er`; altrimenti costruiscilo con `diagrammi-er` («Dalla traccia al modello») e prova le query su SQLite come al passo 3 del processo di SKILL.md. Nel `.er` il blocco `traccia:` ha la sola realtà e le richieste delle query non hanno il numero.
+5. **Il resto del documento.** `titolo`, `breve`; `preset` solo se uno dei preset di `opzioni.md` corrisponde con evidenza, altrimenti `null`; `opzioni` ricavate dal modello (contale come al passo 2 del processo); per ogni query `gradino` e `requisito`; `docente` con costrutti, ipotesi attese, punti delicati (le scelte fatte nel modello e le alternative accettabili), durata stimata e `er`; `pdp` (se richiesta, almeno la riduzione della documentazione); `griglia: {pesi: null}`; `verifica`.
+6. **Prova delle uscite.** Scrivi il documento in un file e lancia `node scripts/uscite_traccia.js TRACCIA.json --word --html`: nessun errore, avvisi letti; con `uso: verifica` guarda il Word come al solito.
+7. **Soluzione.** PNG del diagramma con `disegna_er.py` (guardalo), caricalo come asset della pagina come al passo 3 di «Soluzione da generare», poi `python3 scripts/soluzione_dashboard.py MODELLO.er --png <id> --uscita soluzione.json`.
+8. **Scrittura.** Un documento nuovo in `tracce`, con id `t-<data senza trattini>-<classe in minuscolo, solo lettere e cifre>-<4 caratteri a caso tra a-z e 0-9>` (come la pagina; senza data, quella di oggi). Campi: il JSON della traccia, `id`, `stato`, `creato` e `aggiornato` (ora ISO), `archiviata: false`, `richiesta` («Importata in chat: <da dove viene>»), `contesto: ""`, `pdpRichiesta`, `sessione` (l'indirizzo di questa chat, se c'è), `nota` (una riga: origine, che cosa è stato ricostruito, differenze dall'originale), `soluzione`.
+9. **Consegna.** In poche righe: la traccia è nella dashboard, con quale stato; che cosa hai ricostruito (modello, requisiti delle query); le differenze dall'originale (numerazione, refusi).
 
 ## Installare
 
