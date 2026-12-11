@@ -2,6 +2,15 @@
 
 Le novità di ogni versione di «Moodle: quiz generator». Le righe segnate **Dashboard** cambiano la pagina «Bozze dei quiz», quelle segnate **Editor mappe** la pagina «Mappe dei prerequisiti», quelle segnate **Tracce** la pagina «Tracce di progettazione»: Claude propone di aggiornarle, e quiz e mappe salvati restano.
 
+## 0.16.9 — 11/12/2026
+
+La griglia di valutazione incollata in Moodle mostra il livello raggiunto, e i testi da leggere per intero vanno a capo da soli.
+
+- **Livello raggiunto visibile in Moodle** (pagine «Correzione verifiche» 1.8.1, «Bozze dei quiz» 0.8.5, «Tracce di progettazione» 1.1.2): incollando la griglia compilata nel commento, l'editor di Moodle toglieva sfondi e bordi, e la casella del livello raggiunto non si distingueva più. Ora quella casella comincia con ✔ e ha la descrizione in grassetto, che restano sempre; sfondi e bordi sono scritti anche in una forma che Moodle conserva. Provato in Moodle. I feedback già incollati restano come sono: per avere il ✔ vanno copiati di nuovo.
+- **Testo da leggere per intero** (un prompt da analizzare, un messaggio da commentare): nella traccia si scrive in un blocco ```` ```testo ````. In Moodle diventa il solito riquadro scuro, senza colori, che va a capo da solo invece di mostrare la barra di scorrimento orizzontale. I campi Cloze dentro il riquadro restano come sono. Nella dashboard l'anteprima va a capo allo stesso modo.
+- **Da fare**: aggiornare le pagine «Correzione verifiche», «Bozze dei quiz» e «Tracce di progettazione».
+- Prove superate.
+
 ## 0.16.8 — 10/12/2026
 
 I controlli delle domande CodeRunner si vedono sempre con «Mostra sempre», anche quando sono nascosti durante la prova. Nell'editor del sito la chiusura dei tag è attiva di norma, e ogni docente sceglie i suoi aiuti.

@@ -253,6 +253,7 @@ textarea.ctl.mono{font:12.5px/1.5 var(--mono)}
 .md .risul .imgph{margin:0;color:#5F706C;font-style:italic}
 .md .flink{color:#0645ad;text-decoration:underline;cursor:default}
 .md .anbody>*:last-child{margin-bottom:0}
+.md pre.code.testo{white-space:pre-wrap;overflow-wrap:break-word}
 .md pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:6px;padding:10px 14px;overflow-x:auto;margin:0 0 1em;font:13px/1.6 var(--mono)}
 .md pre.code code{background:none;padding:0;font:inherit}
 .md .tbl{overflow-x:auto;margin:0 0 1em}
@@ -728,17 +729,19 @@ tr.var td{background:var(--surface-2);border-bottom-color:var(--line)}
   }
 
   /* ------------------------------------------------------------------ tabella HTML (commento di Moodle) */
-  /* Stili negli attributi: l'editor di Moodle toglie i <style>. opz.pdp: copia PDP (colonne Classe e PDP,
+  /* Stili negli attributi: l'editor di Moodle toglie i <style>. Incollando con Chrome toglie anche gli stili in
+     linea: bordi e sfondi sono ripetuti negli attributi (border, bgcolor) e il livello raggiunto è segnato anche
+     nel testo (✔ e grassetto), che resta in ogni caso. opz.pdp: copia PDP (colonne Classe e PDP,
      esercizi tolti barrati); opz.punti: {indice riga → punti dello studente}, per la griglia compilata. */
   function escH(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
   var num = function (v) { return String(Math.round(v * 100) / 100).replace(".", ","); };
   function htmlTabella(g, opz) {
     opz = opz || {};
     var pdp = !!opz.pdp, punti = opz.punti || null, B = "border:1px solid #888;padding:4px 6px;vertical-align:top;";
-    var th = function (t, x) { return '<th style="' + B + 'background:#e7e6e6;text-align:center;' + (x || "") + '">' + t + "</th>"; };
+    var th = function (t, x) { return '<th bgcolor="#e7e6e6" style="' + B + 'background:#e7e6e6;text-align:center;' + (x || "") + '">' + t + "</th>"; };
     var h = "";
     if (pdp) h += '<p style="margin:0 0 6px 0;"><strong>Riduzione dei contenuti per PDP</strong>: ' + (g.tolte.length ? "tolti " + escH(g.tolte.join(", ")) + " (" + num(g.totale - g.totalePdp) + " punti su " + num(g.totale) + "). Punteggio massimo " + num(g.totalePdp) + "." : "nessun esercizio tolto.") + "</p>";
-    h += '<table style="border-collapse:collapse;font-size:12px;width:100%;"><thead><tr>' + th("Competenza", "width:16%;") +
+    h += '<table border="1" cellpadding="4" cellspacing="0" width="100%" style="border-collapse:collapse;font-size:12px;width:100%;"><thead><tr>' + th("Competenza", "width:16%;") +
       LIVELLI.map(function (l) { return th(escH(l)); }).join("") + th(pdp ? "Punti (classe → PDP)" : "Punti", "width:9%;") + "</tr></thead><tbody>";
     var totS = 0, totM = 0;
     g.righe.forEach(function (r, i) {
@@ -752,8 +755,9 @@ tr.var td{background:var(--surface-2);border-bottom-color:var(--line)}
       } else {
         for (var k = 0; k < 5; k++) {
           var su = lv === k;
-          h += '<td style="' + B + (su ? "background:#cfe2ff;border:2px solid #1a56db;" : "") + '">' + escH(r.descrittori[k]) +
-            '<div style="text-align:right;font-weight:bold;">' + (f ? f[k] : "") + "</div></td>";
+          h += '<td' + (su ? ' bgcolor="#cfe2ff"' : "") + ' style="' + B + (su ? "background:#cfe2ff;border:2px solid #1a56db;" : "") + '">' +
+            (su ? "<strong>\u2714 " + escH(r.descrittori[k]) + "</strong>" : escH(r.descrittori[k])) +
+            '<div style="text-align:right;"><strong>' + (f ? f[k] : "") + "</strong></div></td>";
         }
       }
       var cellaP = (p != null ? "<strong>" + num(p) + "</strong> / " : "") + (pdp && r.max !== r.maxPdp ? '<span style="text-decoration:line-through;">' + num(r.max) + "</span> " + num(r.maxPdp) : num(max));
@@ -958,7 +962,7 @@ function mdBlocchi(L){
   while(i<L.length){
     const ln=L[i];let m;
     if(FN.test(ln)){const info=ln.slice(3).trim(),buf=[];i++;while(i<L.length&&!FN.test(L[i])){buf.push(L[i]);i++;}i++;
-      const pre='<pre class="code"><code>'+esc(buf.join("\n"))+"</code></pre>";
+      const pre='<pre class="code'+(/^testo\b/.test(info)?" testo":"")+'"><code>'+esc(buf.join("\n"))+"</code></pre>";
       /* ```html anteprima: il codice e, accanto, come lo mostra il browser */
       /* ```html risultato: solo il risultato, in una cornice da finestra del browser; con una sola immagine
          (schermata, per esempio dei form) la pagina mostra il nome del file, perché le immagini non sono qui */
@@ -1642,7 +1646,7 @@ function renderHeader(){
   ["home","scaletta","dettaglio"].forEach(function(v){$("#tab-"+v).setAttribute("aria-selected",(S.view===v||(v==="home"&&S.view==="nuovo"))?"true":"false");});
 }
 /* ------------------------------------------------------------------ vista iniziale e nuovo quiz */
-const VERSIONE_PAGINA="0.8.4";
+const VERSIONE_PAGINA="0.8.5";
 const PERCORSO_IMPOSTAZIONI="impostazioni/avvio";
 /* depositi delle domande (banche qbank dei corsi deposito): li scrive Claude leggendo un backup */
 const PERCORSO_DEPOSITI="impostazioni/depositi";

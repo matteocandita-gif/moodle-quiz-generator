@@ -84,6 +84,8 @@ Il `<pre>` risultante:
 <pre style="background-color: #333333; color: #eceff1; padding: 12px; border-radius: 4px; overflow-x: auto; margin: 8px 0; line-height: 1.5;">...</pre>
 ```
 
+**Testo da leggere per intero** (un prompt da analizzare, un messaggio, un testo da commentare): `[[codice testo]]` (dalla dashboard ```` ```testo ````), stesso riquadro senza colori, ma con `white-space: pre-wrap; overflow-wrap: break-word;` al posto di `overflow-x: auto`, così va a capo da solo e non compare la barra di scorrimento orizzontale. Vale per ogni testo che va letto tutto, anche scritto a mano: mai un riquadro che lo nasconde in parte dietro la barra. I campi Cloze dentro restano intatti.
+
 Colori della sintassi: parole chiave `#ebcb8b`, stringhe e valori `#a3be8c`, variabili, attributi e proprietà `#8fbcbb`, commenti `#9aa0a6`, numeri `#d08770`, tag e selettori `#81a1c1`.
 
 ### Codice nel testo

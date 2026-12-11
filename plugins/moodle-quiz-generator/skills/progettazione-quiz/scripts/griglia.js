@@ -259,17 +259,19 @@
   }
 
   /* ------------------------------------------------------------------ tabella HTML (commento di Moodle) */
-  /* Stili negli attributi: l'editor di Moodle toglie i <style>. opz.pdp: copia PDP (colonne Classe e PDP,
+  /* Stili negli attributi: l'editor di Moodle toglie i <style>. Incollando con Chrome toglie anche gli stili in
+     linea: bordi e sfondi sono ripetuti negli attributi (border, bgcolor) e il livello raggiunto è segnato anche
+     nel testo (✔ e grassetto), che resta in ogni caso. opz.pdp: copia PDP (colonne Classe e PDP,
      esercizi tolti barrati); opz.punti: {indice riga → punti dello studente}, per la griglia compilata. */
   function escH(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
   var num = function (v) { return String(Math.round(v * 100) / 100).replace(".", ","); };
   function htmlTabella(g, opz) {
     opz = opz || {};
     var pdp = !!opz.pdp, punti = opz.punti || null, B = "border:1px solid #888;padding:4px 6px;vertical-align:top;";
-    var th = function (t, x) { return '<th style="' + B + 'background:#e7e6e6;text-align:center;' + (x || "") + '">' + t + "</th>"; };
+    var th = function (t, x) { return '<th bgcolor="#e7e6e6" style="' + B + 'background:#e7e6e6;text-align:center;' + (x || "") + '">' + t + "</th>"; };
     var h = "";
     if (pdp) h += '<p style="margin:0 0 6px 0;"><strong>Riduzione dei contenuti per PDP</strong>: ' + (g.tolte.length ? "tolti " + escH(g.tolte.join(", ")) + " (" + num(g.totale - g.totalePdp) + " punti su " + num(g.totale) + "). Punteggio massimo " + num(g.totalePdp) + "." : "nessun esercizio tolto.") + "</p>";
-    h += '<table style="border-collapse:collapse;font-size:12px;width:100%;"><thead><tr>' + th("Competenza", "width:16%;") +
+    h += '<table border="1" cellpadding="4" cellspacing="0" width="100%" style="border-collapse:collapse;font-size:12px;width:100%;"><thead><tr>' + th("Competenza", "width:16%;") +
       LIVELLI.map(function (l) { return th(escH(l)); }).join("") + th(pdp ? "Punti (classe → PDP)" : "Punti", "width:9%;") + "</tr></thead><tbody>";
     var totS = 0, totM = 0;
     g.righe.forEach(function (r, i) {
@@ -283,8 +285,9 @@
       } else {
         for (var k = 0; k < 5; k++) {
           var su = lv === k;
-          h += '<td style="' + B + (su ? "background:#cfe2ff;border:2px solid #1a56db;" : "") + '">' + escH(r.descrittori[k]) +
-            '<div style="text-align:right;font-weight:bold;">' + (f ? f[k] : "") + "</div></td>";
+          h += '<td' + (su ? ' bgcolor="#cfe2ff"' : "") + ' style="' + B + (su ? "background:#cfe2ff;border:2px solid #1a56db;" : "") + '">' +
+            (su ? "<strong>\u2714 " + escH(r.descrittori[k]) + "</strong>" : escH(r.descrittori[k])) +
+            '<div style="text-align:right;"><strong>' + (f ? f[k] : "") + "</strong></div></td>";
         }
       }
       var cellaP = (p != null ? "<strong>" + num(p) + "</strong> / " : "") + (pdp && r.max !== r.maxPdp ? '<span style="text-decoration:line-through;">' + num(r.max) + "</span> " + num(r.maxPdp) : num(max));

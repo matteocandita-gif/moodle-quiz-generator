@@ -14,6 +14,9 @@ import re
 PRE_STYLE = ("background-color: #333333; color: #eceff1; padding: 12px; "
              "border-radius: 4px; overflow-x: auto; margin: 8px 0; "
              "line-height: 1.5;")
+# [[codice testo]]: un testo da leggere per intero (un prompt, un messaggio) va a capo da solo, senza barra
+# di scorrimento orizzontale
+PRE_STYLE_TESTO = PRE_STYLE.replace("overflow-x: auto;", "white-space: pre-wrap; overflow-wrap: break-word;")
 
 COLORI = {
     "keyword": "#ebcb8b",   # parole chiave
@@ -188,9 +191,13 @@ def espandi_codice(testo):
     """Sostituisce i blocchi [[codice LINGUA]] ... [[/codice]] con il <pre>.
 
     [[codice LINGUA semplice]]: senza colori. [[codice LINGUA leggere]]: codice da leggere
-    senza eseguirlo, colorato come gli altri e reso non eseguibile (rendi_non_eseguibile)."""
+    senza eseguirlo, colorato come gli altri e reso non eseguibile (rendi_non_eseguibile).
+    [[codice testo]]: un testo da leggere per intero, senza colori, che va a capo da solo."""
     def sost(m):
         lingua, opzione, codice = m.group(1), m.group(2), m.group(3)
+        if lingua == "testo":
+            corpo = _codice_con_campi(codice) if CAMPO_RE.search(codice) else _esc(codice)
+            return '<pre style="%s">%s</pre>' % (PRE_STYLE_TESTO, corpo)
         if CAMPO_RE.search(codice):
             corpo = _codice_con_campi(codice)
         elif opzione == "semplice":
