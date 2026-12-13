@@ -32,19 +32,37 @@
   var paragrafi = function (s) { return String(s || "").split(/\n\s*\n|\n/).map(function (x) { return x.trim(); }).filter(Boolean); };
 
   /* ------------------------------------------------------------------ contenuto comune */
+  /* Le voci di «Presentare». Documentazione e definizione SQL si tolgono o si aggiungono con testo.presentare
+     (documentazione: false; sql_tabelle: true o "alcune" = alcune tabelle, "tutte" = tutte le tabelle);
+     ogni voce può avere una frase propria in testo.presentare.testi[chiave], che sostituisce quella predefinita. */
   var PRESENTARE = [
     ["er", "Modello E/R completo in tutte le sue componenti."],
     ["documentazione", "Documentazione del progetto."],
     ["relazionale", "Equivalente modello relazionale."],
     ["sql_tabelle", "Definizione in linguaggio SQL di alcune tabelle, con i vincoli di integrità referenziale e di dominio."]
   ];
-  function vociPresentare(t) {
+  var SQL_TUTTE = "Definizione in linguaggio SQL di tutte le tabelle, con i vincoli di integrità referenziale e di dominio.";
+  /* che cosa chiede la traccia oltre a E/R e modello relazionale */
+  function richieste(t) {
     var p = (t.testo && t.testo.presentare) || {};
+    return { documentazione: p.documentazione !== false, sql_tabelle: !!p.sql_tabelle };
+  }
+  /* la frase predefinita di una voce (senza la frase propria della traccia) */
+  function frasePredefinita(chiave, presentare) {
+    if (chiave === "sql_tabelle" && presentare && presentare.sql_tabelle === "tutte") return SQL_TUTTE;
+    var v = PRESENTARE.filter(function (x) { return x[0] === chiave; })[0];
+    return v ? v[1] : "";
+  }
+  function vociPresentare(t) {
+    var p = (t.testo && t.testo.presentare) || {}, r = richieste(t), testi = p.testi || {};
     return PRESENTARE.filter(function (v) {
-      if (v[0] === "documentazione") return p.documentazione !== false;
-      if (v[0] === "sql_tabelle") return !!p.sql_tabelle;
+      if (v[0] === "documentazione") return r.documentazione;
+      if (v[0] === "sql_tabelle") return r.sql_tabelle;
       return true;
-    }).map(function (v, i) { return { chiave: v[0], testo: v[1], n: i + 1 }; });
+    }).map(function (v, i) {
+      var proprio = String(testi[v[0]] || "").trim();
+      return { chiave: v[0], testo: proprio || frasePredefinita(v[0], p), n: i + 1 };
+    });
   }
   var conPhp = function (t) { return !!(t.testo && t.testo.php && t.testo.php.testo); };
   var conIsa = function (t) {
@@ -68,15 +86,27 @@
   var G = (typeof module === "object" && module.exports && typeof require === "function") ? require("./griglia.js")
     : (typeof self !== "undefined" ? self : this).Griglia;
   var LIVELLI = G.LIVELLI, DESCRITTORI = G.DESCRITTORI, distribuisci = G.distribuisci, fasce = G.fasce;
-  /* pesi predefiniti; «aperta» è la domanda aperta di teoria, che di norma non c'è (0) */
+  /* pesi predefiniti; «aperta» è la domanda aperta di teoria, che di norma non c'è (0).
+     I 10 punti della documentazione seguono ciò che la traccia chiede (references/griglia.md):
+     documentazione sola 10; documentazione e definizione SQL 5 e 5; solo definizione SQL 10 a lei;
+     nessuna delle due 10 in più al modello relazionale. */
   var PESI = {
-    senzaPhp: { entita: 15, associazioni: 15, vincoli: 15, documentazione: 10, relazionale: 15, query: 30, php: 0, aperta: 0 },
-    conPhp: { entita: 15, associazioni: 15, vincoli: 10, documentazione: 10, relazionale: 15, query: 20, php: 15, aperta: 0 }
+    senzaPhp: { entita: 15, associazioni: 15, vincoli: 15, documentazione: 10, relazionale: 15, sql_tabelle: 0, query: 30, php: 0, aperta: 0 },
+    conPhp: { entita: 15, associazioni: 15, vincoli: 10, documentazione: 10, relazionale: 15, sql_tabelle: 0, query: 20, php: 15, aperta: 0 }
   };
+  function pesiBase(t) {
+    var p = JSON.parse(JSON.stringify(conPhp(t) ? PESI.conPhp : PESI.senzaPhp)), r = richieste(t), d = p.documentazione;
+    if (r.documentazione && r.sql_tabelle) { p.sql_tabelle = Math.floor(d / 2); p.documentazione = d - p.sql_tabelle; }
+    else if (r.sql_tabelle) { p.sql_tabelle = d; p.documentazione = 0; }
+    else if (!r.documentazione) { p.relazionale += d; p.documentazione = 0; }
+    return p;
+  }
   function pesi(t) {
-    var p = conPhp(t) ? PESI.conPhp : PESI.senzaPhp, pers = (t.griglia && t.griglia.pesi) || null, out = {};
+    var p = pesiBase(t), pers = (t.griglia && t.griglia.pesi) || null, r = richieste(t), out = {};
     Object.keys(p).forEach(function (k) { out[k] = pers && pers[k] != null ? Number(pers[k]) : p[k]; });
     if (!conPhp(t)) out.php = 0;
+    if (!r.documentazione) out.documentazione = 0;   // senza la voce non c'è la riga: i punti non contano
+    if (!r.sql_tabelle) out.sql_tabelle = 0;
     return out;
   }
   /* le righe che la griglia avrebbe dai pesi (predefiniti o personalizzati), senza fasce */
@@ -86,8 +116,10 @@
     riga("Modello concettuale (E/R)", "Entità e attributi", "entita", w.entita);
     riga("Modello concettuale (E/R)", "Associazioni", "associazioni", w.associazioni);
     riga("Modello concettuale (E/R)", isa ? "Vincoli (cardinalità, ISA)" : "Vincoli (cardinalità)", isa ? "vincoliIsa" : "vincoli", w.vincoli);
-    riga("Documentazione tecnica (entità e associazioni)", "", "documentazione", w.documentazione);
+    var r = richieste(t);
+    if (r.documentazione) riga("Documentazione tecnica (entità e associazioni)", "", "documentazione", w.documentazione);
     riga("Modello relazionale (coerenza con il proprio E/R)", "", "relazionale", w.relazionale);
+    if (r.sql_tabelle) riga("Definizione SQL delle tabelle (coerenza con il proprio modello relazionale)", "", "sql_tabelle", w.sql_tabelle);
     righe.push({ macro: "Query SQL", area: "Descrizione (valutate sul proprio modello)", max: null, descrittori: DESCRITTORI.query.slice(), tipo: "query-descrizione" });
     distribuisci(w.query, q.length).forEach(function (m, i) {
       righe.push({ macro: "Query SQL", area: "Query " + (i + 1), max: m, descrittori: null, tipo: "query" });
@@ -142,7 +174,11 @@
     }
     out.push("<p><em>" + esc(FRASE_ORDINE) + "</em></p>");
     out.push("<p><strong>" + esc(FRASE_IPOTESI) + "</strong></p>");
-    var cosa = "diagramma E/R, documentazione, modello relazionale e query" + (conPhp(t) ? ", più il codice della pagina PHP" : "");
+    var r = richieste(t), parti = ["diagramma E/R"];
+    if (r.documentazione) parti.push("documentazione");
+    parti.push("modello relazionale");
+    if (r.sql_tabelle) parti.push("definizione SQL delle tabelle");
+    var cosa = parti.join(", ") + " e query" + (conPhp(t) ? ", più il codice della pagina PHP" : "");
     out.push("<p><strong>Consegna:</strong> se lavorate su carta, le foto dei fogli, dritte e leggibili, una per pagina; altrimenti un unico file Word completo, con " + esc(cosa) + ".</p>");
     return out.join("\n");
   }
@@ -254,7 +290,7 @@
     }
     b.push(W.par([{ t: FRASE_ORDINE, i: true }], { prima: 160 }));
     b.push(W.par([{ t: FRASE_IPOTESI, b: true }], { giustifica: true }));
-    if (pdp) {
+    if (pdp && richieste(t).documentazione) {
       b.push(W.par([{ t: "Per la verifica si ricordano le colonne delle tabelle di ", i: true }, { t: "documentazione", i: true, b: true }, { t: ".", i: true }], { prima: 160, dopo: 40 }));
       b.push(W.par([{ t: "Entità", i: true, b: true }, { t: ": nome, sinonimi, descrizione, attributo, tipo di dato, vincoli", i: true }], { dopo: 40 }));
       b.push(W.par([{ t: "Associazioni", i: true, b: true }, { t: ": nome, descrizione, tipo di associazione, entità collegate, attributo, tipo di dato, vincoli", i: true }]));
@@ -536,13 +572,20 @@
       var nq = g.righe.filter(function (r) { return r.tipo === "query"; }).length, tq = ((t.testo && t.testo.query) || []).length;
       if (nq && nq !== tq) avv.push("la griglia personalizzata ha " + nq + " righe di query, ma la traccia ha " + tq + " query: rivedi la griglia");
     }
+    var rq = richieste(t), pp = (t.griglia && t.griglia.pesi) || null, nomi = { documentazione: "la documentazione", sql_tabelle: "la definizione SQL delle tabelle" };
+    ["documentazione", "sql_tabelle"].forEach(function (k) {
+      if (!g.personalizzata && !rq[k] && pp && Number(pp[k]) > 0) avv.push("la traccia non chiede " + nomi[k] + ": i suoi " + pp[k] + " punti nei pesi non contano, assegnali a un'altra area");
+      if (!g.personalizzata && rq[k] && !(g.pesi[k] > 0)) avv.push("la traccia chiede " + nomi[k] + ", ma nella griglia vale 0 punti");
+      if (g.personalizzata && !rq[k] && g.righe.some(function (x) { return x.tipo === k; })) avv.push("la griglia personalizzata ha la riga del" + (k === "documentazione" ? "la documentazione" : "la definizione SQL") + ", ma la traccia non la chiede");
+    });
     if (t.pdp && t.pdp.riduzioni) Object.keys(t.pdp.riduzioni).forEach(function (k) {
       if (!/^(presentare\.(er|documentazione|relazionale|sql_tabelle)|query\.\d+|php)$/.test(k)) avv.push("riduzione PDP con una chiave sconosciuta: " + k);
+      else if (/^presentare\./.test(k) && !vociPresentare(t).some(function (v) { return "presentare." + v.chiave === k; })) avv.push("riduzione PDP su una voce che la traccia non chiede: " + k);
     });
     return { errori: err, avvisi: avv };
   }
 
-  return { html: html, docx: docx, docxSoluzione: docxSoluzione, htmlSoluzione: htmlSoluzione, htmlSoluzioneMoodle: htmlSoluzioneMoodle, fileDocx: fileDocx, griglia: griglia, righePredefinite: righePredefinite, fasce: fasce, distribuisci: distribuisci, nomeFile: nomeFile, controlla: controlla, pezzi: pezzi };
+  return { PRESENTARE: PRESENTARE, frasePredefinita: frasePredefinita, vociPresentare: vociPresentare, richieste: richieste, html: html, docx: docx, docxSoluzione: docxSoluzione, htmlSoluzione: htmlSoluzione, htmlSoluzioneMoodle: htmlSoluzioneMoodle, fileDocx: fileDocx, griglia: griglia, righePredefinite: righePredefinite, fasce: fasce, distribuisci: distribuisci, nomeFile: nomeFile, controlla: controlla, pezzi: pezzi };
 });
 
 /* ------------------------------------------------------------------ uso da riga di comando */

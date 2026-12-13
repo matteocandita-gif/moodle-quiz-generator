@@ -18,10 +18,12 @@ Le righe vengono da due strade:
 | Vincoli (cardinalità, ISA) | 15 | 10 | `vincoli` |
 | Documentazione tecnica | 10 | 10 | `documentazione` |
 | Modello relazionale | 15 | 15 | `relazionale` |
+| Definizione SQL delle tabelle | 0 | 0 | `sql_tabelle` |
 | Interrogazioni SQL | 30 | 20 | `query` |
 | Pagina PHP | — | 15 | `php` |
 | Domanda aperta | 0 | 0 | `aperta` |
 
+- **La griglia segue la consegna** (`testo.presentare`): la riga della documentazione c'è solo se la traccia la chiede, quella della definizione SQL delle tabelle solo se la chiede (dopo il modello relazionale, con i suoi descrittori). I 10 punti della tabella vanno così: solo documentazione, 10 alla documentazione; documentazione e definizione SQL, 5 e 5; solo definizione SQL, 10 a lei; nessuna delle due, 10 in più al modello relazionale (25). Con `griglia.pesi` si cambiano come gli altri; i punti dati a una voce che la traccia non chiede non contano, e lo script lo segnala.
 - **Query a peso uguale**: il monte delle query si divide in parti uguali, qualunque sia il gradino, per non penalizzare due volte chi è in difficoltà. Le parti sono intere: 30 su 4 query fa 8, 8, 7, 7.
 - **Fasce dei livelli**: in proporzione al massimo della riga. 15 dà 0-3, 4-6, 7-9, 10-12, 13-15; 10 dà 0-2, 3-4, 5-6, 7-8, 9-10.
 - **Coerenza**: le righe del modello relazionale e delle query dicono che si valutano sul modello dello studente, non sulla soluzione del docente.

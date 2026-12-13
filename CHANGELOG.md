@@ -2,6 +2,17 @@
 
 Le novità di ogni versione di «Moodle: quiz generator». Le righe segnate **Dashboard** cambiano la pagina «Bozze dei quiz», quelle segnate **Editor mappe** la pagina «Mappe dei prerequisiti», quelle segnate **Tracce** la pagina «Tracce di progettazione»: Claude propone di aggiornarle, e quiz e mappe salvati restano.
 
+## 0.16.13 — 13/12/2026
+
+Nelle tracce di progettazione, griglia, copia PDP e consegna seguono quello che la traccia chiede davvero di consegnare.
+
+- **Griglia**: se la traccia non chiede la documentazione, la sua riga sparisce; se chiede la definizione SQL delle tabelle, c'è la riga «Definizione SQL delle tabelle», con descrittori suoi. I 10 punti della documentazione si spostano da soli: documentazione e definizione SQL valgono 5 e 5; con la sola definizione SQL i 10 punti vanno a lei; senza nessuna delle due vanno al modello relazionale. Nella vista «Uscite» i pesi si cambiano come prima, anche quello della definizione SQL.
+- **Consegna** (pagina «Tracce di progettazione» 1.3.0): nella scheda della traccia, per la definizione SQL scegli «di alcune tabelle» o «di tutte le tabelle». Ogni voce di «Presentare» può avere una frase tua (per esempio «Definizione in SQL delle tabelle Turni e Raccolte»); se la lasci vuota resta la frase solita.
+- **Copia PDP**: il promemoria delle colonne della documentazione compare solo se la traccia chiede la documentazione. Nella vista «Uscite» si propone la riduzione anche per la definizione SQL («definire in SQL solo due tabelle, di cui almeno una con una chiave esterna»).
+- **Attenzione**: le tracce che chiedono sia la documentazione sia la definizione SQL (per esempio quella delle biblioteche e il preset Esame) ora hanno nella griglia 5 punti alla documentazione e 5 alla definizione SQL, invece di 10 alla sola documentazione. Se una di queste griglie è già stata data agli studenti, rimetti i pesi di prima nella vista «Uscite».
+- **Da fare**: aggiornare la pagina «Tracce di progettazione». Anche «Bozze dei quiz» (0.8.6) e «Correzione verifiche» (1.8.2) hanno una versione nuova, perché contengono il modulo comune delle griglie, ma per loro non cambia niente di visibile: aggiornale quando ti capita.
+- Prove superate.
+
 ## 0.16.12 — 13/12/2026
 
 Per una traccia di progettazione senza contesto indicato, Claude propone prima tre contesti e scrive la traccia solo dopo la tua scelta.

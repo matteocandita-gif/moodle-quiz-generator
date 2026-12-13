@@ -340,6 +340,13 @@ details.somi-scartate summary{cursor:pointer;color:var(--muted);font-size:.9rem;
       "Documentazione completa negli elementi essenziali, con scelte di tipo di dato e vincoli generalmente corrette; ipotesi aggiuntive indicate; nessun errore sostanziale.",
       "Documentazione completa e chiara, con scelte di tipo di dato e vincoli appropriate e coerenti; ipotesi aggiuntive indicate e motivate; eventuali imprecisioni sono marginali."
     ],
+    sql_tabelle: [
+      "Definizione assente o con errori di sintassi diffusi; chiavi primarie ed esterne mancanti.",
+      "Definizione incompleta: tipi di dato in parte errati, chiavi primarie presenti ma chiavi esterne mancanti o errate, vincoli di dominio assenti.",
+      "Tabelle definite con sintassi quasi corretta, chiavi primarie ed esterne presenti; vincoli NOT NULL, UNIQUE e CHECK in parte mancanti o imprecisi.",
+      "Tabelle corrette e coerenti con il proprio modello relazionale: tipi di dato adeguati, chiavi primarie ed esterne corrette, quasi tutti i vincoli di dominio (NOT NULL, UNIQUE, CHECK) presenti.",
+      "Definizione completa, corretta e ordinata: tipi di dato appropriati, chiavi primarie ed esterne, vincoli NOT NULL, UNIQUE e CHECK coerenti con il modello e con la realtà descritta; eventuali imprecisioni sono marginali."
+    ],
     relazionale: [
       "Modello assente o ampiamente errato: mancano relazioni, campi, chiavi primarie ed esterne.",
       "Modello incompleto o con errori strutturali rilevanti: relazioni mancanti o mal derivate, campi non presenti, chiavi primarie mancanti o scorrette.",
@@ -587,7 +594,7 @@ details.somi-scartate summary{cursor:pointer;color:var(--muted);font-size:.9rem;
 /* incluso: griglia.js — fine */
 </script>
 <script>
-const VERSIONE_PAGINA="1.8.1"; /* alzala a ogni modifica della pagina: la skill propone l'aggiornamento */
+const VERSIONE_PAGINA="1.8.2"; /* alzala a ogni modifica della pagina: la skill propone l'aggiornamento */
 const DISCLAIMER_STD = "Il seguente feedback è stato scritto con l'aiuto di una IA generativa. La valutazione è stata svolta dal docente.";
 const st = { nuova:false, verifiche:{}, vid:null, domande:{}, val:{}, res:{}, resClasse:null, fb:{}, fbEsiste:false, somi:null, vista:"domanda", ordine:1, tab:null, stud:null, soloMoodle:false, nascondiRisp:false, db:null, unsub:[] };
 const $ = s => document.querySelector(s);

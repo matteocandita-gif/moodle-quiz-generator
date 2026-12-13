@@ -18,7 +18,7 @@ Il preset imposta tutte le voci; l'utente può cambiarne qualcuna. Nel JSON dell
 | `testo` | livello del testo | `guidato` · `intermedio` · `aperto` |
 | `ipotesi` | ipotesi aggiuntive richieste | numero di ipotesi intere (cambiano lo schema relazionale), almeno 1; minime, vincoli e chiavi primarie non si contano (vedi SKILL.md) |
 | `documentazione` | documentazione da consegnare | `sì` / `no` |
-| `sql_tabelle` | definizione SQL di alcune tabelle con i vincoli | `sì` / `no` |
+| `sql_tabelle` | definizione SQL delle tabelle con i vincoli (nella traccia: di alcune o di tutte le tabelle, `formato.md`) | `sì` / `no` |
 | `query` | numero di query | numero |
 | `gradino` | gradino massimo delle query | `1`, `2`, `3` (è un tetto, vedi SKILL.md) |
 | `requisiti_query` | requisiti aggiunti dalle query | `0`, `1` |

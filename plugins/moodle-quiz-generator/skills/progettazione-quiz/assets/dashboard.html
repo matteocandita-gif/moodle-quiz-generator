@@ -530,6 +530,13 @@ tr.var td{background:var(--surface-2);border-bottom-color:var(--line)}
       "Documentazione completa negli elementi essenziali, con scelte di tipo di dato e vincoli generalmente corrette; ipotesi aggiuntive indicate; nessun errore sostanziale.",
       "Documentazione completa e chiara, con scelte di tipo di dato e vincoli appropriate e coerenti; ipotesi aggiuntive indicate e motivate; eventuali imprecisioni sono marginali."
     ],
+    sql_tabelle: [
+      "Definizione assente o con errori di sintassi diffusi; chiavi primarie ed esterne mancanti.",
+      "Definizione incompleta: tipi di dato in parte errati, chiavi primarie presenti ma chiavi esterne mancanti o errate, vincoli di dominio assenti.",
+      "Tabelle definite con sintassi quasi corretta, chiavi primarie ed esterne presenti; vincoli NOT NULL, UNIQUE e CHECK in parte mancanti o imprecisi.",
+      "Tabelle corrette e coerenti con il proprio modello relazionale: tipi di dato adeguati, chiavi primarie ed esterne corrette, quasi tutti i vincoli di dominio (NOT NULL, UNIQUE, CHECK) presenti.",
+      "Definizione completa, corretta e ordinata: tipi di dato appropriati, chiavi primarie ed esterne, vincoli NOT NULL, UNIQUE e CHECK coerenti con il modello e con la realtà descritta; eventuali imprecisioni sono marginali."
+    ],
     relazionale: [
       "Modello assente o ampiamente errato: mancano relazioni, campi, chiavi primarie ed esterne.",
       "Modello incompleto o con errori strutturali rilevanti: relazioni mancanti o mal derivate, campi non presenti, chiavi primarie mancanti o scorrette.",
@@ -1646,7 +1653,7 @@ function renderHeader(){
   ["home","scaletta","dettaglio"].forEach(function(v){$("#tab-"+v).setAttribute("aria-selected",(S.view===v||(v==="home"&&S.view==="nuovo"))?"true":"false");});
 }
 /* ------------------------------------------------------------------ vista iniziale e nuovo quiz */
-const VERSIONE_PAGINA="0.8.5";
+const VERSIONE_PAGINA="0.8.6";
 const PERCORSO_IMPOSTAZIONI="impostazioni/avvio";
 /* depositi delle domande (banche qbank dei corsi deposito): li scrive Claude leggendo un backup */
 const PERCORSO_DEPOSITI="impostazioni/depositi";
