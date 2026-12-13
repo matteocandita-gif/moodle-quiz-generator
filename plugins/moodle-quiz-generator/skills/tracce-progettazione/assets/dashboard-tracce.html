@@ -57,6 +57,12 @@ textarea.ctl{width:100%;resize:vertical;line-height:1.5}
 .st-richiesta{color:var(--st-richiesta);background:var(--st-richiesta-bg)}
 .st-lavoro{color:var(--st-lavoro);background:var(--st-lavoro-bg)}
 .st-da-rivedere{color:var(--st-rivedere);background:var(--st-rivedere-bg)}
+.st-contesto{color:var(--accent);background:var(--panel-2)}
+.proposte{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.proposta{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px 15px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.proposta h3{font-size:1rem;font-weight:700;overflow-wrap:anywhere}
+.proposta p{margin:0;font-size:.9rem}
+.proposta .btn{align-self:flex-start;margin-top:auto}
 .st-approvata{color:var(--st-approvata);background:var(--st-approvata-bg)}
 .st-usata{color:var(--st-usata);background:var(--st-usata-bg)}
 .chip{font-size:.74rem;font-weight:600;color:var(--muted);background:var(--panel-2);border-radius:5px;padding:1px 7px;white-space:nowrap}
@@ -1096,7 +1102,7 @@ if (typeof require !== "undefined" && typeof module !== "undefined" && require.m
 <script>
 (function(){
 "use strict";
-var VERSIONE_PAGINA="1.1.4";
+var VERSIONE_PAGINA="1.2.0";
 var CONNETTORE="Claude Code Remote";
 var $=function(s){return document.querySelector(s);};
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});};
@@ -1130,8 +1136,8 @@ var PRESET={
   esame:{nome:"Esame",desc:"simulazione della seconda prova",v:{entita:"7-9",nn:"2+",uno_uno:"a scelta",ricorsiva:"a scelta",debole:"no",isa:"a scelta",opzionali:"sì",ristrutturare:"1-2",chiavi:"da scegliere",testo:"aperto",ipotesi:"3-4",documentazione:"sì",sql_tabelle:"sì",query:"3-4",gradino:"3",requisiti_query:"1",php:"a scelta"}}
 };
 var USI=[["verifica","Verifica (Word con griglia)"],["compito","Compito Moodle (HTML)"],["esercizio","Esercizio in classe (HTML)"],["esame","Simulazione d'esame (Word)"]];
-var STATI=[["richiesta","Richiesta"],["da-rivedere","Da rivedere"],["approvata","Approvata"],["usata","Usata"]];
-var NOME_STATO={richiesta:"Richiesta","da-rivedere":"Da rivedere",approvata:"Approvata",usata:"Usata"};
+var STATI=[["richiesta","Richiesta"],["contesto","Scegli il contesto"],["da-rivedere","Da rivedere"],["approvata","Approvata"],["usata","Usata"]];
+var NOME_STATO={richiesta:"Richiesta",contesto:"Scegli il contesto","da-rivedere":"Da rivedere",approvata:"Approvata",usata:"Usata"};
 var MESI=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
 
 /* ------------------------------------------------------------------ utilità */
@@ -1204,7 +1210,7 @@ function nuovaHTML(){
     '<label class="campo"><span>Uso</span><select class="ctl" id="n-uso">'+USI.map(function(u){return'<option value="'+u[0]+'"'+(n.uso===u[0]?" selected":"")+">"+u[1]+"</option>";}).join("")+"</select></label>"+
     '<label class="campo"><span>Classe</span><input class="ctl" id="n-classe" value="'+esc(n.classe)+'" placeholder="5R"></label>'+
     '<label class="campo"><span>Data</span><input class="ctl" type="date" id="n-data" value="'+esc(n.data)+'"></label>'+
-    '<label class="campo"><span>Contesto (facoltativo)</span><input class="ctl" id="n-contesto" value="'+esc(n.contesto)+'" placeholder="lo propone Claude"></label>'+
+    '<label class="campo"><span>Contesto (facoltativo)</span><input class="ctl" id="n-contesto" value="'+esc(n.contesto)+'" placeholder="vuoto: Claude ne propone tre"></label>'+
     '<label class="campo"><span>Copia PDP</span><select class="ctl" id="n-pdp"><option value="no"'+(n.pdp?"":" selected")+'>no</option><option value="sì"'+(n.pdp?" selected":"")+'>sì, con le riduzioni</option></select></label>'+
     '</div><label class="campo"><span>Richiesta</span><textarea class="ctl" id="n-richiesta" rows="4" placeholder="Per esempio: verifica di fine modulo sulle ISA, un\'ora, contesto vicino agli studenti">'+esc(n.richiesta)+"</textarea></label>";
   if(S.nuovaErr.length)h+='<p class="errore">Manca: '+esc(S.nuovaErr.join(", "))+".</p>";
@@ -1217,6 +1223,23 @@ function idNuovo(n){var base=(n.classe||"tr").replace(/[^A-Za-z0-9]/g,"").toLowe
 function bozzaDi(t){return JSON.parse(JSON.stringify({titolo:t.titolo||"",breve:t.breve||"",classe:t.classe||"",data:t.data||"",uso:t.uso||"verifica",testo:t.testo||{realta:"",presentare:{documentazione:true,sql_tabelle:false},requisiti_query:false,query:[],php:null},pdp:t.pdp||{riduzioni:{}},griglia:t.griglia||{pesi:null},verifica:t.verifica||{}}));}
 function traccia(){return S.id?S.tracce[S.id]:null;}
 function completa(t){return Object.assign({},t,S.bozza||{});}
+/* scelta del contesto: le tre proposte di Claude e un contesto proprio */
+function proposteHTML(t){
+  var p=Array.isArray(t.proposteContesto)?t.proposteContesto:[];
+  var h='<section class="sezione"><h2>Scegli il contesto</h2><p class="mini muted">Richiesta: '+esc(t.richiesta||"—")+'</p>';
+  if(p.length)h+='<div class="proposte">'+p.map(function(x,i){return'<div class="proposta"><h3>'+esc(x.titolo||"Proposta "+(i+1))+"</h3>"+(x.descrizione?"<p>"+inline(x.descrizione)+"</p>":"")+(x.costrutti?'<p class="mini muted">'+inline(x.costrutti)+"</p>":"")+
+    '<button class="btn primario piccolo" data-act="scegli-contesto" data-i="'+i+'"'+(S.inviando?" disabled":"")+">Scegli questo</button></div>";}).join("")+"</div>";
+  else h+='<div class="vuoto">Nessuna proposta salvata.</div>';
+  h+='<label class="campo"><span>Proponi un altro contesto</span><textarea class="ctl" id="contesto-proprio" rows="2" placeholder="Per esempio: un cinema multisala, con le proiezioni e le prenotazioni dei posti">'+esc(S.contestoProprio||"")+"</textarea></label>"+
+    '<div class="riga"><button class="btn" data-act="contesto-proprio"'+(S.inviando?" disabled":"")+'>Usa questo contesto</button><button class="btn" data-act="riavvia"'+(S.inviando?" disabled":"")+'>Chiedi altre proposte</button></div>';
+  h+='<p class="mini muted">Scelto il contesto, si apre una nuova sessione di Claude che scrive la traccia. Se preferisci, rispondi invece nella chat in cui Claude ha fatto le proposte.</p></section>';
+  return h;
+}
+function scegliContesto(t,c){
+  if(!String(c||"").trim()){toast("Scrivi prima il contesto.");return;}
+  S.inviando=true;render();
+  salva(t.id,{contesto:String(c).trim(),stato:"richiesta",nota:"",aggiornato:new Date().toISOString()}).then(function(){S.contestoProprio="";avvia(t.id,"Traccia da creare: "+t.id,"Claude scrive la traccia sul contesto scelto e la porta a «Da rivedere».");});
+}
 function schedaHTML(){
   var t=traccia();
   if(!t)return'<div class="vuoto">Questa traccia non c\'è più. <button class="btn piccolo" data-act="elenco">Torna all\'elenco</button></div>';
@@ -1228,8 +1251,9 @@ function schedaHTML(){
   if(S.avvio&&S.avvio.id===t.id)h+=avvioHTML();
   if(t.nota)h+='<div class="avviso">'+inline(t.nota)+"</div>";
   if(/^https:\/\/claude\.ai\//.test(String(t.sessione||"")))h+='<p class="mini muted" style="margin:0">Conversazione in cui Claude ha scritto la traccia: <a href="'+esc(t.sessione)+'" target="_blank" rel="noopener" style="color:var(--accent)">apri la chat</a>. Per continuare a parlarne, anche per chiedere la soluzione, scrivi lì.</p>';
+  if((!t.testo||!t.testo.realta)&&t.stato==="contesto"&&!t.inLavorazione)return h+proposteHTML(t)+eliminaHTML(t);
   if(!t.testo||!t.testo.realta){
-    h+='<div class="vuoto"><strong>'+(t.inLavorazione?"Claude sta scrivendo la traccia.":"Traccia richiesta, non ancora scritta.")+"</strong><br>Richiesta: "+esc(t.richiesta||"—")+"</div>";
+    h+='<div class="vuoto"><strong>'+(t.inLavorazione?(t.contesto?"Claude sta scrivendo la traccia.":"Claude sta preparando le proposte di contesto."):"Traccia richiesta, non ancora scritta.")+"</strong><br>Richiesta: "+esc(t.richiesta||"—")+"</div>";
     if(!t.inLavorazione)h+='<div class="riga"><button class="btn" data-act="riavvia">Avvia di nuovo la sessione</button></div>';
     return h+eliminaHTML(t);
   }
@@ -1375,7 +1399,7 @@ async function inizia(){
     contesto:n.contesto.trim(),pdpRichiesta:!!n.pdp,richiesta:n.richiesta.trim(),titolo:"",testo:null};
   try{await S.db.doc("tracce/"+id).set(doc);}catch(e){S.inviando=false;errore(e);return render();}
   S.tracce[id]=doc;S.nuova=null;S.vista="scheda";S.id=id;S.tab="traccia";S.bozza=null;S.sporca=false;vaiHash();
-  avvia(id,"Traccia da creare: "+id,"Claude scrive la traccia e la porta a «Da rivedere».");
+  avvia(id,"Traccia da creare: "+id,doc.contesto?"Claude scrive la traccia e la porta a «Da rivedere».":"Claude propone tre contesti: li trovi qui, nella scheda, per scegliere quello che preferisci.");
 }
 
 /* ------------------------------------------------------------------ azioni */
@@ -1417,7 +1441,10 @@ document.addEventListener("click",function(e){
     case"chiedi":{var m=($("#modifica")||{}).value||"";if(!m.trim()){toast("Scrivi prima che cosa cambiare.");return;}
       S.inviando=true;render();salva(t.id,{richiestaModifica:m.trim(),stato:"da-rivedere"}).then(function(){S.modifica="";avvia(t.id,"Traccia da modificare: "+t.id,"Claude applica la modifica e riporta la traccia a «Da rivedere».");});return;}
     case"soluzione":S.inviando=true;render();avvia(t.id,"Soluzione da generare: "+t.id,"Claude genera la soluzione e la scrive nella vista «Soluzione».");return;
-    case"riavvia":S.inviando=true;render();avvia(t.id,"Traccia da creare: "+t.id,"Claude scrive la traccia e la porta a «Da rivedere».");return;
+    case"riavvia":S.inviando=true;render();
+      (t.stato==="contesto"?salva(t.id,{stato:"richiesta",nota:""}):Promise.resolve()).then(function(){avvia(t.id,"Traccia da creare: "+t.id,t.contesto?"Claude scrive la traccia e la porta a «Da rivedere».":"Claude propone tre contesti: li trovi qui, nella scheda.");});return;
+    case"scegli-contesto":{var pr=(t.proposteContesto||[])[Number(a.dataset.i)]||{};scegliContesto(t,(pr.titolo||"")+(pr.descrizione?": "+pr.descrizione:""));return;}
+    case"contesto-proprio":scegliContesto(t,S.contestoProprio);return;
     case"copia-avvio":{var ta=$("#testo-avvio");if(ta){ta.select();try{navigator.clipboard.writeText(ta.value).then(function(){toast("Frase copiata.");},function(){toast("Seleziona la frase e copiala a mano.");});}catch(_){toast("Seleziona la frase e copiala a mano.");}}return;}
     case"word":tt=completa(t);scarica(U.nomeFile(tt),U.docx(tt));return;
     case"word-pdp":tt=completa(t);scarica(U.nomeFile(tt,{pdp:true}),U.docx(tt,{pdp:true}));return;
@@ -1459,6 +1486,7 @@ document.addEventListener("input",function(e){
   var el=e.target,b=S.bozza;
   if(el.id==="filtro"){S.filtro=el.value;var pos=el.selectionStart;render();var f=$("#filtro");if(f){f.focus();try{f.setSelectionRange(pos,pos);}catch(_){}}return;}
   if(el.id==="modifica"){S.modifica=el.value;return;}
+  if(el.id==="contesto-proprio"){S.contestoProprio=el.value;return;}
   if(S.vista==="nuova"&&S.nuova){var n=S.nuova;
     if(el.id==="n-classe")n.classe=el.value;else if(el.id==="n-contesto")n.contesto=el.value;else if(el.id==="n-richiesta")n.richiesta=el.value;return;}
   if(!b)return;

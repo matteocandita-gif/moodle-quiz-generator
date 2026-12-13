@@ -2,6 +2,15 @@
 
 Le novità di ogni versione di «Moodle: quiz generator». Le righe segnate **Dashboard** cambiano la pagina «Bozze dei quiz», quelle segnate **Editor mappe** la pagina «Mappe dei prerequisiti», quelle segnate **Tracce** la pagina «Tracce di progettazione»: Claude propone di aggiornarle, e quiz e mappe salvati restano.
 
+## 0.16.12 — 13/12/2026
+
+Per una traccia di progettazione senza contesto indicato, Claude propone prima tre contesti e scrive la traccia solo dopo la tua scelta.
+
+- **Scelta del contesto**: se nel modulo il contesto è vuoto e la richiesta non ne nomina uno, Claude non scrive subito la traccia. Propone tre contesti nuovi, diversi da quelli già usati. Per ognuno ci sono due righe sulla realtà e le indicazioni su dove stanno i costrutti richiesti e la difficoltà chiesta. Puoi sceglierne uno, chiedere altre proposte o scriverne uno tuo; solo dopo Claude scrive la traccia. In chat vale lo stesso: prima le proposte, poi la traccia.
+- **Tracce** (pagina «Tracce di progettazione» 1.2.0): nuovo stato «Scegli il contesto». Nella scheda compaiono le tre proposte, ognuna con «Scegli questo», il campo «Proponi un altro contesto» e il pulsante «Chiedi altre proposte». Dopo la scelta si apre una nuova sessione che scrive la traccia. Se preferisci, rispondi nella chat in cui Claude ha fatto le proposte, e la traccia si scrive lì.
+- **Da fare**: aggiornare la pagina «Tracce di progettazione».
+- Prove superate.
+
 ## 0.16.11 — 11/12/2026
 
 Le soluzioni delle tracce di progettazione sono scritte e provate in MySQL, e quando la traccia chiede la definizione SQL delle tabelle la soluzione ha anche i CREATE TABLE.
