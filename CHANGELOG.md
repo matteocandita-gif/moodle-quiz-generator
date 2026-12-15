@@ -2,6 +2,15 @@
 
 Le novità di ogni versione di «Moodle: quiz generator». Le righe segnate **Dashboard** cambiano la pagina «Bozze dei quiz», quelle segnate **Editor mappe** la pagina «Mappe dei prerequisiti», quelle segnate **Tracce** la pagina «Tracce di progettazione»: Claude propone di aggiornarle, e quiz e mappe salvati restano.
 
+## 0.16.15 — 15/12/2026
+
+In una verifica con l'editor del sito si può dare una parte già pronta, per esempio l'HTML in una verifica di CSS.
+
+- **Sito di partenza anche nelle verifiche, se lo decidi tu**: di norma nelle verifiche gli studenti partono da un sito vuoto, e resta così. Quando vuoi valutare solo una parte del lavoro, dillo a Claude: nella domanda mette il sito già pronto, e gli studenti aggiungono il resto (per esempio foglio di stile, classi, id). Chi non ha il sito del passo precedente da incollare trova comunque nell'editor le pagine da cui lavorare.
+- **Dashboard** (pagina 0.8.8): non segnala più come errore il sito di partenza di una verifica, quando è una tua scelta.
+- **Da fare**: aggiornare la pagina «Bozze dei quiz».
+- Prove superate.
+
 ## 0.16.14 — 15/12/2026
 
 Le risposte di una domanda si cambiano con un clic dalla dashboard, e i distrattori delle verifiche sono più vicini al vero.

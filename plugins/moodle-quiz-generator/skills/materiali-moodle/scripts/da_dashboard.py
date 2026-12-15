@@ -1066,9 +1066,9 @@ def percorso_sito(p, cosa):
     return p
 
 
-OPZIONI_SITO = {"sito_html": ("pagina", "controllo", "immagini", "aiuti", "file_pc", "traccia"),
+OPZIONI_SITO = {"sito_html": ("pagina", "controllo", "immagini", "aiuti", "file_pc", "traccia", "partenza_in_verifica"),
                 "sito_php": ("pagina", "controllo", "immagini", "aiuti", "file_pc", "tollerante", "database", "anteprima_php",
-                             "traccia"),
+                             "traccia", "partenza_in_verifica"),
                 "consegna_php": ("nome", "pagina", "controllo", "tollerante", "database")}
 SI = ("sì", "si", "true", "1")
 
@@ -1175,9 +1175,16 @@ def specifica_sito(quiz, r):
         if nome not in fornite:
             raise ValueError("«=== partenza immagine %s»: l'immagine %s non è tra quelle fornite («immagini:» in "
                              "=== options)" % (p, nome))
-    if (p_files or p_cartelle or p_immagini) and (verifica or tipologia == "consegna_php"):
-        raise ValueError("il sito di partenza (=== partenza …) non va nelle verifiche (niente codice di partenza) né "
-                         "nelle consegne PHP (lo studente carica il suo .zip)")
+    ammessa = (opzioni.get("partenza_in_verifica") or "no").lower()
+    if ammessa not in SI + ("no", "false", "0"):
+        raise ValueError("«partenza_in_verifica: %s» non valido (sì o no)" % opzioni.get("partenza_in_verifica"))
+    if p_files or p_cartelle or p_immagini:
+        if tipologia == "consegna_php":
+            raise ValueError("il sito di partenza (=== partenza …) non va nelle consegne PHP (lo studente carica il "
+                             "suo .zip)")
+        if verifica and ammessa not in SI:
+            raise ValueError("il sito di partenza (=== partenza …) non va nelle verifiche (niente codice di partenza), "
+                             "salvo scelta del docente: «partenza_in_verifica: sì» in === options")
     if "aiuti" in opzioni:
         aiuti = [x.strip().lower() for x in re.split(r"[,;\s]+", opzioni.get("aiuti", "")) if x.strip()]
     elif tipologia == "consegna_php":

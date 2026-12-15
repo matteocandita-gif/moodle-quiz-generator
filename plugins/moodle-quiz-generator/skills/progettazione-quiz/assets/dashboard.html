@@ -1380,7 +1380,7 @@ function percorsoSitoOk(p){p=String(p||"").trim().replace(/^\/+|\/+$/g,"");retur
 function controlliSito(q,r,I,add,w){
   sezioniCR(r.coderunner).forEach(function(x){if(["options","test","extra","file","cartella","immagine","partenza"].indexOf(x.k)<0)add("err",w+": nel sito con l'editor la sezione === "+x.k+" non è prevista (options, test, extra, file, cartella, immagine, partenza).",r.id);});
   const verifica=presetQuiz(q)==="verifica";
-  const ammesse=I.consegnaPhp?["nome","pagina","controllo","tollerante","database"]:I.sitoPhp?["pagina","controllo","immagini","aiuti","file_pc","carica_immagini","tollerante","database","anteprima_php","traccia"]:["pagina","controllo","immagini","aiuti","file_pc","carica_immagini","traccia"];
+  const ammesse=I.consegnaPhp?["nome","pagina","controllo","tollerante","database"]:I.sitoPhp?["pagina","controllo","immagini","aiuti","file_pc","carica_immagini","tollerante","database","anteprima_php","traccia","partenza_in_verifica"]:["pagina","controllo","immagini","aiuti","file_pc","carica_immagini","traccia","partenza_in_verifica"];
   if(I.consegnaPhp){
     const nome=String(I.opzioni.nome||"").trim();
     if(!nome)add("err",w+": manca il nome del file da consegnare (=== options, «nome: torneo.zip»).",r.id);
@@ -1395,7 +1395,7 @@ function controlliSito(q,r,I,add,w){
     else if(k==="immagini"){I.fornite.forEach(function(n){if(!SEGMENTO_RE.test(n)||n.indexOf(".")<0)add("err",w+": immagine «"+n+"» non valida in «immagini:»: solo il nome del file, minuscolo (es. logo.png).",r.id);});}
     else if(k==="aiuti"){const a=v.split(/[,;\s]+/).filter(Boolean);if(!(a.length===1&&(a[0]==="nessuno"||a[0]==="tutti"))&&a.some(function(x){return ["chiusura","completamento","errori"].indexOf(x)<0;}))add("err",w+": «aiuti: "+v+"» non valido: nessuno, tutti, oppure chiusura, completamento, errori.",r.id);}
     else if(k==="file_pc"||k==="carica_immagini"){if(verifica&&["sì","si","true","1"].indexOf(v)>=0)add("err",w+": «"+k+": sì» non va nelle verifiche: riapre il file system del PC dentro SEB.",r.id);}
-    else if(k==="tollerante"||k==="anteprima_php"||k==="traccia"){if(["sì","si","true","1","no","false","0"].indexOf(v)<0)add("err",w+": «"+k+": "+v+"» non valido (sì o no).",r.id);}
+    else if(k==="tollerante"||k==="anteprima_php"||k==="traccia"||k==="partenza_in_verifica"){if(["sì","si","true","1","no","false","0"].indexOf(v)<0)add("err",w+": «"+k+": "+v+"» non valido (sì o no).",r.id);}
     else if(k==="database"){const L=dbList(q);if(!L.some(function(x){return x.nome===I.opzioni.database;}))add("err",w+": database «"+I.opzioni.database+"» non definito nel quiz (database del quiz: "+(L.map(function(x){return x.nome;}).join(", ")||"nessuno")+"): aggiungilo nel riquadro «Database del quiz» della scaletta.",r.id);}
   });
   const visti={};
@@ -1410,8 +1410,10 @@ function controlliSito(q,r,I,add,w){
     else if(!percorsoSitoOk(x.p))add("err",w+": immagine «"+x.p+"» non valida: solo minuscole, numeri, - _ . e / tra le cartelle.",r.id);
     else if(I.fornite.indexOf(x.nome)<0)add("err",w+": «=== immagine "+x.arg+"»: l'immagine "+x.nome+" non è tra quelle fornite («immagini:» in === options).",r.id);
   });
-  /* sito di partenza (=== partenza file|cartella|immagine …): il preload della domanda, mai nelle verifiche */
-  if(I.partenza.length&&(verifica||I.consegnaPhp))add("err",w+": il sito di partenza (=== partenza …) non va nelle verifiche (niente codice di partenza) né nelle consegne PHP.",r.id);
+  /* sito di partenza (=== partenza file|cartella|immagine …): il preload della domanda; nelle verifiche solo se il docente l'ha scelto (partenza_in_verifica: sì) */
+  const partenzaOk=["sì","si","true","1"].indexOf(String(I.opzioni.partenza_in_verifica||"").toLowerCase())>=0;
+  if(I.partenza.length&&I.consegnaPhp)add("err",w+": il sito di partenza (=== partenza …) non va nelle consegne PHP.",r.id);
+  else if(I.partenza.length&&verifica&&!partenzaOk)add("err",w+": il sito di partenza (=== partenza …) non va nelle verifiche (niente codice di partenza), salvo scelta del docente: «partenza_in_verifica: sì» in === options.",r.id);
   const vistiP={};
   I.partenza.forEach(function(x){
     if(["file","cartella","immagine"].indexOf(x.cosa)<0){add("err",w+": «=== partenza "+x.arg+"»: dopo «partenza» scrivi file, cartella o immagine e il percorso (es. «=== partenza file index.html»).",r.id);return;}
@@ -1740,7 +1742,7 @@ function renderHeader(){
   ["home","scaletta","dettaglio"].forEach(function(v){$("#tab-"+v).setAttribute("aria-selected",(S.view===v||(v==="home"&&S.view==="nuovo"))?"true":"false");});
 }
 /* ------------------------------------------------------------------ vista iniziale e nuovo quiz */
-const VERSIONE_PAGINA="0.8.7";
+const VERSIONE_PAGINA="0.8.8";
 const PERCORSO_IMPOSTAZIONI="impostazioni/avvio";
 /* depositi delle domande (banche qbank dei corsi deposito): li scrive Claude leggendo un backup */
 const PERCORSO_DEPOSITI="impostazioni/depositi";
