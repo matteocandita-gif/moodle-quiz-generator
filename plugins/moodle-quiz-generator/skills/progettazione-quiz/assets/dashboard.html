@@ -360,6 +360,35 @@ tr.var td{background:var(--surface-2);border-bottom-color:var(--line)}
 .vtab[aria-current="true"] .dot.ok{background:var(--accent-fg)}
 .dvar{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}
 .slot{display:inline-block;min-width:2.6em;text-align:center;padding:0 6px;border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:4px;background:var(--surface-2);color:var(--fg-2);font:500 .85em/1.5 'JetBrains Mono',monospace}
+/* campi e opzioni che si aprono con un clic: finestrella con le risposte e la matita */
+button.slot{cursor:pointer}
+button.slot:hover,button.slot[aria-expanded="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.md li.opt .matita{margin-block:-3px}
+.matita{flex:none;border:1px solid transparent;background:none;color:var(--fg-3);border-radius:6px;width:28px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.matita:hover,.matita[aria-expanded="true"]{border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent)}
+.pop{position:absolute;z-index:40;width:min(460px,calc(100vw - 24px));box-sizing:border-box;background:var(--surface);color:var(--fg);border:1px solid var(--line-strong);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.22);font-size:14px}
+.pop:focus{outline:none}
+.pop .ph{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;border-bottom:1px solid var(--line)}
+.pop .ph b{font-size:14px}
+.pop .ph small{color:var(--fg-3);font-size:12.5px;min-width:0}
+.pop .ph .matita{margin-left:auto;font-size:18px;line-height:1}
+.pop ul{list-style:none;margin:0;padding:4px 0}
+.pop li{display:grid;grid-template-columns:74px minmax(0,1fr) 28px;gap:8px;align-items:start;padding:7px 8px 7px 14px}
+.pop li+li{border-top:1px solid var(--line)}
+.pop .pm{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--fg-3);padding-top:3px}
+.pop li.ok .pm{color:var(--ok)}
+.pop .pt{overflow-wrap:anywhere}
+.pop .pt p{margin:0}
+.pop .pfb{display:block;margin-top:2px;font-size:12.5px;color:var(--fg-3);overflow-wrap:anywhere}
+.pop .pfb.vecchio{color:var(--warn)}
+.pop li.mod{grid-template-columns:minmax(0,1fr)}
+.pop textarea{width:100%;box-sizing:border-box;min-height:4.2em;resize:vertical;font:inherit}
+.pop .chk{display:flex;gap:6px;align-items:flex-start;font-size:13px;margin:8px 0 0}
+.pop .err{color:var(--err);font-size:13px;margin:6px 0 0}
+.pop .pb{display:flex;gap:8px;margin-top:8px}
+.cambi{margin:12px 0 0;background:var(--info-soft);border-left:5px solid var(--info);border-radius:6px;padding:10px 14px;font-size:14px}
+.cambi p{margin:0 0 6px}.cambi ul{margin:0 0 10px;padding-left:1.2em}
+.cambi s{color:var(--fg-3)}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -907,6 +936,59 @@ function opzioniCampo(c){
     let fb="";if(k>=0){fb=o.slice(k+1);o=o.slice(0,k);}
     return {fr:fr,testo:un(o).trim(),fb:un(fb).trim()};});
 }
+/* ---- cambiare una risposta senza toccare la sintassi: si sostituisce solo il testo, il segno di giusta/sbagliata e il feedback restano */
+function pezziCampo(c){const parts=[];let cur="";for(let i=0;i<c.length;i++){const ch=c[i];if(ch==="\\"&&i+1<c.length){cur+=c.slice(i,i+2);i++;continue;}if(ch==="~"){parts.push(cur);cur="";}else cur+=ch;}parts.push(cur);return parts;}
+/* nei campi si escapano solo } # ~ ; la barra rovesciata solo quando verrebbe letta come escape */
+function codificaRisposta(t){return t.replace(/\\(?=[}#~\\]|$)/g,"\\\\").replace(/[}#~]/g,"\\$&");}
+function pezzoNuovo(o,t){
+  const m=o.match(/^\s*(=|%-?\d+(?:\.\d+)?%)?/),pre=m[0];let k=-1;
+  for(let i=pre.length;i<o.length;i++){if(o[i]==="\\"){i++;continue;}if(o[i]==="#"){k=i;break;}}
+  return pre+codificaRisposta(t)+(k>=0?o.slice(k):"");
+}
+function pulisciRisposta(t){return String(t||"").replace(/\s+/g," ").trim();}
+/* le risposte di un campo (n) o di un gruppo di opzioni ( ) / [ ]: {tipo, n, titolo, sotto, voci:[{i,fr,testo,fb}]} */
+function risposteDi(r,p){
+  if(p.tipo==="campo"){const c=campiDi(r.traccia)[p.n];if(!c)return null;
+    return {titolo:"Campo "+(p.n+1),sotto:nomeCampo(c.tipo),codice:!/^(MULTICHOICE|MC)/.test(c.tipo),voci:opzioniCampo(c.cont).map(function(o,i){return {i:i,fr:o.fr,testo:o.testo,fb:o.fb};})};}
+  let k=0,res=null;
+  opzioniTraccia(r.traccia).forEach(function(g){const a=k;k+=g.length;if(p.n>=a&&p.n<k)res={titolo:"Risposte",sotto:g.some(function(x){return x.multi;})?"più risposte giuste":"una sola risposta giusta",voci:g.map(function(x,j){return {i:a+j,fr:x.fr,testo:x.testo,fb:x.fb};})};});
+  return res;
+}
+/* altri menù della stessa domanda con le stesse risposte (menù condivisi): di solito si cambiano insieme */
+function campiGemelli(r,n){
+  const cs=campiDi(r.traccia),f=function(c){return opzioniCampo(c.cont).map(function(o){return o.testo;}).sort().join("\u0000");};
+  if(!cs[n]||!/^(MULTICHOICE|MC)/.test(cs[n].tipo))return [];
+  const k=f(cs[n]);return cs.map(function(c,i){return i;}).filter(function(i){return i!==n&&/^(MULTICHOICE|MC)/.test(cs[i].tipo)&&f(cs[i])===k;});
+}
+/* null se va bene, altrimenti il motivo */
+function erroreRisposta(r,p,i,t){
+  const R=risposteDi(r,p),v=R&&R.voci.find(function(x){return x.i===i;});
+  if(!v)return "La domanda è cambiata nel frattempo: chiudi e riapri la finestra.";
+  if(!t)return "Scrivi il testo della risposta.";
+  if(R.voci.some(function(x){return x.i!==i&&x.testo===t;}))return "C'è già un'altra risposta uguale.";
+  if(p.tipo==="campo"&&v.fr===0&&(/^=/.test(t)||/^%-?\d+(\.\d+)?%/.test(t)))return "Una risposta sbagliata non può cominciare con «=» o con una percentuale: Moodle la leggerebbe come giusta.";
+  if(p.tipo==="campo"&&/^\s*\{/.test(t)&&/\{\d*:[A-Z_]+:/.test(t))return "La risposta non può contenere un altro campo.";
+  return null;
+}
+/* la traccia con la risposta cambiata; campi = elenco dei campi in cui cambiarla (cercata per testo negli altri menù uguali) */
+function tracciaConRisposta(src,p,i,vecchio,t,gemelli){
+  if(p.tipo==="campo"){let k=-1;
+    return String(src||"").replace(CAMPO_RE,function(m,w,ty,c){k++;const qui=k===p.n;if(!qui&&gemelli.indexOf(k)<0)return m;
+      const P=pezziCampo(c),j=qui?i:opzioniCampo(c).findIndex(function(o){return o.testo===vecchio;});if(j<0||!P[j]&&P[j]!=="")return m;
+      P[j]=pezzoNuovo(P[j],t);return "{"+w+":"+ty+":"+P.join("~")+"}";});}
+  let n=-1,fence=false;
+  return String(src||"").replace(/\r/g,"").split("\n").map(function(l){
+    if(/^```/.test(l)){fence=!fence;return l;}
+    const m=fence?null:l.match(OPZ_RE);if(!m)return l;n++;
+    return n===i?l.slice(0,l.length-m[5].length)+t:l;}).join("\n");
+}
+/* che cosa è cambiato a mano, per Claude: campo «risposteCambiate» della riga. Più modifiche alla stessa risposta ne fanno una; se torna com'era, si toglie */
+function cambiDi(r){return Array.isArray(r&&r.risposteCambiate)?r.risposteCambiate:[];}
+function registraCambio(L,dove,prima,dopo,giusta){
+  const out=L.map(function(x){return Object.assign({},x);}),k=Object.keys(dove)[0],e=out.find(function(x){return x[k]===dove[k]&&x.dopo===prima;});
+  if(e){e.dopo=dopo;e.quando=new Date().toISOString();}else out.push(Object.assign({},dove,{prima:prima,dopo:dopo,giusta:giusta,quando:new Date().toISOString()}));
+  return out.filter(function(x){return x.prima!==x.dopo;});
+}
 /* gruppi di opzioni ( ) / [ ] fuori dai blocchi di codice, con le frazioni calcolate come in da_dashboard.py */
 function opzioniTraccia(src){
   const L=String(src||"").replace(/\r/g,"").split("\n"),gr=[];let fence=false,cur=null;
@@ -928,11 +1010,15 @@ function opzioniTraccia(src){
   });
   return gr;
 }
-function md(src){
-  const campi=[];
+/* attivo: nel foglio dello studente i campi Cloze sono pulsanti e ogni opzione ha la matita (finestrella delle risposte) */
+let optN=null;
+function md(src,attivo){
+  const campi=[],prima=optN;optN=attivo?0:null;
   const s=String(src||"").replace(/\r/g,"").replace(CAMPO_RE,function(m,w,t){campi.push(t);return "\u0001"+(campi.length-1)+"\u0001";});
-  return mdBlocchi(s.split("\n")).replace(/\u0001(\d+)\u0001/g,function(m,k){
+  const corpo=mdBlocchi(s.split("\n"));optN=prima;
+  return corpo.replace(/\u0001(\d+)\u0001/g,function(m,k){
     const t=campi[Number(k)],menu=/^(MULTICHOICE|MC)/.test(t),n=Number(k)+1;
+    if(attivo)return '<button type="button" class="slot'+(menu?" menu":"")+'" data-act="campo" data-n="'+k+'" aria-haspopup="dialog" aria-expanded="false" title="'+(menu?"Menù a tendina":"Campo da completare")+': vedi e cambia le risposte" aria-label="Campo '+n+', vedi e cambia le risposte">'+n+(menu?" ▾":"")+"</button>";
     return '<span class="slot'+(menu?" menu":"")+'" title="'+(menu?"Menù a tendina":"Campo da completare")+'">'+n+(menu?" ▾":"")+"</span>";
   }).replace(/\[\[(\d+)\]\]/g,'<span class="slot old" title="Segnaposto da trasformare in campo Cloze">$1</span>');
 }
@@ -1004,7 +1090,7 @@ function mdBlocchi(L){
       const items=[];let multi=false;
       while(i<L.length&&(OPZ_RE.test(L[i])||/^\s*>/.test(L[i])||(!L[i].trim()&&i+1<L.length&&OPZ_RE.test(L[i+1])))){
         const mm=L[i].match(OPZ_RE);
-        if(mm){if(mm[1]==="[")multi=true;items.push('<li class="opt"><span class="'+(mm[1]==="["?"cb":"rb")+'" aria-hidden="true"></span><span>'+inl(mm[5])+"</span></li>");}
+        if(mm){if(mm[1]==="[")multi=true;items.push('<li class="opt"><span class="'+(mm[1]==="["?"cb":"rb")+'" aria-hidden="true"></span><span>'+inl(mm[5])+"</span>"+(optN==null?"":'<button type="button" class="matita" data-act="opzione" data-n="'+(optN++)+'" aria-haspopup="dialog" aria-expanded="false" title="Cambia questa risposta" aria-label="Cambia questa risposta">'+ico("pencil")+"</button>")+"</li>");}
         i++;
       }
       out.push('<ul class="opts" aria-label="'+(multi?"Scelte, anche più di una":"Scelte, una sola")+'">'+items.join("")+"</ul>");continue;
@@ -1401,6 +1487,7 @@ function controlliRiga(q,r,add){
   controlliCR(q,r,add);
   const c=CAT[r.tipologia],tr=String(r.traccia||""),w=r.pos||"senza posizione";
   if(!c||!tr.trim())return;
+  if(cambiDi(r).length)add("warn",w+": hai cambiato "+(cambiDi(r).length===1?"una risposta":cambiDi(r).length+" risposte")+" e i feedback sono ancora quelli di prima: dillo a Claude, che li adegua.",r.id);
   const cs=campiDi(tr),gr=opzioniTraccia(tr),real=c.real;
   if(/\[\[\d+\]\]/.test(tr))add("warn",w+": la traccia usa ancora i segnaposto [[n]]; i campi vanno scritti nella sintassi Cloze di Moodle.",r.id);
   (tr.match(/^:::(\w+)/gm)||[]).forEach(function(x){const col=x.slice(3);if(BOX_COL.indexOf(col)<0)add("warn",w+": riquadro «"+col+"» sconosciuto (colori: "+BOX_COL.join(", ")+").",r.id);});
@@ -1653,7 +1740,7 @@ function renderHeader(){
   ["home","scaletta","dettaglio"].forEach(function(v){$("#tab-"+v).setAttribute("aria-selected",(S.view===v||(v==="home"&&S.view==="nuovo"))?"true":"false");});
 }
 /* ------------------------------------------------------------------ vista iniziale e nuovo quiz */
-const VERSIONE_PAGINA="0.8.6";
+const VERSIONE_PAGINA="0.8.7";
 const PERCORSO_IMPOSTAZIONI="impostazioni/avvio";
 /* depositi delle domande (banche qbank dei corsi deposito): li scrive Claude leggendo un backup */
 const PERCORSO_DEPOSITI="impostazioni/depositi";
@@ -2310,7 +2397,7 @@ function dettaglioHTML(){
     if(hasT){
       body+='<section class="sheet'+(pageType?" page":"")+'" id="q-'+esc(r.id)+'" aria-label="Foglio dello studente">'+
         (pageType?"":'<div class="sheet-info"><b>Domanda '+(nums[r.id]||"")+"</b><span>Risposta non ancora data</span><span>Punteggio max.: "+f2(num(r.punti))+"</span><span>Pagina "+esc(r.pag)+"</span></div>")+
-        '<div class="sheet-body md">'+md(r.traccia)+(isCR(c)?crStudenteHTML(r):"")+(r.tipologia==="consegna_file"?'<div class="crbox"><p class="crl">Sotto la traccia lo studente trova solo la casella per caricare il file (un file '+esc(tipiConsegna(r))+'), senza campo di testo.</p></div>':"")+"</div></section>";
+        '<div class="sheet-body md">'+md(r.traccia,true)+(isCR(c)?crStudenteHTML(r):"")+(r.tipologia==="consegna_file"?'<div class="crbox"><p class="crl">Sotto la traccia lo studente trova solo la casella per caricare il file (un file '+esc(tipiConsegna(r))+'), senza campo di testo.</p></div>':"")+"</div></section>";
     }else body+='<div class="empty-card"><p>La traccia per lo studente non è ancora scritta.</p></div>';
     const key=(hasT?chiaveHTML(r):"")+(isCR(c)?crDocenteHTML(r):"");
     if(key||hasD)body+='<div class="lb doc">'+ico("lock")+'Solo per il docente <small>· lo studente non lo vede</small></div><section class="teacher md" aria-label="Note per il docente">'+
@@ -2328,8 +2415,120 @@ function dettaglioHTML(){
     (uSel&&uSel.tag?'<div class="vtabs" role="tablist" aria-label="Varianti">'+uSel.rows.map(function(y){const d=dbVariante(y),has=!!String(y.traccia||"").trim();return '<button class="vtab" role="tab" data-act="sel" data-id="'+esc(y.id)+'"'+(y.id===r.id?' aria-current="true" aria-selected="true"':' aria-selected="false"')+'><span class="dot'+(has?" ok":"")+'"></span>'+esc(lettera(y)||"?")+(d?" · "+esc(d):"")+(y.stato==="da-rivedere"?" !":"")+"</button>";}).join("")+"</div>":"")+
     '<div class="chips">'+chips.join("")+"</div>"+
     '<div class="stline"><label>Stato <select class="cell stsel'+(r.stato==="da-rivedere"?" riv":"")+'" data-id="'+esc(r.id)+'" data-f="stato" data-k="'+esc(r.id)+':stato" aria-label="Stato della domanda">'+opts(STATO,r.stato)+"</select></label></div>"+
-    (r.stato==="da-rivedere"?'<div class="rivbox" role="status"><div class="rivt">'+ico("warn")+"<strong>Da rivedere</strong></div>"+(r.nota?"<p>"+esc(r.nota).replace(/`([^`]+)`/g,"<code>$1</code>")+"</p>":"<p>Questa domanda è stata segnata «da rivedere».</p>")+'<div><button class="btn primary" data-act="approva-riga" data-id="'+esc(r.id)+'">'+ico("check")+'Approva questa domanda</button> <span class="hint">Se invece vuoi cambiarla, usa «Modifica» o scrivimelo in chat.</span></div></div>':(r.nota?'<p class="nota">'+ico("info")+"<span>"+esc(r.nota).replace(/`([^`]+)`/g,"<code>$1</code>")+"</span></p>":""))+banner+body+"</article></div>";
+    (r.stato==="da-rivedere"?'<div class="rivbox" role="status"><div class="rivt">'+ico("warn")+"<strong>Da rivedere</strong></div>"+(r.nota?"<p>"+esc(r.nota).replace(/`([^`]+)`/g,"<code>$1</code>")+"</p>":"<p>Questa domanda è stata segnata «da rivedere».</p>")+'<div><button class="btn primary" data-act="approva-riga" data-id="'+esc(r.id)+'">'+ico("check")+'Approva questa domanda</button> <span class="hint">Se invece vuoi cambiarla, usa «Modifica» o scrivimelo in chat.</span></div></div>':(r.nota?'<p class="nota">'+ico("info")+"<span>"+esc(r.nota).replace(/`([^`]+)`/g,"<code>$1</code>")+"</span></p>":""))+banner+(editing?"":cambiHTML(r))+body+"</article></div>";
 }
+
+/* risposte cambiate a mano in tutto il quiz: il riquadro della domanda e il messaggio da incollare a Claude */
+function testoCambi(){
+  const q=S.quiz,R=S.rows.filter(function(r){return cambiDi(r).length;});
+  return "Ho cambiato delle risposte nel quiz «"+(q.titolo||q.id)+"» (id "+q.id+") della dashboard «Bozze dei quiz»: "+R.map(function(r){return (r.pos||"?")+" (riga "+r.id+")";}).join(", ")+". Leggi il campo risposteCambiate di ogni riga, controlla le risposte nuove, adegua i feedback, la correzione e le note interne, poi svuota il campo e metti la riga «da rivedere».";
+}
+function cambiHTML(r){
+  const L=cambiDi(r);if(!L.length)return "";
+  const altre=S.rows.filter(function(x){return x.id!==r.id&&cambiDi(x).length;}).length;
+  return '<div class="cambi" role="status"><p><strong>'+(L.length===1?"Hai cambiato una risposta":"Hai cambiato "+L.length+" risposte")+".</strong> I feedback sono ancora quelli di prima: dillo a Claude, che li adegua.</p><ul>"+
+    L.map(function(x){return "<li>"+(x.campo?"Campo "+esc(x.campo):"Risposta "+esc(x.opzione))+": <s>"+esc(x.prima)+"</s> → "+esc(x.dopo)+"</li>";}).join("")+
+    '</ul><button class="btn" data-act="copia-cambi">Copia il messaggio per Claude</button>'+(altre?' <span class="hint">Comprende anche '+(altre===1?"l'altra domanda cambiata":"le altre "+altre+" domande cambiate")+" del quiz.</span>":"")+"</div>";
+}
+
+/* ---- finestrella delle risposte: sta fuori da main, così resta aperta quando la pagina si ridisegna */
+const pop=document.createElement("div");
+pop.className="pop";pop.hidden=true;pop.tabIndex=-1;pop.setAttribute("role","dialog");document.body.appendChild(pop);
+function popAncora(){return S.pop?main.querySelector('.sheet [data-act="'+(S.pop.tipo==="campo"?"campo":"opzione")+'"][data-n="'+S.pop.n+'"]'):null;}
+function popSporco(){const P=S.pop;if(!P||P.mod==null)return false;const t=pop.querySelector("textarea");return !!t&&pulisciRisposta(t.value)!==P.orig;}
+function popRiga(){return S.pop?S.rows.find(function(x){return x.id===S.pop.id;}):null;}
+function popPosto(){
+  const a=popAncora();if(!a)return;
+  const r=a.getBoundingClientRect(),W=document.documentElement.clientWidth,w=pop.offsetWidth;
+  /* sempre sotto il campo, così la frase della domanda resta leggibile */
+  const x=Math.max(12,Math.min(r.left,W-w-12)),y=r.bottom+6;
+  /* body può avere un'origine diversa dalla pagina: si corregge sulla posizione reale */
+  pop.style.left="0px";pop.style.top="0px";const o=pop.getBoundingClientRect();
+  pop.style.left=(x-o.left)+"px";pop.style.top=(y-o.top)+"px";
+}
+/* se la finestra esce in basso, la pagina scorre quanto basta, senza portare il campo sotto l'intestazione */
+function popScorri(){
+  const a=popAncora();if(!a||pop.hidden)return;
+  const t=$(".top"),su=(t?t.getBoundingClientRect().bottom:0)+40,giu=pop.getBoundingClientRect().bottom+12-window.innerHeight,d=Math.min(giu,a.getBoundingClientRect().top-su);
+  if(d>0)window.scrollBy(0,d);
+}
+function popDisegna(){
+  const P=S.pop,r=popRiga(),R=r&&risposteDi(r,P);if(!R){popChiudi();return;}
+  const cam=cambiDi(r),k=P.tipo==="campo"?"campo":"opzione";
+  pop.setAttribute("aria-label",R.titolo+": risposte");
+  pop.innerHTML='<div class="ph"><b>'+esc(R.titolo)+"</b><small>"+esc(R.sotto)+'</small><button type="button" class="matita" data-p="chiudi" aria-label="Chiudi" title="Chiudi">×</button></div><ul>'+R.voci.map(function(v){
+    const testo=R.codice?"<code>"+esc(v.testo)+"</code>":P.tipo==="campo"?esc(v.testo):md(v.testo);
+    if(P.mod===v.i){const g=P.tipo==="campo"?campiGemelli(r,P.n):[];
+      return '<li class="mod"><div><label class="fld"><span>'+(v.fr>0?"Risposta giusta":"Risposta sbagliata")+'</span><textarea class="ctl" rows="2" aria-label="Testo della risposta">'+esc(P.bozza!=null?P.bozza:v.testo)+"</textarea></label>"+
+        (g.length?'<label class="chk"><input type="checkbox" data-p="gemelli"'+(P.gemelli===false?"":" checked")+"> <span>Cambia anche "+(g.length===1?"nel campo "+(g[0]+1)+", che ha":"nei campi "+g.map(function(x){return x+1;}).join(", ")+", che hanno")+" le stesse risposte</span></label>":"")+
+        '<p class="err" role="alert" hidden></p><div class="pb"><button type="button" class="btn primary" data-p="salva">Salva</button><button type="button" class="btn" data-p="annulla">Annulla</button></div></div></li>';}
+    const c=cam.find(function(x){return x[k]===(P.tipo==="campo"?P.n+1:v.i+1)&&x.dopo===v.testo;});
+    return '<li class="'+(v.fr>0?"ok":"")+'"><span class="pm">'+(v.fr>0?(P.tipo==="campo"&&v.fr<100?f1(v.fr)+"%":"giusta"):"sbagliata")+'</span><span class="pt">'+testo+
+      (v.fb?'<span class="pfb'+(c?" vecchio":"")+'">'+(c?"Feedback da adeguare: ":"")+esc(v.fb)+"</span>":c?'<span class="pfb vecchio">Risposta cambiata, senza feedback</span>':"")+
+      '</span><button type="button" class="matita" data-p="modifica" data-i="'+v.i+'" title="Cambia questa risposta" aria-label="Cambia la risposta «'+esc(v.testo)+'»">'+ico("pencil")+"</button></li>";}).join("")+"</ul>";
+  pop.hidden=false;popPosto();
+}
+function popApri(tipo,n){
+  if(popSporco()){toast("Prima salva o annulla la risposta che stai cambiando.",true);pop.querySelector("textarea").focus();return;}
+  if(S.pop&&S.pop.tipo===tipo&&(S.pop.n===n)){popChiudi(true);return;}
+  popChiudi();S.pop={tipo:tipo,n:n,id:S.sel,mod:null};
+  const a=popAncora();if(a)a.setAttribute("aria-expanded","true");
+  if(tipo==="opzione")popModifica(n);else{popDisegna();pop.focus({preventScroll:true});popScorri();}
+}
+function popModifica(i){
+  const R=risposteDi(popRiga(),S.pop),v=R&&R.voci.find(function(x){return x.i===i;});if(!v)return;
+  S.pop.mod=i;S.pop.orig=v.testo;S.pop.bozza=null;S.pop.gemelli=true;popDisegna();
+  const t=pop.querySelector("textarea");if(t){t.focus({preventScroll:true});t.select();}popScorri();
+}
+function popChiudi(fuoco){
+  if(!S.pop)return;const a=popAncora();S.pop=null;pop.hidden=true;pop.innerHTML="";
+  if(a){a.setAttribute("aria-expanded","false");if(fuoco)a.focus({preventScroll:true});}
+}
+/* dopo ogni ridisegno della pagina: se la domanda non è più quella la finestra si chiude, altrimenti si riaggancia al suo campo */
+function popAggiorna(){
+  if(!S.pop)return;
+  const a=S.view==="dettaglio"&&!S.edit&&S.sel===S.pop.id?popAncora():null;
+  if(!a){S.pop=null;pop.hidden=true;pop.innerHTML="";return;}
+  a.setAttribute("aria-expanded","true");
+  if(S.pop.mod==null)popDisegna();else popPosto();
+}
+function popSalva(){
+  const P=S.pop,r=popRiga(),ta=pop.querySelector("textarea");if(!P||!r||!ta)return;
+  const t=pulisciRisposta(ta.value),R=risposteDi(r,P),v=R&&R.voci.find(function(x){return x.i===P.mod;});
+  const err=!v||v.testo!==P.orig?"La domanda è cambiata nel frattempo: annulla e riprova.":t===P.orig?null:erroreRisposta(r,P,P.mod,t);
+  if(err){const e=pop.querySelector(".err");e.textContent=err;e.hidden=false;popPosto();ta.focus({preventScroll:true});return;}
+  if(t===P.orig){P.mod=null;popDisegna();pop.focus({preventScroll:true});return;}
+  const g=P.tipo==="campo"&&P.gemelli!==false?campiGemelli(r,P.n):[];
+  const nuova=tracciaConRisposta(r.traccia,P,P.mod,P.orig,t,g);let L=cambiDi(r);
+  if(P.tipo==="campo"){const cs=campiDi(r.traccia);[P.n].concat(g).forEach(function(k){const o=opzioniCampo(cs[k].cont).find(function(x){return x.testo===P.orig;});L=registraCambio(L,{campo:k+1},P.orig,t,!!o&&o.fr>0);});}
+  else L=registraCambio(L,{opzione:P.mod+1},P.orig,t,v.fr>0);
+  const i=P.mod;P.mod=null;r.traccia=nuova;r.risposteCambiate=L;
+  save(rowPath(r.id),{traccia:nuova,risposteCambiate:L});
+  render();
+  if(P.tipo==="opzione")popChiudi(true);
+  else{const b=pop.querySelector('[data-p="modifica"][data-i="'+i+'"]');if(b)b.focus({preventScroll:true});popScorri();}
+}
+pop.addEventListener("click",function(e){
+  const b=e.target.closest("[data-p]");if(!b||!S.pop)return;const p=b.dataset.p;
+  if(p==="chiudi"){if(popSporco()){toast("Prima salva o annulla la risposta che stai cambiando.",true);return;}popChiudi(true);}
+  else if(p==="modifica"){if(popSporco()){toast("Prima salva o annulla la risposta che stai cambiando.",true);return;}popModifica(Number(b.dataset.i));}
+  else if(p==="salva")popSalva();
+  else if(p==="annulla"){const i=S.pop.mod;if(S.pop.tipo==="opzione"){popChiudi(true);return;}S.pop.mod=null;popDisegna();const x=pop.querySelector('[data-p="modifica"][data-i="'+i+'"]');if(x)x.focus({preventScroll:true});}
+});
+pop.addEventListener("input",function(e){if(!S.pop)return;if(e.target.tagName==="TEXTAREA")S.pop.bozza=e.target.value;else if(e.target.dataset.p==="gemelli")S.pop.gemelli=e.target.checked;});
+pop.addEventListener("keydown",function(e){
+  if(e.key==="Enter"&&e.target.tagName==="TEXTAREA"&&!e.isComposing){e.preventDefault();popSalva();}
+});
+document.addEventListener("keydown",function(e){
+  if(e.key!=="Escape"||!S.pop)return;e.preventDefault();
+  if(S.pop.mod!=null){const b=pop.querySelector('[data-p="annulla"]');if(b)b.click();}else popChiudi(true);
+});
+document.addEventListener("mousedown",function(e){
+  if(!S.pop||pop.contains(e.target)||popSporco())return;
+  if(e.target.closest&&e.target.closest('[data-act="campo"],[data-act="opzione"]'))return;
+  popChiudi();
+});
+window.addEventListener("resize",function(){if(S.pop)popPosto();});
 
 /* ------------------------------------------------------------------ render */
 function altezzaTop(){const t=$(".top");if(t)document.documentElement.style.setProperty("--toph",t.offsetHeight+"px");}
@@ -2376,6 +2575,7 @@ function render(){
   const sgt=$("#guidaTipi");if(sgt)sgt.addEventListener("toggle",function(){S.guidaOpen=sgt.open;});
   const si=$("#imp");if(si)si.addEventListener("toggle",function(){S.impOpen=si.open;});
   const st=$("#impTrigger");if(st)st.addEventListener("input",function(){S.impBozza=st.value;});
+  popAggiorna();
   persist();
 }
 
@@ -2526,6 +2726,9 @@ function act(a,d){
     case "db-add":{const L=dbList(S.quiz);let n="db"+(L.length+1);while(L.some(function(x){return x.nome===n;}))n+="b";L.push({nome:n,sql:""});S.focusKey="db:"+(L.length-1)+":sql";return void save(quizPath(),{database:L});}
     case "db-del":{const i=Number(d.i);if(S.delDb===i){S.delDb=null;const L=dbList(S.quiz);L.splice(i,1);Object.keys(S.dirty).forEach(function(k){if(/^db:/.test(k))delete S.dirty[k];});return void save(quizPath(),{database:L});}
       S.delDb=i;clearTimeout(S.delDbT);S.delDbT=setTimeout(function(){S.delDb=null;render();},4000);return render();}
+    case "campo":return popApri("campo",Number(d.n));
+    case "opzione":return popApri("opzione",Number(d.n));
+    case "copia-cambi":{const t=testoCambi();navigator.clipboard.writeText(t).then(function(){toast("Messaggio copiato: incollalo in chat con Claude.");},function(){toast("Copia non permessa qui: scrivi a Claude che hai cambiato le risposte di questa domanda.",true);});return;}
     case "goto":return gotoRow(d.id);
     case "sel":S.sel=d.id;S.edit=null;render();mostraArticolo();return;
     case "solo-riv":{S.soloRiv=!S.soloRiv;if(S.soloRiv){const cur=S.rows.find(function(x){return x.id===S.sel;});if(!cur||cur.stato!=="da-rivedere"){const f=daRivedere()[0];if(f)S.sel=f.id;}}S.edit=null;render();return;}

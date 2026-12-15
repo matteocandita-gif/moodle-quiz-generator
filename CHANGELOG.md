@@ -2,6 +2,16 @@
 
 Le novità di ogni versione di «Moodle: quiz generator». Le righe segnate **Dashboard** cambiano la pagina «Bozze dei quiz», quelle segnate **Editor mappe** la pagina «Mappe dei prerequisiti», quelle segnate **Tracce** la pagina «Tracce di progettazione»: Claude propone di aggiornarle, e quiz e mappe salvati restano.
 
+## 0.16.14 — 15/12/2026
+
+Le risposte di una domanda si cambiano con un clic dalla dashboard, e i distrattori delle verifiche sono più vicini al vero.
+
+- **Dashboard** (pagina 0.8.7), **cambiare una risposta**: nella vista Dettaglio fai clic su un menù a tendina o su un campo da completare e si apre una finestrella con tutte le risposte possibili e i loro feedback. La matita accanto a ogni risposta ne cambia il testo, senza toccare la sintassi delle Cloze. La matita c'è anche accanto alle opzioni delle domande a risposta multipla. Se più menù hanno le stesse risposte, puoi cambiarle in tutti insieme.
+- **Feedback adeguati da Claude**: dopo una modifica la domanda mostra che cosa hai cambiato e il pulsante «Copia il messaggio per Claude». Incollalo in chat: Claude controlla le risposte nuove, adegua feedback, correzione e note interne, e segna la domanda «da rivedere». Finché non lo fa, un avviso ricorda che i feedback sono quelli di prima.
+- **Distrattori delle verifiche** (solo verifiche con voto, di programmazione e teoriche): le risposte sbagliate contengono una parte giusta più un errore, parlano tutte della stessa questione, riprendono equivoci reali degli studenti e non si scartano da sole per un «solo» o un «sempre». Di ogni distrattore Claude controlla che si possa dire in una frase perché è sbagliato. Nelle esercitazioni e nei ripassi non cambia niente: le domande restano più facili.
+- **Da fare**: aggiornare la pagina «Bozze dei quiz». I quiz già scritti restano come sono.
+- Prove superate.
+
 ## 0.16.13 — 13/12/2026
 
 Nelle tracce di progettazione, griglia, copia PDP e consegna seguono quello che la traccia chiede davvero di consegnare.

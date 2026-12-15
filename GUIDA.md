@@ -14,7 +14,7 @@ Si lavora in due posti: la **dashboard** «Bozze dei quiz» (una pagina tua, pri
 ## Rivedere e approvare
 
 - **Scaletta.** Controlla righe, tipologie, punti, pagine e sezioni. Puoi cambiare le celle, aggiungere, spostare o togliere righe: le righe che aggiungi le completa Claude. Quando va bene, approvala dalla pagina e scrivi in chat di passare al dettaglio.
-- **Dettaglio.** Per ogni domanda vedi il foglio dello studente e, a fianco, risposte, correzione e note interne. Correggi direttamente, oppure commenta. Approvi una domanda alla volta (riquadro «Approva questa domanda») o tutto il dettaglio insieme.
+- **Dettaglio.** Per ogni domanda vedi il foglio dello studente e, a fianco, risposte, correzione e note interne. Correggi direttamente, oppure commenta. Per cambiare una risposta fai clic sul menù a tendina (o sulla matita accanto a un'opzione) e usa la matita: il testo cambia, poi dillo a Claude con «Copia il messaggio per Claude» e lui adegua i feedback. Approvi una domanda alla volta (riquadro «Approva questa domanda») o tutto il dettaglio insieme.
 - **Commenti.** Un commento normale resta per te: Claude lo legge quando gli dici di guardarlo. Se vuoi che Claude intervenga, usa **Invia a Claude** o scrivi @claude nel commento.
 - Le righe «da rivedere» hanno una nota che spiega che cosa Claude ha deciso o di che cosa è in dubbio: guardale per prime (il pulsante che mostra solo quelle aiuta).
 

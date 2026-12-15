@@ -19,6 +19,21 @@ Da leggere quando il tipo di quiz è V o VT o RT, dopo `preset.md` (che ha la ta
 - **Livelli**: la corrispondenza tipologia → livello è tipica, il livello si assegna domanda per domanda; valutare e creare solo se pertinenti **(da validare, A6)**. La differenza con le verifiche di programmazione (base/avanzata per argomento) resta **(da validare, A7)**. Nella dashboard il livello è il campo `parte` (1-5).
 - Il resto come la verifica di programmazione: feedback nascosto fino alla restituzione, tempi intorno ai tre quarti.
 
+## I distrattori delle verifiche (V, VT)
+
+Valgono **solo per le verifiche sommative**, in tutte le domande a scelta (risposta multipla, menù dei Cloze, «Trova l'errore»), in più dei criteri di `SKILL.md`. Non valgono per le esercitazioni e i ripassi, RT compreso: lì le domande devono essere più facili.
+
+1. **Vero a metà**: il distrattore migliore contiene la parte giusta più un errore («va bene, il minimo è 14 pixel», dove il minimo è 16; «un div con un ID, lo stesso per tutti», dove serve una classe).
+2. **Tutte le risposte sulla stessa questione**: rispondono alla stessa domanda e cambiano un elemento; niente opzione che parla d'altro.
+3. **Un equivoco reale**: l'errore che farebbe uno studente che ha capito a metà, non una stranezza né un nome inventato. Con i numeri, valori vicini a quello giusto.
+4. **Niente parole assolute che fanno scartare la risposta da sola** («solo», «sempre», «mai»), salvo quando l'assoluto è proprio l'equivoco da verificare.
+5. **La risposta giusta non riprende le parole della traccia**: se le riprende, si riconosce senza sapere.
+6. **Le parole della lezione anche nei distrattori**, non solo nella risposta giusta.
+
+**Controllo, distrattore per distrattore**: si deve poter dire in una frase, quella del feedback, perché è sbagliato. Se uno studente preparato potrebbe difenderlo, si cambia la traccia (di solito manca un dato che lo esclude) o il distrattore. Vicino al vero non vuol dire ambiguo: resta la regola «Alternative ammesse» di `regole-comuni.md`.
+
+**Controllo della domanda**: chi non ha studiato non deve poter rispondere con il buon senso, e la risposta giusta dev'essere giusta nei fatti, non perché lo dice la domanda (per esempio «che cosa fa di solito l'IA?», quando a volte fa altro: meglio un caso concreto da spiegare).
+
 ## RT · Ripasso teorico (verifica formativa)
 
 - **Scopo**: verificare e spiegare insieme. Nessun voto. Gli studenti hanno già studiato: serve a consolidare la teoria.
