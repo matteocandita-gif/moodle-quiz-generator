@@ -59,8 +59,8 @@ Si legge e si scrive con `ArtifactData` sull'URL della pagina. Ogni scrittura su
 
 - **Quando prepari o cambi le immagini di un quiz**, caricale subito nella pagina, così l'utente le vede mentre rivede le tracce:
   1. esporta il quiz e la collezione `immagini` e lancia `python3 immagini_dashboard.py EXPORT ID CARTELLA --carica=carica.json` (in `scripts/` di `materiali-moodle`): elenca le immagini uguali, diverse e da caricare;
-  2. passa ogni gruppo di `carica.json` all'argomento `files` di `upload_asset`, poi salva in un file la risposta di `list_assets`;
-  3. rilancia lo script con `--assets=RISPOSTA.json --ops=ops.json` e scrivi le operazioni con `db_write`. Se un'immagine ne sostituisce un'altra, elimina il file vecchio con `delete_asset`, ma solo se nessun altro documento di `immagini` ha lo stesso `asset`.
+  2. passa ogni gruppo di `carica.json` all'argomento `files` di `upload_asset`, poi scrivi in un file `ids.txt` una riga per immagine con l'inizio del suo `source_sha256` (almeno 8 caratteri) e il suo `opaque_id`, dalla risposta;
+  3. rilancia lo script con `--ids=ids.txt --scrivi=CARTELLA_DI_LAVORO`: prepara un file per documento e stampa la lista da passare a `db_write_files`. Se un'immagine ne sostituisce un'altra, elimina il file vecchio con `delete_asset`, ma solo se nessun altro documento di `immagini` ha lo stesso `asset`.
 - **L'utente può caricarle da solo**: «Carica» nel riquadro dell'immagine che manca, «Sostituisci» nell'immagine ingrandita, oppure «Carica file» sopra l'elenco delle domande, che accetta più file insieme e li abbina per nome. Se ne sostituisce una solo nella pagina, la cartella resta con quella vecchia: lo dice il confronto quando si genera il backup.
 - **Quando generi il backup** `genera_quiz.py` confronta le due copie e avvisa se sono diverse: dillo all'utente.
 - Se la pagina non ha la capacità `assets` (versioni prima della 0.9.0), si aggiunge come dice `installazione.md`, «Aggiornare». Se gli strumenti per caricare i file non ci sono, dai all'utente i file e digli di usare «Carica file».

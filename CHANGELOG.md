@@ -2,6 +2,14 @@
 
 Le novità di ogni versione di «Moodle: quiz generator». Le righe segnate **Dashboard** cambiano la pagina «Bozze dei quiz», quelle segnate **Editor mappe** la pagina «Mappe dei prerequisiti», quelle segnate **Tracce** la pagina «Tracce di progettazione»: Claude propone di aggiornarle, e quiz e mappe salvati restano.
 
+## 0.16.18 — 16/12/2026
+
+Completa la 0.16.17.
+
+- **Caricamento delle immagini da parte di Claude**: corretto il passaggio che registra nella dashboard le immagini appena caricate. Ora Claude non ricopia i dati a mano: l'abbinamento tra file e domanda si fa dall'impronta del file. Provato con 101 immagini di 19 quiz.
+- **Da fare**: niente. La pagina «Bozze dei quiz» è la stessa della 0.16.17 (0.9.0).
+- Prove superate.
+
 ## 0.16.17 — 16/12/2026
 
 Nell'anteprima delle domande ora si vedono anche le immagini.

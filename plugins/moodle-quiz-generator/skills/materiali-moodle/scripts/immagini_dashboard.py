@@ -3,15 +3,18 @@
 computer (gli originali, quelli che finiscono nel backup).
 
 Uso:
-    python3 immagini_dashboard.py EXPORT QUIZ_ID CARTELLA [--carica=FILE] [--assets=FILE --ops=FILE]
+    python3 immagini_dashboard.py EXPORT QUIZ_ID CARTELLA [--carica=FILE] [--ids=FILE --scrivi=CARTELLA]
 
 EXPORT, QUIZ_ID  l'esportazione della dashboard, come per genera_quiz.py; in più la collezione «immagini» in
                  EXPORT/immagini/<id>.json (un documento per immagine: quiz, nome, asset, sha256, byte, w, h, quando)
 CARTELLA         la cartella delle immagini del quiz
 --carica=FILE    scrive l'elenco dei file da caricare: una lista di gruppi (al massimo 25), ognuno da passare
                  com'è all'argomento «files» dello strumento upload_asset
---assets=FILE    la risposta di list_assets (o di upload_asset) salvata in un file, dopo il caricamento: dall'impronta
-                 sha256 si ricava l'id di ogni file. Con --ops=FILE scrive le operazioni per db_write
+--ids=FILE       dopo il caricamento, un file di testo con una riga per immagine: l'inizio dell'impronta «source_sha256»
+                 (almeno 8 caratteri) e l'«opaque_id», separati da uno spazio, presi dalla risposta di upload_asset
+                 (o di list_assets). L'ordine non conta: ogni id si abbina al suo file dall'impronta
+--scrivi=CARTELLA  con --ids: scrive un file per ogni documento da registrare nella dashboard e stampa la lista da
+                 passare com'è all'argomento «files» dello strumento db_write_files
 
 Per ogni immagine citata (nelle tracce, o in «immagini:» dei siti con l'editor) dice se nella dashboard è uguale,
 diversa o assente, e se manca nella cartella. Non scrive niente nella dashboard e non cambia i file.
@@ -119,6 +122,19 @@ def misure(p):
         return 0, 0
 
 
+def leggi_ids(p):
+    out = []
+    with open(p, encoding="utf-8") as f:
+        for riga in f:
+            if not riga.strip():
+                continue
+            m = re.fullmatch(r"\s*([0-9a-f]{8,64})\s+([\w-]{8,80})\s*", riga)
+            if not m:
+                raise SystemExit("ERRORE in %s: «%s» non è «inizio dell'impronta, spazio, id»" % (p, riga.strip()))
+            out.append(m.groups())
+    return out
+
+
 def id_documento(qid, nome):
     return qid + "--" + re.sub(r"[^A-Za-z0-9_-]", "_", nome)
 
@@ -126,7 +142,7 @@ def id_documento(qid, nome):
 def main():
     a = [x for x in sys.argv[1:] if not x.startswith("--")]
     o = dict(x[2:].split("=", 1) for x in sys.argv[1:] if x.startswith("--") and "=" in x)
-    if len(a) != 3 or ("ops" in o) != ("assets" in o):
+    if len(a) != 3 or ("scrivi" in o) != ("ids" in o):
         raise SystemExit(__doc__)
     export, qid, cartella = a
     if not os.path.isdir(cartella):
@@ -144,19 +160,25 @@ def main():
         with open(o["carica"], "w", encoding="utf-8") as f:
             json.dump(gruppi, f, ensure_ascii=False, indent=1)
         print("%d file da caricare in %d gruppi -> %s" % (len(files), len(gruppi), o["carica"]))
-    if o.get("ops"):
-        per_sha = {x.get("source_sha256") or x.get("sha256"): x["opaque_id"] for x in leggi(o["assets"])["assets"]}
+    if o.get("scrivi"):
+        ids = leggi_ids(o["ids"])
         adesso = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+        dove = os.path.abspath(o["scrivi"])
+        os.makedirs(dove, exist_ok=True)
         ops, mancano = [], []
         for n, _, p, doc in nuove:
             sha = impronta(p)
-            if sha not in per_sha:
+            trovati = [a for pre, a in ids if sha.startswith(pre)]
+            if not trovati:
                 mancano.append(n)
                 continue
             w, h = misure(p)
-            op = {"op": "set", "path": "immagini/" + (doc["_id"] if doc else id_documento(qid, n)),
-                  "data": {"quiz": qid, "nome": n, "asset": per_sha[sha], "sha256": sha, "byte": os.path.getsize(p),
-                           "w": w, "h": h, "quando": adesso}}
+            idd = doc["_id"] if doc else id_documento(qid, n)
+            f = os.path.join(dove, idd + ".json")
+            with open(f, "w", encoding="utf-8") as fo:
+                json.dump({"quiz": qid, "nome": n, "asset": trovati[0], "sha256": sha, "byte": os.path.getsize(p),
+                           "w": w, "h": h, "quando": adesso}, fo, ensure_ascii=False)
+            op = {"op": "set", "path": "immagini/" + idd, "file_path": f}
             if doc:
                 if not doc.get("_version"):
                     raise SystemExit("ERRORE: %s è già nella dashboard ma l'esportazione non ha la versione del "
@@ -164,10 +186,9 @@ def main():
                 op["ifVersion"] = doc["_version"]
             ops.append(op)
         if mancano:
-            raise SystemExit("ERRORE: non ancora caricate con upload_asset: " + ", ".join(mancano))
-        with open(o["ops"], "w", encoding="utf-8") as f:
-            json.dump(ops, f, ensure_ascii=False, indent=1)
-        print("%d operazioni per db_write -> %s" % (len(ops), o["ops"]))
+            raise SystemExit("ERRORE: non ancora caricate con upload_asset, o non in %s: %s" % (o["ids"], ", ".join(mancano)))
+        for k in range(0, len(ops), 50):
+            print("files per db_write_files:\n" + json.dumps(ops[k:k + 50], ensure_ascii=False))
 
 
 if __name__ == "__main__":
