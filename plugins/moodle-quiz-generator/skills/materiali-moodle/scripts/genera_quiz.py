@@ -20,7 +20,8 @@ FILE.quiz.json  al posto di EXPORT e QUIZ_ID: il file del pulsante «Scarica il 
 --nome=BASE     nome dei file prodotti (predefinito: quiz); / e \\ diventano -
 --immagini=CARTELLA  cartella con le immagini citate nelle tracce come ![testo](nome.png) e i file da scaricare
                 citati come [testo](sito-scuola.zip): vengono incorporati nell'XML (allega_immagini.py) e
-                quindi nell'.mbz; obbligatoria se ce ne sono
+                quindi nell'.mbz; obbligatoria se ce ne sono. Se l'esportazione contiene la collezione «immagini»
+                (EXPORT/immagini, la copia per l'anteprima) dice se è diversa dalla cartella (immagini_dashboard.py)
 --varianti=a    verifiche ripetibili: genera solo le varianti indicate (lettera finale della posizione);
                 le righe senza tag restano tutte (vedi da_dashboard.py)
 --pdp           crea anche la copia PDP (BASE-PDP.mbz) con crea_pdp.py: tolte le posizioni segnate
@@ -59,6 +60,8 @@ import subprocess
 import sys
 
 QUI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, QUI)
+import immagini_dashboard  # noqa: E402
 
 
 def esegui(args, passo):
@@ -182,6 +185,9 @@ def main():
             raise SystemExit("Le tracce citano delle immagini o dei file da scaricare: indica la cartella che li "
                              "contiene con --immagini=")
         esegui([os.path.join(QUI, "allega_immagini.py"), finale, opz["immagini"]], "immagini")
+        # l'anteprima della dashboard usa una copia delle immagini: se è diversa da quella della cartella va detto
+        for riga in immagini_dashboard.avvisi(export, qid, opz["immagini"]):
+            print(riga)
     esegui([os.path.join(QUI, "controlla_xml.py"), finale], "controllo")
     if salta:
         print("== .mbz non creato: mancano le righe CodeRunner lasciate fuori. Uniscile all'XML e lancia crea_mbz.py.")

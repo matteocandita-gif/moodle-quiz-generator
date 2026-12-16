@@ -88,6 +88,15 @@ def spacchetta(percorso, cartella):
         for nome, dati in imp.items():
             scrivi(os.path.join(cartella, "impostazioni", nome + ".json"), dati)
 
+    # le immagini caricate nella dashboard (solo i dati, con l'impronta sha256): servono a confrontarle con la cartella
+    immagini = d.get("immagini")
+    if isinstance(immagini, list):
+        shutil.rmtree(os.path.join(cartella, "immagini"), ignore_errors=True)
+        os.makedirs(os.path.join(cartella, "immagini"))
+        for k, x in enumerate(immagini):
+            if isinstance(x, dict):
+                scrivi(os.path.join(cartella, "immagini", "%03d.json" % k), {c: v for c, v in x.items() if c != "id"})
+
     msg = ["OK: quiz «%s» (id %s), %d righe%s -> %s"
            % (quiz.get("titolo") or qid, qid, len(d["domande"]),
               (", impostazioni: " + ", ".join(sorted(imp))) if imp else "", cartella)]

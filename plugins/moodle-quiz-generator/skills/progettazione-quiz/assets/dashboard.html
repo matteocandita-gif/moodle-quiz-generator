@@ -7,6 +7,7 @@
 .gv-moodle{background:#fff;color:#000;padding:10px;border-radius:8px;overflow-x:auto;margin-top:8px}
 </style></head><body>
 <title>Bozze dei quiz Moodle</title>
+<meta name="claude:search" content="Dashboard dei quiz Moodle di un docente: scaletta e dettaglio di ogni quiz, con l'anteprima delle domande e delle loro immagini come le vede lo studente, risposte, correzione e note. Si approvano le domande, si cambiano testi e risposte, si avvia un quiz nuovo e si esporta il backup. Altri nomi: bozze dei quiz, editor di quiz, banca di domande.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Public+Sans:wght@400;500;600;700&display=swap">
 <style>
 /* Banco di lavoro a due viste (scaletta, dettaglio). Intestazione fissa con quiz e schede; contenuto a tutta larghezza.
@@ -250,7 +251,6 @@ textarea.ctl.mono{font:12.5px/1.5 var(--mono)}
 .md .risul .rbar i:nth-child(1){background:#e06c5f}.md .risul .rbar i:nth-child(2){background:#e5b84f}.md .risul .rbar i:nth-child(3){background:#6cbf6a}
 .md .risul .rbar span{margin-left:6px}
 .md .risul .anbody{padding:8px 14px;overflow-x:auto}
-.md .risul .imgph{margin:0;color:#5F706C;font-style:italic}
 .md .flink{color:#0645ad;text-decoration:underline;cursor:default}
 .md .anbody>*:last-child{margin-bottom:0}
 .md pre.code.testo{white-space:pre-wrap;overflow-wrap:break-word}
@@ -265,6 +265,23 @@ textarea.ctl.mono{font:12.5px/1.5 var(--mono)}
 .empty h2{font-size:18px;margin-bottom:6px;color:var(--fg)}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:8px;max-width:90vw;z-index:50}
 .toast.err{background:var(--err);color:#fff}
+/* immagini delle tracce: nell'anteprima con un'altezza massima, intere con un clic; un riquadro se il file non è caricato */
+.md .im{display:inline-block;max-width:100%;padding:0;border:0;background:none;cursor:zoom-in;vertical-align:middle;border-radius:4px}
+.md .im:hover{outline:2px solid var(--accent-line);outline-offset:2px}
+.md .im:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.md .im img{display:block;background:#fff;max-width:100%;max-height:420px;width:auto;height:auto}
+.md .imgno{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 10px;max-width:100%;box-sizing:border-box;border:1px dashed #9AA8A4;border-radius:6px;padding:8px 12px;background:#F5F7F6;color:#41524D;font-size:13.5px;vertical-align:middle;overflow-wrap:anywhere}
+.md .imgno b{color:#16211E}
+.md .imgno code{background:#E4EAE8;color:#16211E}
+.md .imgno .lnk{color:#0B6B5F}
+.vedi{width:min(1240px,calc(100vw - 24px));max-width:none;max-height:calc(100vh - 24px);box-sizing:border-box;background:var(--surface);color:var(--fg);border:1px solid var(--line-strong);border-radius:12px;padding:14px 16px;box-shadow:0 16px 48px rgba(0,0,0,.3)}
+.vedi::backdrop{background:rgba(0,0,0,.6)}
+.vedi .vh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+.vedi h2{font:500 14px var(--mono);margin:0;flex:1 1 160px;overflow-wrap:anywhere}
+.vedi .vi{overflow:auto;max-height:calc(100vh - 190px);background:#fff;border:1px solid var(--line);border-radius:6px;text-align:center}
+.vedi .vi img{display:inline-block;max-width:100%;height:auto;vertical-align:top}
+.vedi p{margin:10px 0 0;color:var(--fg-2);font-size:13.5px}
+.dsum .dimg{flex:1 0 100%}
 /* avviso quando si lascia una domanda con il pannello «Modifica» aperto e il testo non salvato */
 .avviso{width:min(460px,calc(100vw - 32px));box-sizing:border-box;background:var(--surface);color:var(--fg);border:1px solid var(--line-strong);border-radius:12px;padding:20px;box-shadow:0 16px 48px rgba(0,0,0,.3)}
 .avviso::backdrop{background:rgba(0,0,0,.45)}
@@ -287,7 +304,7 @@ textarea.ctl.mono{font:12.5px/1.5 var(--mono)}
 .pdpchk{display:flex;align-items:center;gap:4px;font-size:11.5px;color:var(--fg-3);padding:2px 4px;white-space:nowrap}
 .pdpchk input{margin:0}
 .pill{display:inline-block;margin-left:6px;padding:0 6px;border-radius:10px;background:var(--warn-soft);color:var(--warn);font-size:11px;font-weight:600;white-space:nowrap}
-.dsum{padding:8px 12px;font-size:12.5px;color:var(--fg-2);display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid var(--line)}
+.dsum{flex-wrap:wrap;padding:8px 12px;font-size:12.5px;color:var(--fg-2);display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid var(--line)}
 .warnt{color:var(--warn)}
 .lnk{border:0;background:none;color:var(--accent);font-weight:600;text-decoration:underline;padding:0;cursor:pointer}
 .stline{margin:8px 0 0;font-size:13px;color:var(--fg-2)}
@@ -506,6 +523,12 @@ button.slot:hover,button.slot[aria-expanded="true"]{border-color:var(--accent);c
   <p id="avvisoBozzaP"></p>
   <div class="actrow"><button type="button" class="btn primary" data-b="salva">Salva e continua</button><button type="button" class="btn" data-b="scarta">Scarta le modifiche</button><button type="button" class="btn" data-b="resta">Resta qui</button></div>
 </dialog>
+<dialog id="vediImg" class="vedi" aria-labelledby="vediImgT">
+  <div class="vh"><h2 id="vediImgT"></h2><button type="button" class="btn" data-v="sostituisci">Sostituisci</button><button type="button" class="btn" data-v="chiudi">Chiudi</button></div>
+  <div class="vi"><img id="vediImgI" alt=""></div>
+  <p id="vediImgP"></p>
+</dialog>
+<input type="file" id="fileImg" accept=".png,.jpg,.jpeg,.gif,.svg,.webp" hidden>
 
 <script>
 /* incluso: griglia.js — inizio */
@@ -1023,11 +1046,14 @@ function opzioniTraccia(src){
 }
 /* attivo: nel foglio dello studente i campi Cloze sono pulsanti e ogni opzione ha la matita (finestrella delle risposte) */
 let optN=null;
+/* immagini ![testo alternativo](nome.png): inl() le mette da parte con un segnaposto, md() le rimette alla fine */
+const IMG_MD=/!\[([^\]]*)\]\(([^)\s]+)\)/g;
+let immMD=[];
 function md(src,attivo){
-  const campi=[],prima=optN;optN=attivo?0:null;
+  const campi=[],prima=optN,immPrima=immMD;optN=attivo?0:null;immMD=[];
   const s=String(src||"").replace(/\r/g,"").replace(CAMPO_RE,function(m,w,t){campi.push(t);return "\u0001"+(campi.length-1)+"\u0001";});
-  const corpo=mdBlocchi(s.split("\n"));optN=prima;
-  return corpo.replace(/\u0001(\d+)\u0001/g,function(m,k){
+  const corpo=mdBlocchi(s.split("\n")),imm=immMD;optN=prima;immMD=immPrima;
+  return corpo.replace(/\u0004(\d+)\u0004/g,function(m,k){return immagineHTML(imm[Number(k)].nome,imm[Number(k)].alt);}).replace(/\u0001(\d+)\u0001/g,function(m,k){
     const t=campi[Number(k)],menu=/^(MULTICHOICE|MC)/.test(t),n=Number(k)+1;
     if(attivo)return '<button type="button" class="slot'+(menu?" menu":"")+'" data-act="campo" data-n="'+k+'" aria-haspopup="dialog" aria-expanded="false" title="'+(menu?"Menù a tendina":"Campo da completare")+': vedi e cambia le risposte" aria-label="Campo '+n+', vedi e cambia le risposte">'+n+(menu?" ▾":"")+"</button>";
     return '<span class="slot'+(menu?" menu":"")+'" title="'+(menu?"Menù a tendina":"Campo da completare")+'">'+n+(menu?" ▾":"")+"</span>";
@@ -1058,7 +1084,7 @@ function mdBlocchi(L){
   /* [testo](sito-scuola.zip): file da scaricare allegato alla domanda (in Moodle un link che scarica il file); [testo](https://…): un sito */
   const fmt=function(x){return x.replace(/(^|[^!])\[([^\]\n]+)\]\(([^)\s]+)\)/g,function(m,p,t,f){return p+(/^https?:\/\//.test(f)?'<a href="'+f+'" target="_blank" rel="noopener">'+t+"</a>":'<span class="flink" title="In Moodle: link per scaricare il file '+f+', allegato alla domanda">&#11015; '+t+' <small>('+f+')</small></span>');}).replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/__(.+?)__/g,"<u>$1</u>").replace(/(^|[^*\w])\*([^*\s][^*]*)\*(?![*\w])/g,"$1<em>$2</em>");};
   /* un grassetto che contiene un codice in linea (**dentro `<body>`**) diventa segnaposto prima di separare il codice */
-  const inl=function(t){t=t.replace(/\*\*(?=\S)([^\n]+?)\*\*/g,function(m,c){return c.indexOf("`")>=0&&!/\s$/.test(c)?"\u0002"+c+"\u0003":m;});
+  const inl=function(t){t=t.replace(IMG_MD,function(m,alt,nome){immMD.push({nome:nome,alt:alt});return "\u0004"+(immMD.length-1)+"\u0004";}).replace(/\*\*(?=\S)([^\n]+?)\*\*/g,function(m,c){return c.indexOf("`")>=0&&!/\s$/.test(c)?"\u0002"+c+"\u0003":m;});
     let res="",last=0;t.replace(/`([^`\n]+)`/g,function(m,c,idx){res+=fmt(esc(t.slice(last,idx)))+"<code>"+esc(c)+"</code>";last=idx+m.length;return m;});
     return (res+fmt(esc(t.slice(last)))).replace(/\u0002/g,"<strong>").replace(/\u0003/g,"</strong>");};
   const cells=function(l){return l.trim().replace(/^\|/,"").replace(/\|$/,"").split("|").map(function(c){return c.trim();});};
@@ -1068,11 +1094,11 @@ function mdBlocchi(L){
     if(FN.test(ln)){const info=ln.slice(3).trim(),buf=[];i++;while(i<L.length&&!FN.test(L[i])){buf.push(L[i]);i++;}i++;
       const pre='<pre class="code'+(/^testo\b/.test(info)?" testo":"")+'"><code>'+esc(buf.join("\n"))+"</code></pre>";
       /* ```html anteprima: il codice e, accanto, come lo mostra il browser */
-      /* ```html risultato: solo il risultato, in una cornice da finestra del browser; con una sola immagine
-         (schermata, per esempio dei form) la pagina mostra il nome del file, perché le immagini non sono qui */
+      /* ```html risultato: solo il risultato, in una cornice da finestra del browser; può essere una sola immagine
+         (una schermata, per esempio dei form) */
       if(/\brisultato\b/.test(info)){const src=buf.join("\n").trim(),mi=src.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/);
         out.push('<div class="risul"><div class="rbar"><i></i><i></i><i></i><span>Visualizzazione nel browser</span></div><div class="anbody">'+
-          (mi?'<p class="imgph">Schermata '+esc(mi[2])+(mi[1]?": "+esc(mi[1]):"")+"</p>":anteprimaHTML(src))+"</div></div>");continue;}
+          (mi?immagineHTML(mi[2],mi[1]):anteprimaHTML(src))+"</div></div>");continue;}
       out.push(/\banteprima\b/.test(info)?'<div class="prev2">'+pre+'<div class="anteprima"><span class="anlab">Nel browser</span><div class="anbody">'+anteprimaHTML(buf.join("\n"))+"</div></div></div>":pre);continue;}
     if(!ln.trim()){i++;continue;}
     if((m=ln.match(BX))){
@@ -1753,7 +1779,7 @@ function renderHeader(){
   ["home","scaletta","dettaglio"].forEach(function(v){$("#tab-"+v).setAttribute("aria-selected",(S.view===v||(v==="home"&&S.view==="nuovo"))?"true":"false");});
 }
 /* ------------------------------------------------------------------ vista iniziale e nuovo quiz */
-const VERSIONE_PAGINA="0.8.9";
+const VERSIONE_PAGINA="0.9.0";
 const PERCORSO_IMPOSTAZIONI="impostazioni/avvio";
 /* depositi delle domande (banche qbank dei corsi deposito): li scrive Claude leggendo un backup */
 const PERCORSO_DEPOSITI="impostazioni/depositi";
@@ -2041,7 +2067,7 @@ function chatHTML(q){
 const IMPOSTAZIONI_SCARICO=["depositi","seb","note","pdp","editor"];
 function pacchettoQuiz(q,rows,imp,quando){
   return {formato:"bozze-dei-quiz",versione:1,pagina:VERSIONE_PAGINA,scaricato:quando,quiz:Object.assign({},q),
-    domande:rows.map(function(r){return Object.assign({},r);}),impostazioni:imp||{}};
+    domande:rows.map(function(r){return Object.assign({},r);}),immagini:(S.img||[]).filter(function(x){return x.quiz===q.id;}),impostazioni:imp||{}};
 }
 function testoScarico(q){
   return JSON.stringify(pacchettoQuiz(q,S.rows,Object.assign({},S.impScarico||{}),new Date().toISOString()),null,1);
@@ -2303,6 +2329,7 @@ async function eliminaQuiz(){
     const snap=await S.db.collection("quiz/"+id+"/domande").get();
     for(const d of snap.docs){await S.db.doc("quiz/"+id+"/domande/"+d.id).delete();}
     await S.db.doc("quiz/"+id).delete();
+    for(const x of (S.img||[]).filter(function(y){return y.quiz===id;})){await S.db.doc("immagini/"+x.id).delete();await togliFile(x.asset,x.id);}
     const t=(S.quizzes.find(function(q){return q.id===id;})||{}).titolo||id;
     S.delQuiz=null;S.deleting=false;S.sel=null;S.edit=null;S.dirty={};
     toast("Quiz «"+t+"» eliminato.");
@@ -2420,7 +2447,7 @@ function dettaglioHTML(){
   }
   const banner=q.fase==="scaletta-revisione"?'<div class="banner">'+ico("info")+"<span>La scaletta è ancora in revisione: le tracce complete si scrivono dopo l'approvazione. Quelle che vedi qui sono bozze di prova.</span></div>":"";
   const riv=daRivedere().length;
-  const sum='<div class="dsum"><span>'+(riv?'<b class="warnt">'+riv+(riv===1?" da rivedere":" da rivedere")+"</b> · ":"")+rows.filter(function(x){return String(x.traccia||"").trim();}).length+" tracce su "+rows.length+'</span>'+(riv?'<button class="lnk" data-act="solo-riv">'+(S.soloRiv?"Mostra tutte":"Solo da rivedere")+"</button>":"")+"</div>";
+  const sum='<div class="dsum"><span>'+(riv?'<b class="warnt">'+riv+(riv===1?" da rivedere":" da rivedere")+"</b> · ":"")+rows.filter(function(x){return String(x.traccia||"").trim();}).length+" tracce su "+rows.length+'</span>'+(riv?'<button class="lnk" data-act="solo-riv">'+(S.soloRiv?"Mostra tutte":"Solo da rivedere")+"</button>":"")+rigaImmagini()+"</div>";
   return '<div class="dt"><nav class="dlist" aria-label="Domande del quiz">'+sum+list+"</nav><article>"+
     '<div class="dhead"><div class="dnav"><button class="ib" data-act="prev" aria-label="Domanda precedente"'+(idx===0?" disabled":"")+">"+ico("left")+"</button><span>"+(idx+1)+" di "+U.length+'</span><button class="ib" data-act="next" aria-label="Domanda successiva"'+(idx===U.length-1?" disabled":"")+">"+ico("right")+"</button></div>"+
     '<div class="sp">'+(editing?"":'<button class="btn" data-act="edit">'+ico("pencil")+"Modifica</button>")+(S.comments?'<button class="btn" data-act="comment">'+ico("comment")+"Commenta</button>":"")+"</div></div>"+
@@ -2592,12 +2619,110 @@ function render(){
   persist();
 }
 
+/* ------------------------------------------------------------------ immagini delle tracce
+   I file stanno nella capacità «assets» della pagina; l'indice è la collezione «immagini», un documento per immagine di
+   ogni quiz: {quiz, nome, asset, sha256, byte, w, h, quando}. Sono una copia per l'anteprima: il backup si genera dalla
+   cartella del computer, e immagini_dashboard.py confronta le impronte (sha256) e avvisa se i file sono diversi. */
+const TIPI_IMG={png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",gif:"image/gif",svg:"image/svg+xml",webp:"image/webp"};
+const estensione=function(n){return String(n||"").split(".").pop().toLowerCase();};
+const idImmagine=function(quiz,nome){return quiz+"--"+String(nome).replace(/[^A-Za-z0-9_-]/g,"_");};
+function immagineDi(nome){return (S.img||[]).find(function(x){return x.quiz===S.quizId&&x.nome===nome&&/^[\w-]{8,80}$/.test(x.asset||"");})||null;}
+function immagineHTML(nome,alt){
+  const x=immagineDi(nome);
+  if(x&&!(S.imgRotte||{})[x.asset]){
+    const dim=x.w>0&&x.h>0?' width="'+Number(x.w)+'" height="'+Number(x.h)+'"':"";
+    return '<button type="button" class="im" data-act="img-apri" data-nome="'+esc(nome)+'" title="Ingrandisci '+esc(nome)+'"><img src="/_blob/'+esc(x.asset)+'" data-asset="'+esc(x.asset)+'" alt="'+esc(alt||nome)+'"'+dim+"></button>";
+  }
+  /* finché l'elenco delle immagini non è arrivato non si dice che manca */
+  return '<span class="imgno"><b>'+(!S.img?"Immagine":x?"Immagine non trovata":"Immagine non caricata")+"</b> <code>"+esc(nome)+"</code>"+(alt?" <span>"+esc(alt)+"</span>":"")+
+    (S.assets&&S.img?' <button type="button" class="lnk" data-act="img-carica" data-nome="'+esc(nome)+'">Carica</button>':"")+"</span>";
+}
+/* immagini citate nel quiz: nelle tracce e tra quelle fornite ai siti con l'editor («immagini:» in === options) */
+function immaginiCitate(){
+  const s=new Set();
+  S.rows.forEach(function(r){
+    String(r.traccia||"").replace(IMG_MD,function(m,alt,nome){s.add(nome);return m;});
+    const m=String(r.coderunner||"").match(/^immagini\s*:\s*(.+)$/m);
+    if(m)m[1].split(/[,;]/).forEach(function(x){if(x.trim())s.add(x.trim());});
+  });
+  return Array.from(s);
+}
+function rigaImmagini(){
+  const C=immaginiCitate();if(!C.length||!S.img)return "";
+  const n=C.filter(immagineDi).length;
+  return '<span class="dimg">Immagini: '+(n<C.length?'<b class="warnt">'+n+" di "+C.length+"</b> caricate":C.length+" di "+C.length)+(S.assets?' · <button class="lnk" data-act="img-tutte" title="Scegli i file del quiz: la pagina li abbina per nome">'+(S.caricando?"Carico…":"Carica file")+"</button>":"")+"</span>";
+}
+const vediImg=$("#vediImg"),fileImg=$("#fileImg");
+function vediImmagine(nome){
+  const x=immagineDi(nome);if(!x)return;
+  const C=S.rows.map(function(r){const m=String(r.traccia||"").match(new RegExp("!\\[([^\\]]*)\\]\\("+nome.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\)"));return m&&m[1];}).filter(Boolean);
+  $("#vediImgT").textContent=nome;
+  const i=$("#vediImgI");i.src="/_blob/"+x.asset;i.alt=C[0]||nome;
+  $("#vediImgP").textContent=[C[0],x.w&&x.h?x.w+" × "+x.h+" pixel":"",x.quando&&!isNaN(new Date(x.quando))?"caricata il "+new Date(x.quando).toLocaleString("it-IT",{dateStyle:"short",timeStyle:"short"}):""].filter(Boolean).join(" · ");
+  vediImg.dataset.nome=nome;vediImg.querySelector('[data-v="sostituisci"]').hidden=!S.assets;
+  if(!vediImg.open)vediImg.showModal();
+}
+vediImg.addEventListener("click",function(e){
+  const b=e.target.closest("[data-v]");
+  if(b&&b.dataset.v==="sostituisci"){const n=vediImg.dataset.nome;vediImg.close();scegliImmagini(n);}
+  else if(b||e.target===vediImg)vediImg.close();
+});
+/* un file che non si legge più (tolto dagli assets): al suo posto il riquadro */
+main.addEventListener("error",function(e){const a=e.target&&e.target.dataset&&e.target.dataset.asset;if(!a||(S.imgRotte||{})[a])return;S.imgRotte=S.imgRotte||{};S.imgRotte[a]=true;render();},true);
+/* nome: il file scelto diventa quell'immagine; senza nome si scelgono più file e si abbinano per nome a quelle citate */
+function scegliImmagini(nome){
+  if(!S.assets||S.caricando)return;
+  fileImg.value="";fileImg.multiple=!nome;fileImg.dataset.nome=nome||"";fileImg.click();
+}
+fileImg.addEventListener("change",function(){const f=Array.from(fileImg.files||[]);if(f.length)caricaImmagini(f,fileImg.dataset.nome);});
+async function impronta(buf){
+  if(!window.crypto||!crypto.subtle)return "";   /* senza impronta l'immagine si carica lo stesso: solo il confronto con la cartella non si può fare */
+  const h=await crypto.subtle.digest("SHA-256",buf);
+  return Array.from(new Uint8Array(h)).map(function(b){return b.toString(16).padStart(2,"0");}).join("");
+}
+function misure(file){return new Promise(function(ok){
+  const u=URL.createObjectURL(file),i=new Image(),fine=function(w,h){URL.revokeObjectURL(u);ok({w:w||0,h:h||0});};
+  i.onload=function(){fine(i.naturalWidth,i.naturalHeight);};i.onerror=function(){fine(0,0);};i.src=u;});}
+/* toglie un file dagli assets solo se nessun'altra immagine lo usa (quiz diversi possono avere la stessa) */
+async function togliFile(asset,tranne){
+  if(!asset||!S.assets||(S.img||[]).some(function(x){return x.id!==tranne&&x.asset===asset;}))return;
+  try{await S.assets.delete(asset);}catch(e){}
+}
+const ERRORI_IMG={too_large:"il file è troppo grande",unsupported_type:"il formato non è accettato",quota_or_state:"lo spazio della pagina è finito",rate_limited:"troppi caricamenti: riprova tra poco",upstream_auth:"ricarica la pagina e riprova"};
+async function caricaImmagini(files,nome){
+  const quiz=S.quizId,C=immaginiCitate(),estranei=[],errori=[];let fatte=0,uguali=0;
+  S.caricando=true;render();
+  for(const f of files){
+    const n=nome||f.name;
+    if(!nome&&C.indexOf(n)<0){estranei.push(f.name);continue;}
+    if(!TIPI_IMG[estensione(f.name)]||TIPI_IMG[estensione(f.name)]!==TIPI_IMG[estensione(n)]){errori.push(f.name+": serve un file ."+estensione(n));continue;}
+    try{
+      const sha=await impronta(await f.arrayBuffer()),prima=(S.img||[]).find(function(x){return x.quiz===quiz&&x.nome===n;});
+      if(sha&&prima&&prima.sha256===sha&&!(S.imgRotte||{})[prima.asset]){uguali++;continue;}
+      const gia=(S.img||[]).find(function(x){return sha&&x.sha256===sha&&!(S.imgRotte||{})[x.asset];});
+      const asset=gia?gia.asset:(await S.assets.upload(f,{type:TIPI_IMG[estensione(f.name)]})).id;
+      const m=await misure(f),id=idImmagine(quiz,n);
+      await S.db.doc("immagini/"+id).set({quiz:quiz,nome:n,asset:asset,sha256:sha,byte:f.size,w:m.w,h:m.h,quando:new Date().toISOString()});
+      if(prima&&prima.asset!==asset)await togliFile(prima.asset,prima.id);
+      fatte++;
+    }catch(e){errori.push(n+": "+(ERRORI_IMG[e&&e.code]||"caricamento non riuscito"+(e&&e.code?" ("+e.code+")":"")));if(e&&e.code==="quota_or_state")break;}
+  }
+  S.caricando=false;render();
+  const M=[];
+  if(fatte)M.push(fatte===1?"Immagine caricata":fatte+" immagini caricate");
+  if(uguali)M.push(uguali===1?"una era già uguale":uguali+" erano già uguali");
+  if(estranei.length)M.push((estranei.length===1?"un file non è citato":estranei.length+" file non sono citati")+" nel quiz ("+estranei.slice(0,3).join(", ")+(estranei.length>3?"…":"")+")");
+  if(errori.length)M.push("non caricate: "+errori.slice(0,3).join("; "));
+  if(fatte&&nome)M.push("se l'hai cambiata solo qui, aggiorna anche il file nella cartella delle immagini");
+  const t=M.join(" · ");toast(t.charAt(0).toUpperCase()+t.slice(1)+".",!!errori.length||(!fatte&&!uguali));
+}
+
 /* ------------------------------------------------------------------ modifiche non salvate
    Con «Modifica» aperto (S.edit) ogni azione che lascia la domanda o la salva altrove passa da conLaBozza(prosegui):
    se il testo è cambiato si chiede che cosa farne, altrimenti si prosegue subito. */
 const CAMPI_BOZZA=["traccia","correzione","coderunner","docente"];
 /* le sole azioni che si possono fare senza chiedere: tutte le altre, anche quelle aggiunte in futuro, passano dall'avviso */
-const AZIONI_CON_BOZZA=["save-edit","cancel-edit","comment"];
+const AZIONI_CON_BOZZA=["save-edit","cancel-edit","comment","img-tutte"];
 const avvisoBozza=$("#avvisoBozza");
 function bozzaCambiata(){
   const e=S.edit;if(!e||!e.prima)return false;
@@ -2624,7 +2749,7 @@ avvisoBozza.addEventListener("click",function(e){
   if(b.dataset.b==="salva"){salvaBozza();toast("Modifiche salvate.");}else chiudiBozza();
   prosegui();render();
 });
-/* chiudere la scheda o passare a un'altra pagina: l'avviso lo mostra il browser */
+/* chiudere la scheda: l'avviso lo mostra il browser, se la cornice in cui gira la pagina lo permette (dentro Claude può non comparire) */
 window.addEventListener("beforeunload",function(e){if(bozzaCambiata()){e.preventDefault();e.returnValue="";}});
 
 /* ------------------------------------------------------------------ azioni */
@@ -2774,6 +2899,9 @@ function act(a,d){
     case "db-add":{const L=dbList(S.quiz);let n="db"+(L.length+1);while(L.some(function(x){return x.nome===n;}))n+="b";L.push({nome:n,sql:""});S.focusKey="db:"+(L.length-1)+":sql";return void save(quizPath(),{database:L});}
     case "db-del":{const i=Number(d.i);if(S.delDb===i){S.delDb=null;const L=dbList(S.quiz);L.splice(i,1);Object.keys(S.dirty).forEach(function(k){if(/^db:/.test(k))delete S.dirty[k];});return void save(quizPath(),{database:L});}
       S.delDb=i;clearTimeout(S.delDbT);S.delDbT=setTimeout(function(){S.delDb=null;render();},4000);return render();}
+    case "img-apri":return vediImmagine(d.nome);
+    case "img-carica":return scegliImmagini(d.nome);
+    case "img-tutte":return scegliImmagini("");
     case "campo":return popApri("campo",Number(d.n));
     case "opzione":return popApri("opzione",Number(d.n));
     case "copia-cambi":{const t=testoCambi();navigator.clipboard.writeText(t).then(function(){toast("Messaggio copiato: incollalo in chat con Claude.");},function(){toast("Copia non permessa qui: scrivi a Claude che hai cambiato le risposte di questa domanda.",true);});return;}
@@ -2937,6 +3065,8 @@ async function init(){
   },function(err){if(err&&err.code==="revoked")S.error="revoked";else toast("Non riesco a leggere i quiz.",true);render();});
   S.impScarico={};
   IMPOSTAZIONI_SCARICO.forEach(function(n){db.doc("impostazioni/"+n).onSnapshot(function(snap){if(snap.exists)S.impScarico[n]=snap.data()||{};else delete S.impScarico[n];if(n==="editor")render();},function(){});});
+  db.collection("immagini").onSnapshot(function(snap){S.img=snap.docs.map(function(d){return Object.assign({},d.data()||{},{id:d.id});});render();},function(){S.img=[];render();});
+  window.claude.use("assets").then(function(a){if(a&&a.upload){S.assets=a;render();}},function(){});
   window.claude.use("downloads").then(function(dl){if(dl&&dl.save){S.downloads=dl;render();}},function(){});
   try{const c=await window.claude.use("comments");if(c&&c.openComposer){S.comments=c;render();}}catch(e){}
 }

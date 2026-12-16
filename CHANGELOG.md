@@ -2,6 +2,18 @@
 
 Le novità di ogni versione di «Moodle: quiz generator». Le righe segnate **Dashboard** cambiano la pagina «Bozze dei quiz», quelle segnate **Editor mappe** la pagina «Mappe dei prerequisiti», quelle segnate **Tracce** la pagina «Tracce di progettazione»: Claude propone di aggiornarle, e quiz e mappe salvati restano.
 
+## 0.16.17 — 16/12/2026
+
+Nell'anteprima delle domande ora si vedono anche le immagini.
+
+- **Dashboard** (pagina 0.9.0), **immagini nell'anteprima**: schermate, diagrammi e figure compaiono nel Dettaglio al loro posto, anche dentro la cornice «Visualizzazione nel browser». Con un clic si aprono a grandezza intera. Se un'immagine non è ancora nella pagina, al suo posto c'è un riquadro con il nome del file e la descrizione.
+- **Caricarle**: quando prepara le immagini di un quiz, Claude le carica anche nella pagina. Puoi farlo anche tu: «Carica» nel riquadro dell'immagine che manca, «Sostituisci» nell'immagine ingrandita, oppure «Carica file» sopra l'elenco delle domande, che accetta più file insieme e li abbina per nome.
+- **Gli originali restano nella cartella delle immagini del quiz**, ed è da lì che si genera il backup. Quando lo genera, Claude confronta i file e avvisa se nell'anteprima c'era una versione diversa, o se qualche immagine non l'avevi potuta vedere.
+- **Senza la cartella collegata**, Claude può usare le immagini caricate nella pagina per generare il backup, e lo dice. Non vale per i file da scaricare (.zip, .html), che nella pagina non ci sono.
+- Eliminando un quiz si eliminano anche le sue immagini dalla pagina (non dal computer).
+- **Da fare**: aggiornare la pagina «Bozze dei quiz». La pagina ha bisogno di un permesso nuovo per conservare i file: lo aggiunge Claude durante l'aggiornamento. Per i quiz già scritti, chiedi a Claude di caricare le immagini, con la cartella collegata o i file allegati.
+- Prove superate.
+
 ## 0.16.16 — 16/12/2026
 
 Nella dashboard non si perde più il testo che stavi modificando, e due correzioni negli script.
