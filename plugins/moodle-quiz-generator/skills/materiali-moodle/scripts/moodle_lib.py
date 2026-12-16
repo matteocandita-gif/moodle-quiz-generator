@@ -136,6 +136,24 @@ def _colora_html(codice):
     return "".join(out)
 
 
+# in un blocco { … }: la parola all'inizio di una dichiarazione (dopo «{», «;» o un commento), anche se mancano i due
+# punti: in un «trova l'errore» la proprietà sbagliata non deve essere l'unica senza colore. Non vale per i selettori
+# annidati (p { … } dentro @media), che hanno una «{» prima della fine della dichiarazione.
+_PROPRIETA_CSS = re.compile(r"(?P<prima>[{;]\s*(?:/\*[\s\S]*?\*/\s*)*)(?P<nome>[\w-]+)(?=[\s:;}])(?=[^{};]*[;}])"
+                            r"|(?P<altra>[\w-]+)(?=\s*:)")
+
+
+def _colora_blocco_css(blocco):
+    out, pos = [], 0
+    for m in _PROPRIETA_CSS.finditer(blocco):
+        nome = "nome" if m.group("nome") else "altra"
+        out.append(_esc(blocco[pos:m.start(nome)]))
+        out.append(_span("var", _esc(m.group(nome))))
+        pos = m.end(nome)
+    out.append(_esc(blocco[pos:]))
+    return "".join(out)
+
+
 def _colora_css(codice):
     out, pos = [], 0
     rx = re.compile(r"(?P<c>/\*[\s\S]*?\*/)|(?P<b>\{[^}]*\})|(?P<s>[^{}/]+(?=\{))")
@@ -150,10 +168,7 @@ def _colora_css(codice):
             out.append(_esc(sel[:lead]) + _span("tag", _esc(sel.strip())) +
                        _esc(sel[len(sel) - trail:] if trail else ""))
         else:
-            blocco = m.group("b")
-            out.append(re.sub(r"([\w-]+)(\s*:)",
-                              lambda x: _span("var", x.group(1)) + x.group(2),
-                              _esc(blocco)))
+            out.append(_colora_blocco_css(m.group("b")))
         pos = m.end()
     out.append(_esc(codice[pos:]))
     return "".join(out)

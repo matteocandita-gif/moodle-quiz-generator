@@ -976,6 +976,17 @@ class Importatore:
                     avvisi.append("immagine %s caricata dal computer nella soluzione: non si importa" % p)
                     continue
                 sez.append(("immagine %s" % (p if p.split("/")[-1] == nome else "%s %s" % (p, nome)), ""))
+            # il sito di partenza (il preload dell'editor): le stesse sezioni, con «partenza» davanti
+            if preload.strip() and not consegna:
+                try:
+                    partenza = json.loads(preload)
+                    if not isinstance(partenza, dict):
+                        raise ValueError
+                except ValueError:
+                    partenza = {}
+                    avvisi.append("il sito di partenza non è un sito dell'editor (JSON non valido): riscrivilo con "
+                                  "=== partenza file")
+                sez += sezioni_partenza(partenza, avvisi)
             tip = "consegna_php" if consegna else "sito_php" if tl == "php_sito" else "sito_html"
         elif tl == "html_con_file":
             # consegna con controllo automatico: nome del file dall'espressione dei nomi accettati,
@@ -1465,6 +1476,34 @@ def ordine_non_unico(coderunner, databases):
 CAMPI_CONFRONTO = ["titolo", "tipologia", "sezione", "pag", "punti", "tag", "traccia", "correzione", "coderunner"]
 
 
+def sezioni_partenza(sito, avvisi):
+    """Le sezioni «=== partenza cartella|file|immagine …» di un sito di partenza, come le legge da_dashboard.py."""
+    files, immagini = sito.get("files") or {}, sito.get("immagini") or {}
+    piene = {p.rsplit("/", 1)[0] for p in list(files) + list(immagini) if "/" in p}
+    sez = [("partenza cartella %s" % c, "") for c in sito.get("cartelle") or []
+           if not any(x == c or x.startswith(c + "/") for x in piene)]
+    sez += [("partenza file %s" % p, files[p].rstrip("\n")) for p in sorted(files)]
+    for p in sorted(immagini):
+        nome = immagini[p]
+        if nome.startswith("data:"):
+            avvisi.append("immagine %s caricata dal computer nel sito di partenza: non si importa" % p)
+            continue
+        sez.append(("partenza immagine %s" % (p if p.split("/")[-1] == nome else "%s %s" % (p, nome)), ""))
+    return sez
+
+
+# opzione che il backup non contiene: è una scelta del docente scritta solo nella dashboard
+PARTENZA_IN_VERIFICA_RE = re.compile(r"(?im)^partenza_in_verifica\s*:.*(?:\n|\Z)")
+
+
+def con_scelta_partenza(nuovo, vecchio):
+    """Rimette in «Soluzione e test» ricavato dal backup la riga «partenza_in_verifica: …» che c'era nella dashboard."""
+    m = PARTENZA_IN_VERIFICA_RE.search(str(vecchio or ""))
+    if not m or PARTENZA_IN_VERIFICA_RE.search(nuovo or "") or "=== options\n" not in (nuovo or ""):
+        return nuovo
+    return nuovo.replace("=== options\n", "=== options\n" + m.group(0).strip() + "\n", 1)
+
+
 def norm_campo(campo, v):
     if v is None:
         v = ""
@@ -1477,6 +1516,13 @@ def norm_campo(campo, v):
     if campo == "coderunner":
         # gli output attesi non stanno nella dashboard (li calcola la parte 2): non contano
         s = re.sub(r"=== expected\n[\s\S]*?(?=\n=== |\Z)", "", s)
+        s = PARTENZA_IN_VERIFICA_RE.sub("", s)   # la scelta del docente non sta nel backup
+        s = re.sub(r"(?m)^pagina:\s*index\.html\s*\n", "", s)   # la pagina principale predefinita
+        # nel sito con l'editor l'ordine di file, cartelle e immagini (soluzione e partenza) non conta
+        parti = re.split(r"(?m)^(?==== )", s)
+        sito = [p for p in parti if re.match(r"=== (?:partenza |file |cartella |immagine )", p)]
+        if sito:
+            s = "\n".join([p.strip("\n") for p in parti if p not in sito and p.strip()] + sorted(p.strip("\n") for p in sito))
     s = "\n".join(r.rstrip() for r in s.split("\n"))
     s = re.sub(r"```\w*", "```", s)            # la lingua del blocco di codice non torna dal backup
     s = re.sub(r"\n\n(?=(?:- |\d+[.)] ))", "\n", s)   # un elenco subito dopo un paragrafo, con o senza riga vuota
@@ -1567,7 +1613,8 @@ def confronta(bk, cartella_quiz, qz, export, qid, uscita):
                     out += ["Controllo: con la soluzione attuale l'ordine delle righe del risultato **non è unico** (manca "
                             "l'ORDER BY o ci sono pari merito): CodeRunner confronta le righe nell'ordine, quindi una "
                             "query giusta ordinata diversamente non passa. Se è voluto, va scritto nella correzione.", ""]
-                agg[rd["_id"]] = {"campi": {c: rb.get(c) for c in mod if c != "tipologia"}}
+                agg[rd["_id"]] = {"campi": {c: con_scelta_partenza(rb.get(c), rd.get(c)) if c == "coderunner"
+                                            else rb.get(c) for c in mod if c != "tipologia"}}
             else:
                 out += ["## %s %s: %d versioni in Moodle, nessuna modifica di contenuto" % (pos, rb["titolo"], nv), "",
                         "Le versioni successive cambiano solo la formattazione dell'HTML (l'editor di Moodle).", ""]

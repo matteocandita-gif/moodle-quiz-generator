@@ -2,6 +2,16 @@
 
 Le novità di ogni versione di «Moodle: quiz generator». Le righe segnate **Dashboard** cambiano la pagina «Bozze dei quiz», quelle segnate **Editor mappe** la pagina «Mappe dei prerequisiti», quelle segnate **Tracce** la pagina «Tracce di progettazione»: Claude propone di aggiornarle, e quiz e mappe salvati restano.
 
+## 0.16.16 — 16/12/2026
+
+Nella dashboard non si perde più il testo che stavi modificando, e due correzioni negli script.
+
+- **Dashboard** (pagina 0.8.9), **modifiche non salvate**: se hai cambiato il testo di una domanda con «Modifica» e passi a un'altra domanda, a un'altra vista o a un altro quiz, la approvi o le cambi stato, la pagina ti chiede che cosa fare: «Salva e continua», «Scarta le modifiche» o «Resta qui». Prima il testo si perdeva senza avviso. Se non hai cambiato niente, non chiede niente.
+- **Codice CSS colorato**: una proprietà a cui mancano i due punti (`color brown;`) ora ha lo stesso colore delle altre. Prima era l'unica senza colore, e in una domanda «trova l'errore» svelava la risposta. Le domande già importate in Moodle restano come sono: per correggerle va cambiato il testo in Moodle o rigenerato il quiz.
+- **Importazione da un backup di Moodle**: il sito di partenza degli esercizi con l'editor ora si importa; prima andava perso. Anche nel confronto tra un quiz della dashboard e il suo backup, queste domande non risultano più diverse quando sono uguali.
+- **Da fare**: aggiornare la pagina «Bozze dei quiz».
+- Prove superate.
+
 ## 0.16.15 — 15/12/2026
 
 In una verifica con l'editor del sito si può dare una parte già pronta, per esempio l'HTML in una verifica di CSS.
