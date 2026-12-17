@@ -2,6 +2,20 @@
 
 Le novità di ogni versione di «Moodle: quiz generator». Le righe segnate **Dashboard** cambiano la pagina «Bozze dei quiz», quelle segnate **Editor mappe** la pagina «Mappe dei prerequisiti», quelle segnate **Tracce** la pagina «Tracce di progettazione»: Claude propone di aggiornarle, e quiz e mappe salvati restano.
 
+## 0.16.19 — 17/12/2026
+
+Ogni docente può cambiare le regole del plugin e salvare le sue preferenze.
+
+- **Le tue preferenze**: dì in chat che cosa vuoi cambiare («d'ora in poi nelle mie verifiche la parte base vale 80 punti», «non raddoppiare le domande»). Claude salva la preferenza nella tua dashboard «Bozze dei quiz» e la applica a tutti i quiz successivi. Le altre regole restano quelle predefinite, e chi non cambia niente continua come prima. Si possono cambiare una settantina di regole, dai punti allo stile delle tracce: l'elenco è in `references/preferenze.md` di `progettazione-quiz`, la spiegazione nella guida, «Le tue preferenze».
+- **Regole predefinite, non decisioni tue**: Claude non presenta più le regole del plugin come scelte che avresti fatto tu.
+- **Regole che erano in sospeso, ora definite**: quanta teoria mettere in una verifica di dettaglio, come si fanno l'esercitazione pratica, la complessiva di ripasso e il ripasso teorico, che cosa sono gli esercizi complessivi.
+- **Nomi dei quiz**: il nome predefinito è «3. HTML: file, percorsi e link» in classe e «Per casa - 3. HTML: …» per casa, senza emoji, anche per la teoria. Se preferisci un altro schema, dillo a Claude una volta.
+- **HTML e CSS nelle esercitazioni**: gli esercizi brevi si fanno nell'editor dentro Moodle, da un sito di partenza e con l'anteprima, così gli studenti vedono l'effetto di ciò che scrivono; gli esercizi conclusivi restano su file. Dove l'editor non è installato non cambia niente.
+- **Quiz sull'uso dell'IA**: regole nuove per le esercitazioni che insegnano a usare un assistente IA (lavoro per messaggi successivi, esercizi dalla schermata alla richiesta).
+- **Non ancora**: la pagina non conosce le preferenze e può dare avvisi sui valori che hai cambiato; le preferenze sulla correzione delle verifiche arrivano con una prossima versione.
+- **Da fare**: niente. Le pagine non cambiano, e i quiz già scritti restano come sono.
+- Prove superate.
+
 ## 0.16.18 — 16/12/2026
 
 Completa la 0.16.17.

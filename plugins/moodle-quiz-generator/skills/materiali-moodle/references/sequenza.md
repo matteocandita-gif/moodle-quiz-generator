@@ -16,7 +16,7 @@ Valgono per HTML, CSS, JavaScript, SQL, PHP. Le parti sono sempre queste, in que
 | 4 | completamento | Cloze con i campi dentro il codice |
 | 5 | debugging | CodeRunner dove si può (sotto), altrimenti «Trova l'errore» |
 | 6 | esercizio guidato | Cloze «Esempio guidato» o scrittura con scheletro |
-| 7 | esercizio finale | scrittura completa: CodeRunner; in HTML e CSS «Esercizio con controllo», «Consegna con controllo automatico» (file del computer) o «Sito con l'editor» (verifiche e preparazione alla verifica) |
+| 7 | esercizio finale | scrittura completa: CodeRunner; in HTML e CSS «Esercizio con controllo», «Consegna con controllo automatico» (file del computer) o «Sito con l'editor» (esercizi brevi e verifiche: `tracce-html.md` di `progettazione-quiz`, «Editor o file») |
 
 Le parti 1 e 2 possono stare nella stessa pagina. Il debugging viene **dopo** il completamento: lo studente deve aver già scritto il codice giusto prima di cercare quello sbagliato.
 

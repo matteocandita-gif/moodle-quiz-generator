@@ -50,9 +50,23 @@ Gli esercizi SQL e PHP lavorano su un database. Si sceglie dal catalogo dei data
 
 ## Quiz con HTML e CSS
 
-Per scrivere una pagina o un sito ci sono tre tipologie con controlli automatici: l'**esercizio con controllo** (una regola CSS o un pezzo di HTML nella casella), la **consegna con controllo automatico** (la cartella del sito, compressa in .zip, dal PC) e il **sito con l'editor**: lo studente crea file, cartelle e immagini dentro Moodle e vede l'anteprima, senza usare i file del PC. Nelle esercitazioni Claude propone la consegna dal PC, perché gli studenti lavorino con i file; il sito con l'editor lo usa nelle verifiche (con Safe Exam Browser), e nelle esercitazioni solo quando lo chiedi tu, per esempio per prepararsi alla verifica. Nelle verifiche i controlli sono nascosti: il punteggio si calcola alla consegna. Il sito con l'editor ha bisogno dell'interfaccia `html_sito` installata in Moodle: «installa l'interfaccia del sito con l'editor» e Claude ti dà lo script e i passi per l'amministratore.
+Per scrivere una pagina o un sito ci sono tre tipologie con controlli automatici: l'**esercizio con controllo** (una regola CSS o un pezzo di HTML nella casella), la **consegna con controllo automatico** (la cartella del sito, compressa in .zip, dal PC) e il **sito con l'editor**: lo studente crea file, cartelle e immagini dentro Moodle e vede l'anteprima, senza usare i file del PC. Nelle esercitazioni Claude propone il sito con l'editor per gli esercizi brevi, così gli studenti vedono subito l'effetto nell'anteprima, e la consegna dal PC per quelli conclusivi, così imparano a lavorare con i file; nelle verifiche (con Safe Exam Browser) usa il sito con l'editor. Nelle verifiche i controlli sono nascosti: il punteggio si calcola alla consegna. Il sito con l'editor ha bisogno dell'interfaccia `html_sito` installata in Moodle: «installa l'interfaccia del sito con l'editor» e Claude ti dà lo script e i passi per l'amministratore.
 
 Per il PHP ci sono il **sito PHP con l'editor** (pagine HTML e PHP scritte in Moodle) e la **consegna PHP** (il sito fatto con XAMPP, caricato in .zip): in tutti e due le pagine PHP girano davvero e i controlli inviano il modulo dello studente. Nelle esercitazioni il controllo è tollerante: accetta nomi di pagine e campi diversi da quelli della traccia e guarda solo i dati che contano, così gli studenti non perdono tempo a ricopiare.
+
+## Le tue preferenze
+
+Le regole con cui Claude prepara i quiz (punti, tempi, struttura delle verifiche, stile delle domande, nomi) sono **predefinite**: valgono finché non le cambi. Puoi farlo in qualunque momento, in chat:
+
+- **per un quiz solo**: scrivilo nella richiesta, o dillo mentre ci lavori: «in questa verifica niente parte avanzata»;
+- **per sempre**: «d'ora in poi nelle mie verifiche la parte base vale 80 punti e quella avanzata 20», «non raddoppiare le domande nelle esercitazioni», «i miei quiz si chiamano …». Se non è chiaro se vale solo per quel quiz, Claude te lo chiede;
+- **per vederle o tornare indietro**: «quali sono le mie preferenze?», «torna alla regola del plugin sui distrattori».
+
+Le preferenze stanno nella tua dashboard, quindi valgono in ogni chat e restano quando il plugin si aggiorna; gli altri docenti non le vedono. Per ora riguardano i quiz: la correzione delle verifiche arriverà con una delle prossime versioni.
+
+La pagina non conosce ancora le tue preferenze: se hai cambiato punti o tempi può mostrare un avviso, per esempio sui punti della parte base. Puoi ignorarlo.
+
+Poche regole non si cambiano: la privacy degli studenti, il fatto che una risposta corretta non è mai un errore, la prova delle soluzioni prima della consegna e ciò che serve a Moodle per funzionare.
 
 ## Fuori dalla dashboard
 

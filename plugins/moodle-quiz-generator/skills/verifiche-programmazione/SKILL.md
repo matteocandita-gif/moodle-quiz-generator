@@ -1,6 +1,6 @@
 ---
 name: "verifiche-programmazione"
-description: "Regole didattiche dell'utente per le verifiche di programmazione in JavaScript, SQL e PHP (di ripasso o di dettaglio): struttura, taratura del voto, parte avanzata, teoria, debug, tracce, prova del codice durante la verifica, varianti. Non è un percorso a sé: una verifica si crea sempre partendo da progettazione-quiz e dalla dashboard «Bozze dei quiz», e progettazione-quiz carica questa skill quando il quiz è una verifica di programmazione. Le regole valgono anche per una singola domanda da verifica chiesta fuori dalla dashboard."
+description: "Regole didattiche predefinite per le verifiche di programmazione in JavaScript, SQL e PHP (di ripasso o di dettaglio): struttura, taratura del voto, parte avanzata, teoria, debug, tracce, prova del codice durante la verifica, varianti. Non è un percorso a sé: una verifica si crea sempre partendo da progettazione-quiz e dalla dashboard «Bozze dei quiz», e progettazione-quiz carica questa skill quando il quiz è una verifica di programmazione. Le regole valgono anche per una singola domanda da verifica chiesta fuori dalla dashboard."
 ---
 
 # Verifiche di programmazione
@@ -20,7 +20,7 @@ Ogni quiz Moodle (verifica, esercitazione, ripasso, anche di programmazione) seg
 Nessun'altra skill è un punto di partenza per un quiz. Da sole servono solo per ciò che non diventa un quiz: una domanda singola, una correzione o un controllo (`materiali-moodle` o la skill CodeRunner del linguaggio), domande per la banca o pagine di teoria (`materiali-moodle`), un database per una lezione in phpMyAdmin (`database-didattici`), la conversione delle vecchie domande SQL (`domande-coderunner-sql`).
 <!-- percorso-dei-quiz: fine -->
 
-Le indicazioni le ha fissate l'utente correggendo le verifiche prodotte: seguile anche quando una scelta diversa sembrerebbe più comoda. Le sezioni per linguaggio, in fondo, aggiungono solo ciò che cambia.
+Sono **regole predefinite**, nate correggendo verifiche vere: seguile anche quando una scelta diversa sembrerebbe più comoda, salvo che il docente chieda altro per quella verifica o abbia una sua preferenza salvata. Prima di cominciare leggi `references/preferenze.md` di `progettazione-quiz`: dice come si leggono e si salvano le preferenze e quali regole si possono cambiare. Le sezioni per linguaggio, in fondo, aggiungono solo ciò che cambia.
 
 ## Il tipo di verifica
 
@@ -30,9 +30,9 @@ Chiarisci per prima cosa di che verifica si tratta, perché cambia profondità e
 |---|---|---|
 | Argomenti | tutti quelli ripassati | uno (o due vicini) |
 | Esercizi di scrittura | uno per argomento, **non troppo complesso**: si controlla che lo strumento sia acquisito | più esercizi sullo stesso argomento, di difficoltà crescente, anche più articolati |
-| Teoria | domande **facili sui fondamentali** | da concordare con l'utente |
+| Teoria | domande **facili sui fondamentali** | una o due domande aperte brevi sull'argomento |
 
-Se l'utente fornisce verifiche degli anni precedenti, leggile: riprendi lo stile delle tracce e il livello, poi ritara rispetto al tipo di verifica.
+Se il docente fornisce verifiche degli anni precedenti, leggile: riprendi lo stile delle tracce e il livello, poi ritara rispetto al tipo di verifica.
 
 ## La proposta e la taratura del voto
 
@@ -40,7 +40,7 @@ Una tabella con, per ogni domanda: pagina, posizione, argomento, tipo, che cosa 
 
 - **Tempo**: la somma dei tempi consigliati sta intorno ai tre quarti del tempo disponibile; il resto serve per provare il codice e rileggere.
 - **Parte base e parte avanzata**: una parte base che basta per arrivare all'8 e una parte avanzata che serve per il 9 e il 10. Proponi la divisione dei punti (es. 85/15) e dichiara quanto margine resta per l'8.
-- **Gli argomenti della parte avanzata li decide l'utente verifica per verifica**, in ogni linguaggio: chiedili tra le informazioni essenziali, insieme a tipo, argomenti e tempo. Le sezioni per linguaggio danno esempi da proporre, non scelte da applicare da soli.
+- **Gli argomenti della parte avanzata li decide il docente verifica per verifica**, in ogni linguaggio: chiedili tra le informazioni essenziali, insieme a tipo, argomenti e tempo. Le sezioni per linguaggio danno esempi da proporre, non scelte da applicare da soli.
 - **La distinzione base/avanzata è solo del docente**: gli studenti non la vedono. Niente sezioni, etichette o note «per il 10»; le domande avanzate stanno semplicemente in fondo.
 
 ## Che cosa non si fa
@@ -62,7 +62,7 @@ Il quiz resta in **feedback differito** (impostazioni «verifica» del `.mbz`): 
 
 ## Le tracce degli esercizi
 
-Estese ed esplicite, in forma impersonale, come le scrive l'utente:
+Estese ed esplicite, in forma impersonale:
 
 > Definire una funzione dal nome `costoNoleggio(ore)` che prende come parametro il numero di ore per cui sono noleggiate le biciclette e restituisce il costo del noleggio. Se il numero di ore è un valore non valido, restituire invece il valore -1.
 
@@ -116,8 +116,8 @@ La riduzione si fa in una **copia PDP** del quiz: in apertura, su una pagina sua
 
 ## JavaScript
 
-- **Argomenti** (terza): input e calcoli, selezione, cicli `while` e `for`, contatori e accumulatori, array, funzioni (parametri, `return` contro `console.log`), condizioni di guardia ed early return, visibilità delle variabili.
-- **Parte avanzata**: la decide l'utente; esempi già usati: condizioni di guardia ed early return, visibilità delle variabili. Quando lo strumento è ciò che si valuta, la traccia lo nomina («Usare condizioni di guardia ed early return per ottenere un codice pulito»).
+- **Argomenti** (terza; il docente può averne altri tra le preferenze, codice L12): input e calcoli, selezione, cicli `while` e `for`, contatori e accumulatori, array, funzioni (parametri, `return` contro `console.log`), condizioni di guardia ed early return, visibilità delle variabili.
+- **Parte avanzata**: la decide il docente; esempi già usati: condizioni di guardia ed early return, visibilità delle variabili. Quando lo strumento è ciò che si valuta, la traccia lo nomina («Usare condizioni di guardia ed early return per ottenere un codice pulito»).
 - **Tracce**: «Scrivere un programma che chieda all'utente prima … e poi …»; esempio con il calcolo per esteso («con 10 km e 2 bagagli il totale è 4 + 20 + 2 = 26 euro»). **Solo funzioni**: «Nello svolgimento scrivere esclusivamente la definizione della funzione: le chiamate sono già presenti nei test», con una tabella chiamata → valore restituito al posto di codice di esempio. **Funzione e programma principale**: la traccia descrive entrambi; l'ultimo test chiama anche direttamente la funzione, e la traccia lo dice (il nome deve essere esatto).
 - **Teoria facile**: assegnamento, if consecutivi ed else if, ciclo che non termina, `return` contro `console.log`.
 - **Debug**: indice da 1, `<=` sulla lunghezza, accumulatore azzerato nel ciclo, variabile locale usata fuori dal blocco, parametro modificato al posto della globale.
@@ -126,7 +126,7 @@ La riduzione si fa in una **copia PDP** del quiz: in apertura, su una pagina sua
 ## SQL
 
 - **Argomenti**: SELECT con WHERE e ORDER BY, funzioni di aggregazione, GROUP BY e HAVING, JOIN su due o più tabelle, INSERT, UPDATE, DELETE, CREATE TABLE con chiavi e vincoli.
-- **Parte avanzata**: la decide l'utente; esempi da proporre: «chi non ha…» (LEFT JOIN), conteggi e somme per gruppo su più tabelle con condizione sul gruppo (GROUP BY e HAVING con JOIN), modifiche che dipendono da un'altra tabella. NOT IN e subquery non sono nel programma: non proporle.
+- **Parte avanzata**: la decide il docente; esempi da proporre: «chi non ha…» (LEFT JOIN), conteggi e somme per gruppo su più tabelle con condizione sul gruppo (GROUP BY e HAVING con JOIN), modifiche che dipendono da un'altra tabella. NOT IN e subquery sono fuori dal programma predefinito: proponile solo se il docente le ha tra le sue preferenze (codice L11) o le chiede.
 - **Il database**: dal catalogo di `database-didattici` (di norma la taglia realistica, 20-50 righe). Senza varianti, uno solo per tutta la verifica; con le varianti, **uno per lettera** (a, b, c), database paralleli con la stessa forma e trappole equivalenti, e lo studente li vede mescolati: lo schema va in testa a ogni domanda. Prima di consegnare, controlla le soluzioni con `verifica_query.py`: ogni errore tipico deve cambiare il risultato e l'ordine del risultato non deve avere pari merito, altrimenti sistema i dati del database del quiz (INSERT o UPDATE commentati in fondo allo script).
 - **Tracce**: forma fissa delle query («Il database contiene:», schema, breve descrizione del non ovvio, **«Scrivere la query opportuna per ottenere i seguenti dati:»**, richiesta in un paragrafo a sé; dettaglio in `formato-consegna.md` della dashboard). Niente elenco delle colonne: lo studente le vede nel risultato atteso. L'ordinamento si chiede solo dove serve, ma l'ordine della soluzione deve essere unico (nessun pari merito sui dati, prove nascoste comprese). Valori da cercare scritti esattamente come nel database (il confronto distingue le maiuscole); per le CREATE tipi e vincoli esatti; nessun costrutto che SQLite rifiuta (`compatibilita.md` di `domande-coderunner-sql`). Non dire quale clausola usare.
 - **Teoria facile**: chiave primaria e chiave esterna, differenza tra WHERE e HAVING, che cosa restituisce una JOIN rispetto a una LEFT JOIN su due righe date, che cosa fa una query letta senza eseguirla.
@@ -137,7 +137,7 @@ La riduzione si fa in una **copia PDP** del quiz: in apertura, su una pagina sua
 
 - **Argomenti**: pagine che ricevono dati da un form (GET e POST), connessione al database, SELECT e INSERT eseguite da PHP, elaborazione dei risultati in HTML, messaggi di errore con `or die`.
 - **Convenzioni del codice** (quelle di `domande-php-mysqli-mock`): le cinque fasi commentate; **variabili sempre integrate nelle stringhe**, mai concatenate con il punto (il punto solo per le chiamate di funzione), nel codice che scriviamo noi: lo studente può concatenare, e non è un errore né un criterio di valutazione; `mysqli_report(MYSQLI_REPORT_OFF)`; database e credenziali dichiarati nella traccia.
-- **Parte avanzata**: la decide l'utente; esempi da proporre: validazione dei dati del form con messaggio e nessuna query, pagina di dettaglio raggiunta da un link con parametro, più query nella stessa pagina (controllo prima dell'inserimento, `mysqli_insert_id`), query con JOIN o aggregati.
+- **Parte avanzata**: la decide il docente; esempi da proporre: validazione dei dati del form con messaggio e nessuna query, pagina di dettaglio raggiunta da un link con parametro, più query nella stessa pagina (controllo prima dell'inserimento, `mysqli_insert_id`), query con JOIN o aggregati.
 - **Tracce**: nomi dei parametri del form, HTML esatto dell'output in un blocco, testo esatto dei messaggi (nessun risultato, inserimento riuscito, errore). Non dire quali funzioni usare.
 - **Test**: dati del form diversi in ogni test, almeno un caso con risultato vuoto o inserimento rifiutato; output normalizzato (spazi e a capo non contano).
 - **Teoria facile**: differenza tra GET e POST, che cosa succede se mancano gli apici intorno a un testo nella query, a che cosa serve `or die`, in quale fase si è fermata una pagina dato un messaggio d'errore.

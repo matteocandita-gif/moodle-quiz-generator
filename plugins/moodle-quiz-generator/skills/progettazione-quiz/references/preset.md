@@ -2,7 +2,7 @@
 
 Ogni quiz ha un tipo, e il tipo porta con sé un **preset**: le regole che la scaletta deve rispettare. La dashboard controlla le regole misurabili negli avvisi (punti, minuti, sequenza delle parti, sostegno del debugging, strumento); le altre le applichi tu scrivendo scaletta e tracce.
 
-Ogni preset ha otto voci: scopo, progressione, tipologie, regole sulle tracce, punteggi e tempi, pagine e sezioni, sostegno e feedback, varianti. Le voci marcate **(da validare)** sono proposte non ancora provate su un quiz reale: applicale, ma dillo nella proposta. Le voci marcate **(aperto)** non sono decise: chiedi all'utente quando servono.
+Ogni preset ha otto voci: scopo, progressione, tipologie, regole sulle tracce, punteggi e tempi, pagine e sezioni, sostegno e feedback, varianti. Sono **regole predefinite**: il docente può sostituirle con le sue preferenze (`preferenze.md`), e allora valgono quelle.
 
 **Il preset di ogni tipo sta nel file della colonna «File del preset»: dopo questo file leggi quello del tipo scelto, e solo quello.**
 

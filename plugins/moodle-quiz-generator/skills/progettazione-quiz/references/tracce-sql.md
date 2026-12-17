@@ -44,7 +44,7 @@ Gli output non si scrivono: li calcola la parte 2 eseguendo la soluzione sul dat
 - Lo script da mettere nel campo `database` del quiz è quello comune del database scelto con `database-didattici`.
 - Nello schema della traccia: una tabella per riga, chiave primaria sottolineata (`__IdCorso__`), asterisco sulle chiavi esterne.
 - La breve descrizione si ripete in ogni domanda perché con le domande casuali non si sa quale lo studente vede per prima.
-- Le eccezioni all'ordine unico le decide l'utente.
+- Le eccezioni all'ordine unico le decide il docente.
 - Di norma un solo test visibile: per le SELECT il risultato della query, per le modifiche la SELECT sullo stato finale. Nelle verifiche in più un `=== test HIDE` con `=== extra`.
 - Dopo aver scritto le domande, controlla con `verifica_query.py` di `database-didattici` (sulla `specifica-sql.txt` di `da_dashboard.py`, o domanda per domanda) che i dati smascherino gli errori tipici e che non ci siano pari merito; per un confine proprio di una domanda aggiungi in fondo allo script del quiz poche INSERT o UPDATE commentate (`-- righe aggiunte per L5 - B3`).
 - Verifica soluzione e codice di partenza con SQLite prima di scriverli.

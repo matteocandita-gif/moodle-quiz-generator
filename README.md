@@ -60,7 +60,7 @@ La guida per l'uso di tutti i giorni è in [GUIDA.md](GUIDA.md).
 | EP | Esercitazione pratica | Solo esercizi, senza spiegazione, tipica per casa |
 | ER | Esercitazione complessiva di ripasso | Rispiega gli argomenti dell'anno prima |
 
-Le regole didattiche (punti, tempi, struttura delle verifiche, stile delle domande, versioni per studenti con PDP) sono quelle con cui il plugin è nato e valgono per tutti; dove una tua scelta è diversa, dilla nella richiesta o nei commenti e Claude la segue per quel quiz.
+Le regole didattiche (punti, tempi, struttura delle verifiche, stile delle domande, versioni per studenti con PDP) sono predefinite. Puoi cambiarle per un quiz solo, scrivendolo nella richiesta, o per tutti i tuoi quiz, dicendolo in chat («d'ora in poi…»): Claude salva la preferenza nella tua dashboard. Vedi «Le tue preferenze» nella [guida](GUIDA.md).
 
 ## Che cosa contiene
 

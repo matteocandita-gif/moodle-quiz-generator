@@ -28,6 +28,8 @@ Nessun'altra skill è un punto di partenza per un quiz. Da sole servono solo per
 - **Un gruppo di domande o pagine** che non diventa un quiz progettato nella dashboard: prima una proposta breve (elenco con nome, tipo, che cosa allena; categoria di destinazione; domande che passano a una skill CodeRunner; distribuzione su pagine), poi i file dopo la conferma.
 - **Una richiesta puntuale** (una domanda, una correzione, un controllo) si esegue subito.
 
+**Preferenze del docente.** Alcune regole di questa skill sono predefinite e il docente può averle sostituite con le sue. Per una richiesta fuori dalla dashboard (domande sciolte, pagine) e per una copia PDP leggi prima le sue preferenze, se ha la dashboard: `references/preferenze.md` di `progettazione-quiz`. In un quiz della dashboard sono già state applicate scrivendo le tracce.
+
 Se mancano informazioni essenziali (classe, che cosa hanno già visto gli studenti, lezione di appartenenza), chiedile tutte insieme.
 
 Per le richieste fuori dalla dashboard (gruppo di domande o pagine, richiesta puntuale, controllo di materiale esistente) leggi `references/fuori-dashboard.md`: come si producono domande e pagine, come si propone la distribuzione su pagine, come si controlla un export.

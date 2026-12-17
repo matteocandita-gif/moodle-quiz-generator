@@ -20,6 +20,8 @@ Si legge e si scrive con `ArtifactData` sull'URL della pagina. Ogni scrittura su
 
 **Aiuti dell'editor**: documento `impostazioni/editor`, `{verifiche: [...], esercitazioni: [...], aggiornato}`, con gli aiuti (`chiusura`, `completamento`, `errori`) che il docente vuole nelle domande «Sito con l'editor» e «Sito PHP con l'editor» quando la riga non ha `aiuti:`; «esercitazioni» vale per tutti i quiz che non sono verifiche (V, VT). Una chiave assente vuol dire «non ancora scelto»: la parte 2 usa la chiusura dei tag. Il docente lo cambia nel pannello «Impostazioni» della pagina (riquadro «Aiuti dell'editor del sito»), che lo salva subito; quando lo chiede in chat lo scrivi tu con un `set` dell'intero documento. Quando e come chiederlo: `tracce-html.md`, «Aiuti dell'editor».
 
+**Preferenze del docente**: documento `impostazioni/preferenze`, `{voci: [{id, codice, testo, vale, versione, data}], aggiornato}`: le regole che il docente ha cambiato rispetto a quelle predefinite del plugin. Si legge all'inizio di ogni quiz e si scrive solo su richiesta del docente: formato e regole in `preferenze.md`. La pagina per ora non lo mostra.
+
 **Safe Exam Browser**: documento `impostazioni/seb`, `{nome, contenuto, nota}`: il file `.seb` dei quiz con `seb: file` (`verifiche.md` di `materiali-moodle`, «Safe Exam Browser»). La pagina ne mostra il nome nel pannello «Impostazioni avanzate».
 
 **Impostazioni**: documento `impostazioni/avvio` con `trigger` (id dell'attività «Avvia quiz dalla dashboard», `trig_…`; vuoto o assente: «Inizia» dà la frase da incollare) e `versione` (la `VERSIONE_PAGINA` con cui è stato scritto). Lo scrive l'installazione; l'utente può cambiare l'id dal riquadro «Impostazioni» della vista iniziale.
