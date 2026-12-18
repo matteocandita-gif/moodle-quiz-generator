@@ -2,6 +2,12 @@
 
 Le novità di ogni versione di «Moodle: quiz generator». Le righe segnate **Dashboard** cambiano la pagina «Bozze dei quiz», quelle segnate **Editor mappe** la pagina «Mappe dei prerequisiti», quelle segnate **Tracce** la pagina «Tracce di progettazione»: Claude propone di aggiornarle, e quiz e mappe salvati restano.
 
+## 0.16.22 — 18/12/2026
+
+- **Dashboard** (pagina 0.11.0), **scaletta più ordinata**: in cima una testata con il titolo del quiz, il pulsante del prossimo passo (approva o esporta), «Modifica i dati» e un menù «Altro» con chat, copia del quiz, note e archiviazione; sotto, una riga con i numeri del quiz. Gli avvisi sono raggruppati in un solo riquadro, prima i problemi e poi le note, chiuse. «Punti e minuti per parte» è chiuso e dice quante parti sono fuori obiettivo. Nella tabella i menù sembrano testo finché non ci passi sopra, «Proposta» e «Non applicabile» non si vedono, le icone compaiono sulla riga sotto il mouse: restano evidenti «Da rivedere», «Non deciso» e la correzione a mano.
+- **Da fare**: aggiornare la pagina «Bozze dei quiz».
+- Prove superate.
+
 ## 0.16.21 — 18/12/2026
 
 - **Dashboard** (pagina 0.10.1), **verifica teorica senza i livelli di Bloom**: la prima volta che prepari una verifica teorica, la pagina ti propone di dividere le domande per livello di Bloom (ricordare, comprendere, applicare…), con i punti di ogni livello. Ora puoi anche rispondere «Non uso i livelli di Bloom»: le domande e i punti li decidi quiz per quiz, e la pagina non controlla i livelli. Per dividerla in parti tue, crea un tuo tipo di quiz da una copia della verifica teorica. Si cambia quando vuoi in «Personalizza».

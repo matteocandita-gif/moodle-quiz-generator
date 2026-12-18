@@ -14,6 +14,8 @@ Si lavora in due posti: la **dashboard** «Bozze dei quiz» (una pagina tua, pri
 ## Rivedere e approvare
 
 - **Scaletta.** Controlla righe, tipologie, punti, pagine e sezioni. Puoi cambiare le celle, aggiungere, spostare o togliere righe: le righe che aggiungi le completa Claude. Quando va bene, approvala dalla pagina e scrivi in chat di passare al dettaglio.
+
+  In cima alla scaletta c'è la testata del quiz: il titolo, il pulsante del prossimo passo (approva o esporta), «Modifica i dati» per lezione, tipo, classe e durata, e il menù «Altro» con le chat, le note e l'archiviazione; sotto, i numeri del quiz (punti, minuti, domande, pagine). Gli avvisi sono raggruppati, con le note chiuse; il riquadro dei punti e minuti per parte si apre quando serve. Nella tabella menù e icone si vedono passandoci sopra, e restano evidenti solo le cose da fare (da rivedere, non deciso, correzione a mano).
 - **Dettaglio.** Per ogni domanda vedi il foglio dello studente e, a fianco, risposte, correzione e note interne. Correggi direttamente, oppure commenta. Per cambiare una risposta fai clic sul menù a tendina (o sulla matita accanto a un'opzione) e usa la matita: il testo cambia, poi dillo a Claude con «Copia il messaggio per Claude» e lui adegua i feedback. Approvi una domanda alla volta (riquadro «Approva questa domanda») o tutto il dettaglio insieme.
 - **Commenti.** Un commento normale resta per te: Claude lo legge quando gli dici di guardarlo. Se vuoi che Claude intervenga, usa **Invia a Claude** o scrivi @claude nel commento.
 - Le righe «da rivedere» hanno una nota che spiega che cosa Claude ha deciso o di che cosa è in dubbio: guardale per prime (il pulsante che mostra solo quelle aiuta).
@@ -86,7 +88,7 @@ Per una domanda sola o poche domande per la banca non serve la dashboard: «una 
 
 ## Tenere ordinata la dashboard
 
-In «Tutti i quiz» trovi in cima i quiz da finire o da esportare e sotto tutti gli altri, per classe e argomento: dentro un argomento sono in ordine di lezione, con le verifiche in coda, e con «Riordina» cambi l'ordine a mano. I quiz conclusi archiviali (riquadro «Archivia o elimina il quiz», in fondo alla scaletta): restano consultabili nel loro argomento, nella riga «Archiviati». Eliminare un quiz lo cancella con tutte le righe; se lo chiedi a Claude, prima ne salva una copia.
+In «Tutti i quiz» trovi in cima i quiz da finire o da esportare e sotto tutti gli altri, per classe e argomento: dentro un argomento sono in ordine di lezione, con le verifiche in coda, e con «Riordina» cambi l'ordine a mano. I quiz conclusi archiviali (riquadro «Archivia o elimina il quiz», in fondo alla scaletta, o dal menù «Altro» in alto): restano consultabili nel loro argomento, nella riga «Archiviati». Eliminare un quiz lo cancella con tutte le righe; se lo chiedi a Claude, prima ne salva una copia.
 
 ## Correggere una verifica
 

@@ -95,14 +95,6 @@ h1,h2,h3,h4,h5{margin:0;text-wrap:balance}
 .tag.plain{background:var(--surface-2);color:var(--fg-2)}
 
 /* riquadri numerici */
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:0}
-.kpi{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
-.kpi dt{color:var(--fg-3);font-size:12.5px}
-.kpi dd{margin:0}
-.kpi .v{font-size:28px;font-weight:600;line-height:1.15}
-.kpi .v small{font-size:14px;font-weight:500;color:var(--fg-3)}
-.kpi .s{font-size:12.5px;color:var(--fg-2)}
-.kpi .tag{align-self:flex-start;margin-top:4px}
 
 /* pannelli comprimibili */
 details.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px}
@@ -111,10 +103,6 @@ details.panel>summary::-webkit-details-marker{display:none}
 details.panel>summary .chev{transition:transform .15s;margin-left:auto}
 details.panel[open]>summary .chev{transform:rotate(180deg)}
 .panel-body{padding:0 14px 14px;overflow-x:auto}
-.alist{margin:0;padding:0;list-style:none;display:grid;gap:8px}
-.al{display:flex;gap:10px;align-items:flex-start}
-.al .go{margin-left:auto;flex:none}
-.al p{margin:0;max-width:90ch}
 .alist-ok{margin:0;color:var(--fg-2)}
 textarea.note{width:100%;min-height:9em;resize:vertical;line-height:1.55}
 
@@ -287,6 +275,43 @@ textarea.ctl.mono{font:12.5px/1.5 var(--mono)}
 .vedi .vi img{display:inline-block;max-width:100%;height:auto;vertical-align:top}
 .vedi p{margin:10px 0 0;color:var(--fg-2);font-size:13.5px}
 .dsum .dimg{flex:1 0 100%}
+/* vista compatta della scaletta (0.11.0) */
+.testa{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:grid;gap:10px}
+.t1{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-start;justify-content:space-between}
+.tt{min-width:0;flex:1 1 320px}.tt h2{font-size:18px;line-height:1.3;overflow-wrap:anywhere}
+.tmeta{margin:3px 0 0;color:var(--fg-3);font-size:13px}
+.tacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tacts .actrow{margin:0}
+.tk{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:13.5px;color:var(--fg-2);border-top:1px solid var(--line);padding-top:10px}
+.tk .tn b{font-size:17px;color:var(--fg);font-variant-numeric:tabular-nums}
+.testa>.hint{margin:0;max-width:none}
+.tdati{border-top:1px solid var(--line);padding-top:12px}
+details.altro{position:relative}
+details.altro>summary{list-style:none;display:inline-flex;align-items:center;gap:4px}
+details.altro>summary::-webkit-details-marker{display:none}
+.altro-p{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:min(420px,86vw);background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;padding:12px;display:grid;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.altro-s{border-top:1px solid var(--line);padding-top:10px}
+.altro-p .hint{max-width:none}
+.alist2{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.al2{display:flex;gap:8px;align-items:flex-start;padding:5px 0}
+.al2 p{margin:0;flex:1}.al2 .ic{margin-top:3px;flex:none}
+.al2.err .ic{color:var(--err)}.al2.warn .ic{color:var(--warn)}.al2.info .ic{color:var(--fg-3)}
+.al2 .go{flex:none}
+details.notein{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}
+details.notein>summary{cursor:pointer;list-style:none;display:flex;gap:6px;align-items:center;color:var(--fg-3);font-size:13px}
+details.notein>summary::-webkit-details-marker{display:none}
+.compatta select.cell{border-color:transparent;-webkit-appearance:none;appearance:none;background-image:none;padding-right:6px;text-overflow:ellipsis}
+.compatta select.cell:hover,.compatta select.cell:focus{border-color:var(--line-strong);-webkit-appearance:auto;appearance:auto}
+.compatta select.cell.riv{border-color:var(--warn)}
+.compatta select.cell.st-approvata{color:var(--ok)}
+.compatta .real{display:none}.compatta .real.man{display:block}
+.compatta textarea.cell{min-height:0;height:calc(2.9em + 10px);resize:none;overflow:hidden}
+.compatta textarea.cell:focus{height:auto;min-height:6em;resize:vertical;overflow:auto}
+.compatta .sc td{padding:5px 4px}
+@media (hover:hover){
+  .compatta tr:not(:hover):not(:focus-within) select.cell.vuoto,.compatta tr:not(:hover):not(:focus-within) select.cell.st-proposta{color:transparent}
+  .compatta tr:not(:hover):not(:focus-within) td.acts .ib:not(.confirm){opacity:0}
+}
 /* personalizzazione: tipi di quiz e regole del docente */
 .senza-codice .solo-codice{display:none}
 .scheda{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
@@ -1693,7 +1718,7 @@ function calc(q,rows){
 }
 function avvisi(q,rows,C){
   const P=C.P,tot=C.tot,gr=C.gr,out=[];
-  const add=function(sev,msg,id){out.push({sev:sev,msg:msg,id:id});};
+  const add=function(sev,msg,id,parte){out.push({sev:sev,msg:msg,id:id,parte:!!parte});};
   if(!rows.length){add("info","Il quiz non ha ancora domande.");return out;}
   const riv=rows.filter(function(r){return r.stato==="da-rivedere";});
   if(riv.length)add("warn",(riv.length===1?"1 domanda è":riv.length+" domande sono")+" da rivedere: "+riv.map(function(r){return r.pos;}).join(", ")+". Aprile nel Dettaglio e approva o correggi.");
@@ -1706,7 +1731,7 @@ function avvisi(q,rows,C){
     else if(!prevista(c,q))add("warn",w+": «"+c.nome+"» non è prevista per questo tipo di quiz ("+P.nome.toLowerCase()+").",r.id);
     controlliRiga(q,r,add);
   });
-  if(P.ignoto&&S.presetPronto)add("warn","Il tipo di quiz «"+P.nome+"» non c'è più tra i tuoi tipi: la pagina non controlla punti, tempi e parti. Scegline un altro nei dati del quiz.");
+  if(P.ignoto&&S.presetPronto)add("warn","Il tipo di quiz «"+P.nome+"» non c'è più tra i tuoi tipi: la pagina non controlla punti, tempi e parti. Scegline un altro in «Modifica i dati».");
   if(["ED","EDT","EP","ER"].indexOf(tipoBase(q))>=0&&presetQuiz(q)==="esercitazione"&&!prefDi("E01",q)){
     /* nelle esercitazioni il voto arriva alla consegna: niente punti da assegnare a mano */
     const aperte=rows.filter(function(r){const c=CAT[r.tipologia];return c&&c.real==="Aperta"&&num(r.punti)>0;});
@@ -1765,7 +1790,7 @@ function avvisi(q,rows,C){
   }
   if(P.p100&&Math.abs(tot.p-100)>0.001){if(tot.p>100&&P.oltre100)add("info","Il totale dei punti è "+f1(tot.p)+", oltre 100: va bene se in più ci sono le domande di ricordare (5 punti ciascuna). L'esercitazione non è valutata e Moodle riporta comunque il voto in decimi.");else add(tot.p>100?"err":"warn","Il totale dei punti è "+f1(tot.p)+": dovrebbe essere 100.");}
   const T=num(q.tempo);
-  if(P.importato)add("info","Quiz importato da un backup Moodle: nessun preset, quindi nessuna regola su punti, tempi, parti e tipologie. Per applicarle scegli un tipo di quiz nei dati del quiz.");
+  if(P.importato)add("info","Quiz importato da un backup Moodle: nessun preset, quindi nessuna regola su punti, tempi, parti e tipologie. Per applicarle scegli un tipo di quiz in «Modifica i dati».");
   else if(P.senzaPreset||P.tempoRule==="nessuna"){if(T&&tot.m>T)add("warn","I tempi sommano "+tot.m+" minuti: superano i "+T+" disponibili.");}
   else if(!T)add("warn","Il tempo disponibile non è impostato.");
   else if(P.tempoRule==="quota"&&prefDi("V04",q)){if(tot.m>T)add("err","I tempi sommano "+tot.m+" minuti: superano i "+T+" disponibili.");}
@@ -1785,8 +1810,8 @@ function avvisi(q,rows,C){
   if(tot.man)add("info",tot.man+(tot.man===1?" domanda richiede":" domande richiedono")+" la correzione a mano ("+f1(tot.manP)+" punti).");
   P.gruppi.forEach(function(g){
     const a=gr[g.id],tp=target(g,"p"),tm=target(g,"m");
-    if(tp&&off(a.p,tp))add("warn",g.n+": "+f1(a.p)+" punti, l'obiettivo è "+tp.label+".");
-    if(tm&&off(a.m,tm))add("info",g.n+": "+f1(a.m)+" minuti, previsti "+tm.label+".");
+    if(tp&&off(a.p,tp))add("warn",g.n+": "+f1(a.p)+" punti, l'obiettivo è "+tp.label+".",null,true);
+    if(tm&&off(a.m,tm))add("info",g.n+": "+f1(a.m)+" minuti, previsti "+tm.label+".",null,true);
   });
   if(P.seq){
     if(!prefDi("E10",q))[[5,"il debugging"],[6,"l'esercizio guidato"],[7,"l'esercizio finale"]].forEach(function(x){if(!rows.some(function(r){return Number(r.parte)===x[0];}))add("warn","Manca "+x[1]+".");});
@@ -1826,7 +1851,7 @@ function renderHeader(){
   if(S.view==="personalizza")$("#btnPers").setAttribute("aria-current","page");else $("#btnPers").removeAttribute("aria-current");
 }
 /* ------------------------------------------------------------------ vista iniziale e nuovo quiz */
-const VERSIONE_PAGINA="0.10.1";
+const VERSIONE_PAGINA="0.11.0";
 const PERCORSO_IMPOSTAZIONI="impostazioni/avvio";
 /* depositi delle domande (banche qbank dei corsi deposito): li scrive Claude leggendo un backup */
 const PERCORSO_DEPOSITI="impostazioni/depositi";
@@ -1883,7 +1908,7 @@ function faseLabel(f){return label(FASI,f)||"Senza fase";}
    impostazioni/preset      {propri: [tipo…], nascosti: ["V"…]}        tipi di quiz del docente e tipi del plugin nascosti
    impostazioni/preferenze  {voci: [regola…], chieste: {codice: data}} regole del plugin cambiate dal docente
    impostazioni/profilo     {materia, codice, classi}                  materia, se nei quiz c'è programmazione, classi */
-const VERSIONE_PLUGIN="0.16.21"; /* versione del plugin con cui è uscita questa pagina: va nelle preferenze salvate */
+const VERSIONE_PLUGIN="0.16.22"; /* versione del plugin con cui è uscita questa pagina: va nelle preferenze salvate */
 const PERCORSO_PRESET="impostazioni/preset",PERCORSO_PREFERENZE="impostazioni/preferenze",PERCORSO_PROFILO="impostazioni/profilo";
 const TIPI_PLUGIN=Object.keys(TIPI).filter(function(t){return !TIPI[t].importato;});
 const TIPI_CODICE=["ED","V","EP","ER"];
@@ -2527,7 +2552,7 @@ function errorHTML(){
 }
 function tag(kind,icon,text){return '<span class="tag '+kind+'">'+ico(icon)+esc(text)+"</span>";}
 
-function metaHTML(q){
+function metaHTML(q,modo){
   const k=function(f){return 'data-q="'+f+'" data-k="q:'+f+'"';};
   const nx=NEXT[q.fase];
   const errs=S.avvCount?S.avvCount.err:0;
@@ -2540,16 +2565,16 @@ function metaHTML(q){
   else if(q.fase==="richiesta")btn='<span class="tag info">'+ico("info")+"In attesa della scaletta</span>";
   else if(q.fase==="dettaglio-approvato")btn='<span class="tag ok">'+ico("check")+"Pronto per la parte tecnica</span>"+'<button class="btn primary" data-act="esporta"'+(S.esportando||espInCorso(q)?" disabled":"")+">"+ico("open")+(S.esportando?"Invio in corso…":espInCorso(q)?"Esportazione in corso":q.esportazione?"Esporta di nuovo":"Esporta")+"</button>";
   else btn='<span class="tag ok">'+ico("check")+"Pronto per la parte tecnica</span>";
+  let extra="";
   if(PREV[q.fase])btn+='<button class="ib" data-act="back" title="Torna alla fase precedente" aria-label="Torna alla fase precedente">'+ico("undo")+"</button>";
   let hint={"scaletta-revisione":"Segna che la scaletta è a posto. Poi dimmelo in chat e scrivo le tracce.","scaletta-approvata":"Segna che si può passare alle tracce di dettaglio.","dettaglio-revisione":"Si abilita quando ogni domanda ha la traccia e nessuna è da rivedere. Approvando il dettaglio tutte le domande diventano «approvata».","dettaglio-approvato":"Le tracce sono approvate. «Esporta» avvia una sessione di Claude che genera il backup .mbz (e il Moodle XML): i file arrivano in quella sessione, tra le tue sessioni di Claude, con la notifica quando sono pronti."}[q.fase]||"";
   if(q.fase==="dettaglio-revisione"&&!bloccato)hint="Ogni domanda ha la sua traccia: dopo averle riviste si può approvare il dettaglio, e tutte le domande diventano «approvata».";
   if(bloccato&&manc>0)hint="Mancano "+manc+(manc===1?" traccia":" tracce")+" da scrivere: il dettaglio non si può ancora approvare.";
   else if(bloccato)hint=nRiv+(nRiv===1?" domanda è":" domande sono")+" ancora da rivedere: approvale una per una nel Dettaglio.";
-  btn='<div class="actrow">'+btn+"</div>";
-  if(hint)btn+='<div class="hint">'+esc(hint)+"</div>";
-  btn+=esportazioneHTML(q);
-  if(/^dettaglio/.test(q.fase||"")&&S.rows.length)btn+='<div class="actrow">'+(S.downloads?'<button class="btn sm" data-act="scarica-quiz">'+ico("down")+'Scarica il quiz</button>':"")+'<button class="btn sm" data-act="copia-quiz">Copia il quiz</button><span class="hint">Per generare il backup in una chat: allega il file a Claude (o incolla il quiz copiato). Serve quando Claude non riesce a salvare la dashboard su file.</span></div>';
-  if(q.fase==="dettaglio-approvato"&&!espInCorso(q))btn+='<div class="actrow"><button class="btn sm" data-act="segna-esportato">'+(esportato(q)?"Segna come da esportare":"Segna come già esportato")+'</button><span class="hint">Se hai generato il backup in un altro modo, o se lo devi rifare.</span></div>';
+  const principale=btn;
+  if(/^dettaglio/.test(q.fase||"")&&S.rows.length)extra+='<div class="actrow">'+(S.downloads?'<button class="btn sm" data-act="scarica-quiz">'+ico("down")+'Scarica il quiz</button>':"")+'<button class="btn sm" data-act="copia-quiz">Copia il quiz</button><span class="hint">Per generare il backup in una chat: allega il file a Claude (o incolla il quiz copiato). Serve quando Claude non riesce a salvare la dashboard su file.</span></div>';
+  if(q.fase==="dettaglio-approvato"&&!espInCorso(q))extra+='<div class="actrow"><button class="btn sm" data-act="segna-esportato">'+(esportato(q)?"Segna come da esportare":"Segna come già esportato")+'</button><span class="hint">Se hai generato il backup in un altro modo, o se lo devi rifare.</span></div>';
+  if(modo==="azioni")return {principale:principale,hint:hint,bloccato:bloccato,esp:esportazioneHTML(q),extra:extra};
   return '<section class="meta" aria-label="Dati del quiz">'+
     '<label class="fld wide"><span>Nome del quiz (menù e attività in Moodle)</span><input class="ctl" '+k("titolo")+' value="'+esc(q.titolo)+'" aria-label="Nome del quiz"></label>'+
     '<label class="fld"><span>Tipo di quiz</span><select class="ctl" '+k("tipoQuiz")+' aria-label="Tipo di quiz">'+optsTipi(q.tipoQuiz)+"</select></label>"+
@@ -2561,41 +2586,49 @@ function metaHTML(q){
     '<label class="fld"><span>Fase</span><select class="ctl" '+k("fase")+' aria-label="Fase">'+opts(FASI,q.fase).replace('value="dettaglio-approvato"',mancanti()>0?'value="dettaglio-approvato" disabled':'value="dettaglio-approvato"')+"</select></label>"+
     (depositiNoti().length||q.deposito?'<label class="fld wide"><span>Dove vanno le domande</span><select class="ctl" '+k("deposito")+' aria-label="Dove vanno le domande">'+opts([["","Nella banca del quiz (poi, se serve, la sposti tu nel deposito)"]].concat(depositiNoti().map(function(d){return [d.id,"Nel deposito «"+(d.nome||d.id)+"»"];})).concat(q.deposito&&!depositoDi(q)?[[q.deposito,"Deposito «"+q.deposito+"» (non registrato)"]]:[]),q.deposito||"")+"</select></label>":"")+
     avanzateHTML(q,k)+
-    '<div class="fld wide"><span>Avanzamento</span><div>'+btn+"</div></div>"+
-    chatHTML(q)+
     '<div class="fld wide"><span>Categoria in Moodle</span><div class="cat">'+esc(categoriaQuiz(q))+"</div></div>"+
   "</section>";
 }
-function kpiHTML(q,C){
-  const P=C.P,t=C.tot,T=num(q.tempo);
-  let pTag,mTag;
-  if(!P.p100)pTag=tag("plain","info",P.proprio&&haPDP(q)?"Totale libero":"Senza voto");
-  else pTag=Math.abs(t.p-100)<0.001?tag("ok","check","Totale corretto"):tag("warn","warn","Dovrebbe essere 100");
-  if(P.senzaPreset||P.tempoRule==="nessuna")mTag=tag("plain","info",T?"Limite del quiz":"Senza limite di tempo");
-  else if(!T)mTag=tag("warn","warn","Tempo non impostato");
-  else if(P.tempoRule==="quota"&&prefDi("V04",q))mTag=t.m>T?tag("err","err","Oltre di "+(t.m-T)+" min"):tag("ok","check","Nel tempo");
-  else if(P.tempoRule==="quota"){const k=t.m/T;mTag=k>0.85||k<0.65?tag("warn","warn","Previsti circa "+Math.round(T*0.75)):tag("ok","check","Circa i tre quarti");}
-  else mTag=t.m>T?tag("err","err","Oltre di "+(t.m-T)+" min"):(T-t.m<5?tag("warn","warn","Margine di "+(T-t.m)+" min"):tag("ok","check","Margine di "+(T-t.m)+" min"));
-  return '<dl class="kpis" aria-label="Riepilogo">'+
-    '<div class="kpi"><dt>Punti assegnati</dt><dd class="v">'+f1(t.p)+(P.p100?' <small>/ 100</small>':"")+"</dd><dd>"+pTag+"</dd></div>"+
-    '<div class="kpi"><dt>Minuti consigliati</dt><dd class="v">'+f1(t.m)+(T?' <small>/ '+T+"</small>":"")+"</dd><dd>"+mTag+"</dd></div>"+
-    '<div class="kpi"><dt>Domande valutate</dt><dd class="v">'+t.n+'</dd><dd class="s">'+t.pag+(t.pag===1?" pagina":" pagine")+" di spiegazione</dd></div>"+
-    '<div class="kpi"><dt>Correzione a mano</dt><dd class="v">'+t.man+'</dd><dd class="s">'+f1(t.manP)+" punti</dd></div>"+
-  "</dl>";
+/* ---- testata della scaletta (dalla 0.11.0) */
+function kpiTag(q,C){
+  const P=C.P,t=C.tot,T=num(q.tempo);let p,m;
+  if(!P.p100)p="";else p=Math.abs(t.p-100)<0.001?tag("ok","check","ok"):tag("warn","warn","deve fare 100");
+  if(P.senzaPreset||P.tempoRule==="nessuna"||!T)m="";
+  else if(P.tempoRule==="quota"&&prefDi("V04",q))m=t.m>T?tag("err","err","oltre di "+(t.m-T)):"";
+  else if(P.tempoRule==="quota"){const k=t.m/T;m=k>0.85||k<0.65?tag("warn","warn","previsti circa "+Math.round(T*0.75)):"";}
+  else m=t.m>T?tag("err","err","oltre di "+(t.m-T)):(T-t.m<5?tag("warn","warn","margine "+(T-t.m)+"′"):"");
+  return {p:p,m:m};
 }
-function avvisiHTML(list){
-  const c={err:0,warn:0,info:0};list.forEach(function(a){c[a.sev]++;});
-  S.avvCount=c;
+function testaHTML(q,C){
+  const A=metaHTML(q,"azioni"),t=C.tot,T=num(q.tempo),kt=kpiTag(q,C),nRiv=daRivedere().length,ch=chatValide(q);
+  const meta=[q.lezione,tipoDi(q).nome,q.classe&&label(CLASSI,q.classe),T?T+" minuti":"",label(FASI,q.fase)].filter(Boolean);
+  const num_=function(v,s,tg){return '<span class="tn"><b>'+v+"</b>"+s+(tg?" "+tg:"")+"</span>";};
+  const altro='<details class="altro" id="altro"'+(S.altroOpen?" open":"")+'><summary class="btn">Altro'+ico("chev","chev")+'</summary><div class="altro-p">'+
+    (ch.length?chatHTML(q):'<p class="hint">Nessuna chat registrata per questo quiz.</p>')+
+    (A.extra?'<div class="altro-s">'+A.extra+"</div>":"")+
+    '<div class="altro-s actrow"><button class="btn sm" data-act="vai" data-id="note">Note sul quiz</button><button class="btn sm" data-act="vai" data-id="gestione">Archivia o elimina</button></div>'+
+    "</div></details>";
+  return '<section class="testa" aria-label="Il quiz"><div class="t1"><div class="tt"><h2>'+esc(q.titolo||"(senza titolo)")+'</h2><p class="tmeta">'+meta.map(esc).join(" · ")+"</p></div>"+
+    '<div class="tacts">'+A.principale+'<button class="btn" data-act="dati" aria-expanded="'+(S.datiOpen?"true":"false")+'">'+(S.datiOpen?"Chiudi i dati":"Modifica i dati")+"</button>"+altro+"</div></div>"+
+    '<div class="tk">'+num_(f1(t.p),C.P.p100?"/100 punti":" punti",kt.p)+num_(f1(t.m),T?"/"+T+" min":" min",kt.m)+num_(t.n,t.n===1?" domanda":" domande","")+
+      (t.pag?num_(t.pag,t.pag===1?" pagina":" pagine",""):"")+(t.man?num_(t.man," a mano",""):"")+(nRiv?'<span class="tn">'+tag("warn","warn",nRiv+" da rivedere")+"</span>":"")+"</div>"+
+    (A.hint&&A.bloccato&&mancanti()>0?'<p class="hint">'+esc(A.hint)+"</p>":"")+A.esp+
+    (S.datiOpen?'<div class="tdati">'+metaHTML(q,"campi")+"</div>":"")+"</section>";
+}
+function avvisiGruppiHTML(list){
+  const L=list.filter(function(a){return !a.parte;}),grav=L.filter(function(a){return a.sev!=="info";}),note=L.filter(function(a){return a.sev==="info";});
+  const c={err:0,warn:0,info:0};list.forEach(function(a){c[a.sev]++;});S.avvCount=c;
   const sum=[];
   if(c.err)sum.push(tag("err","err",c.err+(c.err===1?" errore":" errori")));
-  if(c.warn)sum.push(tag("warn","warn",c.warn+(c.warn===1?" attenzione":" attenzioni")));
-  if(c.info)sum.push(tag("info","info",c.info+(c.info===1?" nota":" note")));
+  const w=grav.filter(function(a){return a.sev==="warn";}).length;
+  if(w)sum.push(tag("warn","warn",w+(w===1?" attenzione":" attenzioni")));
+  if(note.length)sum.push(tag("info","info",note.length+(note.length===1?" nota":" note")));
   if(!sum.length)sum.push(tag("ok","check","Tutto in regola"));
-  const names={err:"Errore",warn:"Attenzione",info:"Nota"},icons={err:"err",warn:"warn",info:"info"};
-  const body=list.length?'<ul class="alist">'+list.map(function(a){
-    return '<li class="al">'+tag(a.sev,icons[a.sev],names[a.sev])+"<p>"+esc(a.msg)+"</p>"+(a.id?'<button class="btn sm go" data-act="goto" data-id="'+esc(a.id)+'">Vai alla riga</button>':"")+"</li>";
-  }).join("")+"</ul>":'<p class="alist-ok">Nessun errore né avviso: la scaletta rispetta le regole del tipo di quiz.</p>';
-  return '<details class="panel" id="avvisi"'+(S.avvisiOpen?" open":"")+'><summary>Avvisi sul quiz '+sum.join(" ")+ico("chev","chev")+'</summary><div class="panel-body">'+body+"</div></details>";
+  const item=function(a){return '<li class="al2 '+a.sev+'">'+ico(a.sev==="info"?"info":a.sev)+"<p>"+esc(a.msg)+"</p>"+(a.id?'<button class="btn sm go" data-act="goto" data-id="'+esc(a.id)+'">Vai alla riga</button>':"")+"</li>";};
+  const body=(grav.length?'<ul class="alist2">'+grav.map(item).join("")+"</ul>":"")+
+    (note.length?'<details class="notein"'+(S.noteAvvOpen?" open":"")+' id="noteAvv"><summary>'+note.length+(note.length===1?" nota":" note")+ico("chev","chev")+'</summary><ul class="alist2">'+note.map(item).join("")+"</ul></details>":"")+
+    (!grav.length&&!note.length?'<p class="alist-ok">Nessun errore né avviso.</p>':"");
+  return '<details class="panel" id="avvisi"'+(S.avvisiOpen?" open":"")+'><summary>Avvisi '+sum.join(" ")+ico("chev","chev")+'</summary><div class="panel-body">'+body+"</div></details>";
 }
 function meter(val,t,max,label){
   const w=Math.max(0,Math.min(100,val/max*100)),o=t&&off(val,t);
@@ -2609,7 +2642,8 @@ function distHTML(q,C){
   const T=num(q.tempo)||90,maxP=Math.max(100,C.tot.p),maxM=Math.max(T,C.tot.m);
   const list=C.P.gruppi.map(function(g){return C.gr[g.id];});
   if(C.gr.altro.p||C.gr.altro.m)list.push(C.gr.altro);
-  return '<details class="panel" id="dist" open><summary>Punti e minuti per parte'+ico("chev","chev")+'</summary><div class="panel-body"><table class="dist"><thead><tr><th scope="col">Parte</th><th scope="col">Punti (assegnati / obiettivo)</th><th scope="col">Minuti (assegnati / previsti)</th></tr></thead><tbody>'+
+  const fuori=list.filter(function(a){const tp=target(a.g,"p"),tm=target(a.g,"m");return (tp&&off(a.p,tp))||(tm&&off(a.m,tm));}).length;
+  return '<details class="panel" id="dist"'+(S.distOpen?" open":"")+'><summary>Punti e minuti per parte'+(fuori?' <span class="muted" style="font-weight:400">'+fuori+(fuori===1?" parte fuori obiettivo":" parti fuori obiettivo")+"</span>":"")+ico("chev","chev")+'</summary><div class="panel-body"><table class="dist"><thead><tr><th scope="col">Parte</th><th scope="col">Punti (assegnati / obiettivo)</th><th scope="col">Minuti (assegnati / previsti)</th></tr></thead><tbody>'+
     list.map(function(a){return "<tr><td>"+esc(a.g.n)+"</td><td>"+meter(a.p,target(a.g,"p"),maxP,a.g.n+": punti")+"</td><td>"+meter(a.m,target(a.g,"m"),maxM,a.g.n+": minuti")+"</td></tr>";}).join("")+
   '</tbody></table><p class="legend">La barra scura segna l\'obiettivo del tipo di quiz; se il valore se ne allontana compaiono un\'icona di attenzione e lo scarto.</p></div></details>';
 }
@@ -2631,13 +2665,13 @@ function rowHTML(q,r,P,conTag){
    '<td class="n"><input class="cell" type="number" min="1" data-t="n" '+k("pag")+' value="'+esc(r.pag)+'" aria-label="Pagina"></td>'+
    '<td><input class="cell" '+k("pos")+' value="'+esc(r.pos)+'" aria-label="Posizione">'+"</td>"+
    '<td><input class="cell" '+k("titolo")+' value="'+esc(r.titolo)+'" placeholder="Titolo" aria-label="Titolo"><textarea class="cell" '+k("sintesi")+' rows="3" placeholder="Che cosa chiede" aria-label="Che cosa chiede">'+esc(r.sintesi)+"</textarea>"+(conTag&&!(c&&c.pagina)?'<input class="cell tagc" '+k("tag")+' value="'+esc(r.tag||"")+'" placeholder="tag della posizione (verifiche ripetibili)" title="Le righe con lo stesso tag sono varianti della stessa posizione: il quiz ne pesca una a caso" aria-label="Tag della posizione">':"")+"</td>"+
-   '<td><select class="cell'+(bad?" bad":"")+'" '+k("tipologia")+' aria-label="Tipologia">'+tipOptions(q,r.tipologia)+"</select>"+(c?'<span class="real">'+esc(c.real)+(c.manuale?" · correzione a mano":"")+"</span>":"")+"</td>"+
+   '<td><select class="cell'+(bad?" bad":"")+'" '+k("tipologia")+' aria-label="Tipologia">'+tipOptions(q,r.tipologia)+"</select>"+(c?'<span class="real'+(c.manuale?" man":"")+'">'+esc(c.real)+(c.manuale?" · correzione a mano":"")+"</span>":"")+"</td>"+
    '<td><select class="cell" '+k("parte")+' data-t="parte" aria-label="Parte">'+opts(partiOpts,r.parte)+"</select></td>"+
    '<td class="n"><input class="cell" type="number" min="0" step="1" data-t="n" '+k("punti")+' value="'+esc(r.punti)+'" aria-label="Punti">'+chkPDP(q,c,k("pdp"),!!r.pdp)+'</td>'+
    '<td class="n"><input class="cell" type="number" min="0" step="1" data-t="n" '+k("minuti")+' value="'+esc(r.minuti)+'" aria-label="Minuti"></td>'+
-   '<td class="solo-codice"><select class="cell" '+k("strumento")+' aria-label="Strumento nella traccia">'+opts(STRUMENTO,r.strumento)+"</select>"+
+   '<td class="solo-codice"><select class="cell'+(r.strumento==="na"?" vuoto":"")+'" '+k("strumento")+' aria-label="Strumento nella traccia">'+opts(STRUMENTO,r.strumento)+"</select>"+
      (haSostegno(q,r)?'<span class="sub"><span>Sostegno</span><select class="cell" '+k("sostegno")+' aria-label="Sostegno nel debugging">'+opts(SOSTEGNO,r.sostegno)+"</select></span>":"")+"</td>"+
-   '<td><select class="cell'+(r.stato==="da-rivedere"?" riv":"")+'" '+k("stato")+' aria-label="Stato">'+opts(STATO,r.stato)+"</select></td>"+
+   '<td><select class="cell st-'+esc(r.stato||"proposta")+(r.stato==="da-rivedere"?" riv":"")+'" '+k("stato")+' aria-label="Stato">'+opts(STATO,r.stato)+"</select></td>"+
    '<td class="acts">'+
      '<button class="ib" data-act="up" data-id="'+esc(r.id)+'" title="Sposta su" aria-label="Sposta su">'+ico("up")+"</button>"+
      '<button class="ib" data-act="down" data-id="'+esc(r.id)+'" title="Sposta giù" aria-label="Sposta giù">'+ico("down")+"</button>"+
@@ -2662,11 +2696,11 @@ function gruppoHTML(q,u,P){
    '<td><input class="cell" '+k("titolo")+' value="'+esc(r.titolo)+'" placeholder="Titolo" aria-label="Titolo">'+
      '<input class="cell tagc" '+k("tag")+' value="'+esc(u.tag)+'" title="Tag della posizione: le varianti lo condividono, il quiz ne pesca una a caso" aria-label="Tag della posizione">'+
      '<button class="vtog" data-act="vtog" data-id="'+esc(gid)+'" aria-expanded="'+(aperto?"true":"false")+'">'+(aperto?"▾ ":"▸ ")+u.rows.length+(u.rows.length===1?" variante: ":" varianti: ")+esc(elenco)+"</button></td>"+
-   '<td><select class="cell'+(bad?" bad":"")+'" '+k("tipologia")+' aria-label="Tipologia">'+tipOptions(q,r.tipologia)+"</select>"+(c?'<span class="real">'+esc(c.real)+(c.manuale?" · correzione a mano":"")+"</span>":"")+"</td>"+
+   '<td><select class="cell'+(bad?" bad":"")+'" '+k("tipologia")+' aria-label="Tipologia">'+tipOptions(q,r.tipologia)+"</select>"+(c?'<span class="real'+(c.manuale?" man":"")+'">'+esc(c.real)+(c.manuale?" · correzione a mano":"")+"</span>":"")+"</td>"+
    '<td><select class="cell" '+k("parte")+' data-t="parte" aria-label="Parte">'+opts(partiOpts,r.parte)+"</select></td>"+
    '<td class="n"><input class="cell" type="number" min="0" step="1" data-t="n" '+k("punti")+' value="'+esc(r.punti)+'" aria-label="Punti">'+chkPDP(q,c,k("pdp"),u.rows.some(function(x){return !!x.pdp;}))+'</td>'+
    '<td class="n"><input class="cell" type="number" min="0" step="1" data-t="n" '+k("minuti")+' value="'+esc(r.minuti)+'" aria-label="Minuti"></td>'+
-   '<td class="solo-codice"><select class="cell" '+k("strumento")+' aria-label="Strumento nella traccia">'+opts(STRUMENTO,r.strumento)+"</select>"+
+   '<td class="solo-codice"><select class="cell'+(r.strumento==="na"?" vuoto":"")+'" '+k("strumento")+' aria-label="Strumento nella traccia">'+opts(STRUMENTO,r.strumento)+"</select>"+
      (haSostegno(q,r)?'<span class="sub"><span>Sostegno</span><select class="cell" '+k("sostegno")+' aria-label="Sostegno nel debugging">'+opts(SOSTEGNO,r.sostegno)+"</select></span>":"")+"</td>"+
    '<td><span class="vstato">'+statoVarianti(u.rows)+"</span></td>"+
    '<td class="acts">'+
@@ -2771,7 +2805,7 @@ function scalettaHTML(){
     tbody+=u.tag?gruppoHTML(q,u,C.P):rowHTML(q,r,C.P,usaTag(q,rows));
   });
   const arcBan=q.archiviato?'<div class="rivbox" role="status"><div class="rivt">'+ico("lock")+'<strong>Quiz archiviato</strong></div><p>Non compare più tra i quiz attivi del menù, ma resta nel database finché non lo elimini.</p><div><button class="btn" data-act="riattiva">'+ico("undo")+"Riattiva il quiz</button></div></div>":"";
-  return '<div class="stack">'+arcBan+richiestaHTML(q,rows)+metaHTML(q)+kpiHTML(q,C)+avvisiHTML(av)+distHTML(q,C)+grigliaPanelHTML(q,rows)+dbPanelHTML(q,rows)+
+  return '<div class="stack compatta">'+arcBan+testaHTML(q,C)+avvisiGruppiHTML(av)+distHTML(q,C)+richiestaHTML(q,rows)+grigliaPanelHTML(q,rows)+dbPanelHTML(q,rows)+
     '<section aria-label="Scaletta"><div class="tbar"><h2>Scaletta ('+(function(){const U=unita(rows),nv=U.filter(function(u){return u.tag;}).length;return U.length+(U.length===1?" riga":" righe")+(nv?", di cui "+nv+" con varianti":"");})()+')</h2><div class="sp"><button class="btn sm" data-act="renumber" title="Numera le pagine in sequenza, tenendo insieme le domande che ne condividono una">Rinumera le pagine</button><button class="btn sm" data-act="addsec">'+ico("plus")+"Aggiungi sezione</button></div></div>"+
     '<div class="tw" tabindex="0" role="region" aria-label="Tabella della scaletta"><table class="sc"><colgroup><col style="width:64px"><col style="width:68px"><col style="width:330px"><col style="width:210px"><col style="width:170px"><col style="width:70px"><col style="width:70px"><col class="solo-codice" style="width:160px"><col style="width:130px"><col style="width:150px"></colgroup>'+
     '<thead><tr><th scope="col">Pag.</th><th scope="col">Pos.</th><th scope="col">Titolo e che cosa chiede</th><th scope="col">Tipologia</th><th scope="col">Parte</th><th scope="col">Punti</th><th scope="col">Min.</th><th scope="col" class="solo-codice">Strumento nella traccia</th><th scope="col">Stato</th><th scope="col"><span class="sr">Azioni</span></th></tr></thead><tbody>'+tbody+"</tbody></table></div></section>"+
@@ -3002,6 +3036,9 @@ function render(){
   const want=S.focusKey||fk;
   if(want){const t=all.find(function(x){return x.dataset.k===want;});if(t){t.focus();if(!S.focusKey&&ss!=null){try{t.setSelectionRange(ss,se);}catch(e){}}}S.focusKey=null;}
   const sa=$("#avvisi");if(sa)sa.addEventListener("toggle",function(){S.avvisiOpen=sa.open;});
+  const sx=$("#altro");if(sx)sx.addEventListener("toggle",function(){S.altroOpen=sx.open;});
+  const sv=$("#noteAvv");if(sv)sv.addEventListener("toggle",function(){S.noteAvvOpen=sv.open;});
+  const sdi=$("#dist");if(sdi)sdi.addEventListener("toggle",function(){S.distOpen=sdi.open;});
   const sn=$("#note");if(sn)sn.addEventListener("toggle",function(){S.noteOpen=sn.open;});
   const sd=$("#dbp");if(sd)sd.addEventListener("toggle",function(){S.dbOpen=sd.open;});
   const sg=$("#gestione");if(sg)sg.addEventListener("toggle",function(){S.gestOpen=sg.open;});
@@ -3247,6 +3284,8 @@ function stepSel(d){
   S.sel=t.id;S.edit=null;render();mostraArticolo();
 }
 function act(a,d){
+  if(a==="dati"){S.datiOpen=!S.datiOpen;return render();}
+  if(a==="vai"){const el=document.getElementById(d.id);S.altroOpen=false;if(d.id==="note")S.noteOpen=true;if(d.id==="gestione")S.gestOpen=true;render();const e2=document.getElementById(d.id);if(e2){e2.open=true;e2.scrollIntoView({behavior:"smooth",block:"start"});}return;}
   if(/^(personalizza|pz-|pf-|tp-|te-|reg-|vo-)/.test(a))return attoPersonalizza(a,d);
   switch(a){
     case "up":return move(d.id,-1);
