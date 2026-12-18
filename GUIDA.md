@@ -78,6 +78,12 @@ Se i tipi del plugin non vanno bene per te, creane di tuoi: **Personalizza → C
 - **Nascondere quelli che non usi**: spariscono dal menù, non dai quiz già fatti, e si possono mostrare di nuovo.
 - **Passarlo a un collega**: «Passa a un collega» dà un testo da mandargli; lui lo incolla nella sua pagina e lo salva. Altrimenti i tuoi tipi li vedi solo tu.
 
+## Le tue tipologie di domanda
+
+Una tipologia tua è una tipologia del plugin con il tuo nome, le tue regole e una domanda d'esempio: «Riordina la frase» su «Metti in ordine», «Trasforma la frase» su «Risposta breve», «Writing» su «Teoria a risposta aperta». In Moodle diventa una domanda come quella di partenza; Claude la usa nelle scalette e scrive le tracce seguendo le tue regole e la forma dell'esempio. Per crearla chiedilo in chat: «crea la tipologia Riordina la frase: frasi di 6-8 parole, punteggiatura compresa, un solo ordine giusto». Il modo più rapido è partire da una domanda già riuscita: «fai una tipologia come la domanda B3 del quiz CSS7».
+
+La trovi in cima al menù «Tipologia» della scaletta. In **Personalizza → Tipologie di domanda** puoi nasconderla, eliminarla o copiarne il testo per un collega, che lo incolla in chat a Claude. Lì togli anche la spunta alle tipologie del plugin che non usi, così spariscono dal menù.
+
 ## Se non insegni informatica
 
 In **Personalizza → Che cosa insegni** scrivi la materia e scegli «No» alle domande di programmazione: la pagina nasconde linguaggi, esercizi di codice e tipi di quiz di programmazione. Restano le domande di teoria (risposta multipla, vero/falso, completamento, corrispondenze, risposta breve, domande aperte), che Claude scrive nella lingua che gli indichi. Poi crea i tuoi tipi di quiz. I file audio per l'ascolto per ora si aggiungono in Moodle, dopo aver ripristinato il quiz.

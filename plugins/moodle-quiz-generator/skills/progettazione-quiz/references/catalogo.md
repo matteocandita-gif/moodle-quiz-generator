@@ -2,6 +2,8 @@
 
 È lo stesso catalogo della dashboard (`CAT_RAW` nel sorgente): se cambia qui, va cambiato anche lì, e in `da_dashboard.py` (dizionario `CATALOGO`, insiemi delle CodeRunner e `PREFISSI_CR`).
 
+Oltre a queste, il docente può avere tipologie sue (`mia-…`), varianti con nome di una di queste: `tipologie-personali.md`.
+
 Colonne: **id** è il valore del campo `tipologia` della riga; **Tipo Moodle** decide come la riga diventa domanda; **Tipi di quiz** dice in quali preset è prevista (sigle in `preset.md`), e fuori da quelli la dashboard dà un avviso; **Prefisso** entra nel nome Moodle (`L<lezione> - <pos> - <prefisso>: <titolo>`; nelle verifiche, che hanno un codice al posto del numero di lezione, `V5R - <pos> - <prefisso>: <titolo>`).
 
 | id | Tipologia | Famiglia | Tipo Moodle / strumento | Tipi di quiz | Note | Prefisso del nome |

@@ -494,7 +494,7 @@ details.somi-scartate summary{cursor:pointer;color:var(--muted);font-size:.9rem;
   var POS_COMPETENZA = { T: "teoria", L: "lettura", D: "debug" };
   var basePos = function (p) { return String(p || "").trim().replace(/[a-z]$/, ""); };
   function competenzaDi(riga) {
-    var t = riga.tipologia;
+    var t = riga.base || riga.tipologia; /* base: la tipologia del plugin di una tipologia del docente */
     var lettera = basePos(riga.pos).charAt(0);
     if (Object.prototype.hasOwnProperty.call(COMPETENZA_TIPOLOGIA, t)) {
       var c = COMPETENZA_TIPOLOGIA[t];
@@ -594,7 +594,7 @@ details.somi-scartate summary{cursor:pointer;color:var(--muted);font-size:.9rem;
 /* incluso: griglia.js — fine */
 </script>
 <script>
-const VERSIONE_PAGINA="1.8.2"; /* alzala a ogni modifica della pagina: la skill propone l'aggiornamento */
+const VERSIONE_PAGINA="1.8.3"; /* alzala a ogni modifica della pagina: la skill propone l'aggiornamento */
 const DISCLAIMER_STD = "Il seguente feedback è stato scritto con l'aiuto di una IA generativa. La valutazione è stata svolta dal docente.";
 const st = { nuova:false, verifiche:{}, vid:null, domande:{}, val:{}, res:{}, resClasse:null, fb:{}, fbEsiste:false, somi:null, vista:"domanda", ordine:1, tab:null, stud:null, soloMoodle:false, nascondiRisp:false, db:null, unsub:[] };
 const $ = s => document.querySelector(s);

@@ -214,7 +214,7 @@
   var POS_COMPETENZA = { T: "teoria", L: "lettura", D: "debug" };
   var basePos = function (p) { return String(p || "").trim().replace(/[a-z]$/, ""); };
   function competenzaDi(riga) {
-    var t = riga.tipologia;
+    var t = riga.base || riga.tipologia; /* base: la tipologia del plugin di una tipologia del docente */
     var lettera = basePos(riga.pos).charAt(0);
     if (Object.prototype.hasOwnProperty.call(COMPETENZA_TIPOLOGIA, t)) {
       var c = COMPETENZA_TIPOLOGIA[t];

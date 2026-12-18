@@ -2,6 +2,14 @@
 
 Le novità di ogni versione di «Moodle: quiz generator». Le righe segnate **Dashboard** cambiano la pagina «Bozze dei quiz», quelle segnate **Editor mappe** la pagina «Mappe dei prerequisiti», quelle segnate **Tracce** la pagina «Tracce di progettazione»: Claude propone di aggiornarle, e quiz e mappe salvati restano.
 
+## 0.16.23 — 18/12/2026
+
+- **Tipologie di domanda tue**: puoi avere tipologie con il tuo nome, le tue regole e una domanda d'esempio, costruite su una tipologia del plugin (per esempio «Riordina la frase» su «Metti in ordine», «Writing» su «Teoria a risposta aperta»). In Moodle diventano domande come la tipologia di partenza. Per crearne una o cambiarla basta chiederlo a Claude in chat, anche partendo da una domanda già riuscita in un tuo quiz. Compaiono in cima al menù «Tipologia» della scaletta, e Claude le segue quando scrive le tracce.
+- **Dashboard** (pagina 0.12.0), in «Personalizza», **Tipologie di domanda**: le tue tipologie, da nascondere, eliminare o passare a un collega come testo da incollare in chat; e le tipologie del plugin, da togliere dal menù se non le usi. Le domande che usano già una tipologia nascosta restano come sono.
+- **Tracce** (pagina 1.3.1) e «Correzione verifiche» (pagina 1.8.3): solo il blocco comune della griglia di valutazione, che ora riconosce le tipologie del docente; nessun cambiamento visibile, non serve aggiornarle.
+- **Da fare**: aggiornare la pagina «Bozze dei quiz».
+- Prove superate.
+
 ## 0.16.22 — 18/12/2026
 
 - **Dashboard** (pagina 0.11.0), **scaletta più ordinata**: in cima una testata con il titolo del quiz, il pulsante del prossimo passo (approva o esporta), «Modifica i dati» e un menù «Altro» con chat, copia del quiz, note e archiviazione; sotto, una riga con i numeri del quiz. Gli avvisi sono raggruppati in un solo riquadro, prima i problemi e poi le note, chiuse. «Punti e minuti per parte» è chiuso e dice quante parti sono fuori obiettivo. Nella tabella i menù sembrano testo finché non ci passi sopra, «Proposta» e «Non applicabile» non si vedono, le icone compaiono sulla riga sotto il mouse: restano evidenti «Da rivedere», «Non deciso» e la correzione a mano.

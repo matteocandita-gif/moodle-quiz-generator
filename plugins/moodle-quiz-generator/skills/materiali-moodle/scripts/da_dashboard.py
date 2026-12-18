@@ -385,7 +385,33 @@ def carica(export, qid):
         d["id"] = rid
         righe.append(d)
     righe.sort(key=lambda r: float(r.get("ordine") or 0))
+    risolvi_tipologie(export, righe)
     return quiz, righe
+
+
+def risolvi_tipologie(export, righe):
+    """Tipologie del docente («mia-…», documento impostazioni/tipologie, esportato con out_dir): ogni riga diventa una
+    domanda come la sua base. La riga prende la tipologia della base; quella del docente resta in tipologiaDocente e il
+    suo prefisso, se c'è, in prefisso."""
+    mie = [r for r in righe if str(r.get("tipologia") or "").startswith("mia-")]
+    if not mie:
+        return
+    p = os.path.join(export, "impostazioni", "tipologie.json")
+    if not os.path.exists(p):
+        raise SystemExit("ERRORE: il quiz usa tipologie del docente (%s), ma manca EXPORT/impostazioni/tipologie.json "
+                         "(ArtifactData get impostazioni tipologie con out_dir)." % ", ".join(sorted({r["tipologia"] for r in mie})))
+    d = json.load(open(p, encoding="utf-8"))
+    d = d.get("data", d) or {}
+    note = {t.get("id"): t for t in d.get("proprie") or [] if isinstance(t, dict)}
+    for r in mie:
+        t = note.get(r["tipologia"])
+        if not t or (t.get("base") not in CATALOGO and t.get("base") not in CODERUNNER):
+            raise SystemExit("ERRORE: la riga %s usa la tipologia «%s», che non c'è tra le tipologie del docente o non ha "
+                             "una base valida: sceglierne un'altra nella dashboard." % (r.get("pos") or r["id"], r["tipologia"]))
+        r["tipologiaDocente"] = r["tipologia"]
+        r["tipologia"] = t["base"]
+        if str(t.get("prefisso") or "").strip():
+            r["prefisso"] = str(t["prefisso"]).strip()
 
 
 def avanzate_tipo(quiz, preset):
@@ -431,13 +457,16 @@ def aiuti_editor(export):
 
 def nome_moodle(quiz, r):
     tipo, pre = CATALOGO.get(r.get("tipologia"), ("", PREFISSI_CR.get(r.get("tipologia"), "")))
-    if r.get("tipologia") == "paginablocco" and quiz.get("tipoQuiz") in TIPI_RIPASSO:
+    pre = r.get("prefisso") or pre
+    if r.get("prefisso"):
+        pass
+    elif r.get("tipologia") == "paginablocco" and quiz.get("tipoQuiz") in TIPI_RIPASSO:
         pre = "Ripasso"
     elif r.get("tipologia") == "paginablocco" and quiz.get("tipoQuiz") in TIPI_TEORIA:
         pre = "Teoria"
     titolo = (r.get("titolo") or "").strip()
     # un titolo che comincia già con un prefisso («Trova l'errore: …», «Esempio svolto: …») non lo ripete
-    noti = {v[1] for v in CATALOGO.values() if v[1]} | set(PREFISSI_CR.values()) | {"Ripasso", "Teoria"}
+    noti = {v[1] for v in CATALOGO.values() if v[1]} | set(PREFISSI_CR.values()) | {"Ripasso", "Teoria"} | ({r["prefisso"]} if r.get("prefisso") else set())
     if any(titolo.lower().startswith(n.lower() + ":") for n in noti if n):
         pre = ""
     return "%s - %s - %s%s" % (prefisso_lezione(quiz), r.get("pos") or "??", pre + ": " if pre else "", titolo)

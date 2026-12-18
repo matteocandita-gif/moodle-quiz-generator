@@ -28,7 +28,7 @@ Il plugin è usato da più docenti. Le regole di questa skill e di `verifiche-pr
 
 Una regola predefinita non è una decisione del docente con cui parli: non attribuirgliela.
 
-**Tipi di quiz e materia del docente.** Oltre ai tipi del plugin, il docente può avere i suoi (`impostazioni/preset`, sigle `mio-…`) e può insegnare una materia senza programmazione (`impostazioni/profilo`, `codice: false`): insieme alle preferenze leggi anche questi due documenti, e se servono segui `references/preset-personali.md`. Se non ci sono, valgono i tipi del plugin.
+**Tipi di quiz e materia del docente.** Oltre ai tipi del plugin, il docente può avere i suoi (`impostazioni/preset`, sigle `mio-…`) e può insegnare una materia senza programmazione (`impostazioni/profilo`, `codice: false`): insieme alle preferenze leggi anche questi due documenti, e se servono segui `references/preset-personali.md`. Se non ci sono, valgono i tipi del plugin. Leggi anche `impostazioni/tipologie`: le **tipologie di domanda del docente** (`mia-…`), varianti con nome di una tipologia del plugin con le sue regole e un esempio; se ce ne sono, o se il docente ne vuole creare una, segui `references/tipologie-personali.md`.
 
 ## I file di riferimento
 
@@ -43,6 +43,7 @@ Stanno in `references/` di questa skill; leggi solo quelli che servono:
 | `references/preset-studio.md` | il tipo è SD: il preset dell'esercitazione con studio e domande sequenziale |
 | `references/preset-personali.md` | il `tipoQuiz` comincia con `mio-`, il docente vuole creare o cambiare un tipo di quiz, o il suo profilo (`impostazioni/profilo`) dice che insegna una materia senza programmazione |
 | `references/regole-comuni.md` | **sempre**: le regole comuni a tutte le domande (tracce degli esercizi, Cloze, feedback, risposta multipla, alternative ammesse, nomi), le stesse di `materiali-moodle` |
+| `references/tipologie-personali.md` | in `impostazioni/tipologie` ci sono tipologie del docente, una riga ha una `tipologia` che comincia con `mia-`, o il docente vuole creare, cambiare o eliminare una tipologia di domanda |
 | `references/catalogo.md` | scrivi la scaletta: tipologie ammesse, tipo Moodle, prefissi, quando usare risposta breve e metti in ordine |
 | `references/dashboard.md` | **sempre** prima di leggere o scrivere il database: campi, fasi, stati, commenti, come creare un quiz |
 | `references/installazione.md` | l'utente non ha ancora la dashboard, o chiede di installarla o aggiornarla |

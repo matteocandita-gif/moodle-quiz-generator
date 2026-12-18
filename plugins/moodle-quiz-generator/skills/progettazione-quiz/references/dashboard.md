@@ -22,7 +22,7 @@ Si legge e si scrive con `ArtifactData` sull'URL della pagina. Ogni scrittura su
 
 **Preferenze del docente**: documento `impostazioni/preferenze`, `{voci: [{id, codice, testo, valore, vale, versione, data}], chieste, ultimo, aggiornato}`: le regole che il docente ha cambiato rispetto a quelle predefinite del plugin. Si legge all'inizio di ogni quiz e si scrive solo su richiesta del docente: formato e regole in `preferenze.md`. La pagina lo mostra e lo modifica in «Personalizza» (ingranaggio in alto a destra, in tutte le viste) e adegua i suoi avvisi.
 
-**Tipi di quiz e materia del docente**: documenti `impostazioni/preset` (`{propri, nascosti}`) e `impostazioni/profilo` (`{materia, codice, classi}`), dalla stessa vista «Personalizza»: formato e uso in `preset-personali.md`.
+**Tipi di quiz e materia del docente**: documenti `impostazioni/preset` (`{propri, nascosti}`) e `impostazioni/profilo` (`{materia, codice, classi}`) e `impostazioni/tipologie` (`{proprie, nascoste}`: tipologie di domanda del docente, formato e uso in `tipologie-personali.md`), dalla stessa vista «Personalizza»: formato e uso in `preset-personali.md`.
 
 **Safe Exam Browser**: documento `impostazioni/seb`, `{nome, contenuto, nota}`: il file `.seb` dei quiz con `seb: file` (`verifiche.md` di `materiali-moodle`, «Safe Exam Browser»). La pagina ne mostra il nome nel pannello «Impostazioni avanzate».
 
