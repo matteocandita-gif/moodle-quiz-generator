@@ -2,6 +2,21 @@
 
 Le novità di ogni versione di «Moodle: quiz generator». Le righe segnate **Dashboard** cambiano la pagina «Bozze dei quiz», quelle segnate **Editor mappe** la pagina «Mappe dei prerequisiti», quelle segnate **Tracce** la pagina «Tracce di progettazione»: Claude propone di aggiornarle, e quiz e mappe salvati restano.
 
+## 0.16.20 — 17/12/2026
+
+Tipi di quiz tuoi, regole che si cambiano dalla pagina, e una pagina adatta anche a chi non insegna informatica.
+
+- **Dashboard** (pagina 0.10.0), **Personalizza**: l'ingranaggio in alto a destra, visibile in tutte le viste. Quello che scegli lì vale solo per te e resta quando il plugin si aggiorna.
+- **I tuoi tipi di quiz**: puoi crearne con le tue parti, i tuoi punti, i tuoi tempi, i tipi di domanda ammessi e le regole scritte a parole tue. Compaiono nel menù di «Nuovo quiz», Claude li segue e la pagina controlla punti e tempi con i tuoi valori. Si parte da zero o dalla copia di un tipo del plugin, e si possono passare a un collega come testo da incollare.
+- **Tipi del plugin nascosti**: quelli che non usi si tolgono dal menù, e si possono mostrare di nuovo. I quiz già fatti non cambiano.
+- **Le regole principali**: la prima volta che usi un tipo di quiz la pagina ti mostra le regole del plugin che i docenti cambiano più spesso (parte base e avanzata, Safe Exam Browser, domande doppie, durata della lezione…): le tieni o le cambi, anche più avanti.
+- **Gli avvisi seguono le tue preferenze**: se la tua parte base vale 80 punti, la pagina controlla 80.
+- **Altre materie**: in «Che cosa insegni» scrivi la materia e, se non c'è programmazione, la pagina nasconde linguaggi, esercizi di codice e tipi di quiz di programmazione. Nelle risposte da scrivere Claude elenca tutte le forme giuste (forma contratta ed estesa, i due apostrofi).
+- **Classi** dalla prima alla quinta; puoi scegliere di vedere solo le tue.
+- **Non ancora**: le regole della correzione delle verifiche e i file audio.
+- **Da fare**: aggiornare la pagina «Bozze dei quiz». Quiz e impostazioni restano.
+- Prove superate.
+
 ## 0.16.19 — 17/12/2026
 
 Ogni docente può cambiare le regole del plugin e salvare le sue preferenze.

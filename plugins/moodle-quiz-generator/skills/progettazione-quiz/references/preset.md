@@ -18,6 +18,8 @@ Ogni preset ha otto voci: scopo, progressione, tipologie, regole sulle tracce, p
 | EP | Esercitazione pratica | esercitazione | `preset-esercitazioni.md` |
 | ER | Esercitazione complessiva di ripasso | esercitazione | `preset-esercitazioni.md` |
 
+I tipi con sigla `mio-…` li ha creati il docente: impostazioni dell'.mbz in `presetMbz`, regole in `preset-personali.md`. Il docente può anche nascondere dal menù i tipi del plugin che non usa.
+
 Impostazioni dell'.mbz, verificate su backup reali del Moodle della scuola (5.2):
 
 - **esercitazione**: comportamento interattivo con più tentativi, tentativi illimitati, nessun limite di tempo, revisione completa durante il tentativo, subito dopo e a quiz aperto (risposte, punteggi, feedback, risposta giusta);

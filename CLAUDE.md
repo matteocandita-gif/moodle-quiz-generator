@@ -14,7 +14,7 @@ Rispondi sempre in italiano. Il repository lo modifica solo Claude, su richiesta
 2. **File condivisi**: alcuni file stanno in più skill. Si modifica solo l'originale, poi `python3 sviluppo/strumenti/allinea_copie.py`. Le copie cominciano con una riga «COPIA di …»: non toccarle. Il blocco «Il percorso dei quiz», uguale in sei skill, sta tra due commenti `percorso-dei-quiz` e si modifica solo in `sviluppo/strumenti/percorso-dei-quiz.md`. Le regole comuni a tutte le domande si modificano solo in `materiali-moodle/references/regole-comuni.md`.
 3. **Una regola in un posto solo**: prima di scriverla cerca se esiste già (`grep`), e aggiorna quella. In `SKILL.md` sta ciò che vale sempre; ciò che serve solo a volte sta in un file di `references/`, citato nella tabella dei file di riferimento con la condizione per leggerlo.
 4. **Spostare testo da un file all'altro**: dopo lo spostamento controlla che non si sia perso niente con `python3 sviluppo/strumenti/equivalenza.py CARTELLA_DI_PRIMA CARTELLA_DI_DOPO` (salva prima una copia della skill).
-5. **Pagine** (`assets/*.html`): se cambi una pagina alza la sua `VERSIONE_PAGINA`. L'editor delle mappe si rigenera con `node sviluppo/mappe-prerequisiti/costruisci_editor.js`.
+5. **Pagine** (`assets/*.html`): se cambi una pagina alza la sua `VERSIONE_PAGINA`; in «Bozze dei quiz» metti anche `VERSIONE_PLUGIN` uguale alla versione del plugin con cui esce. Se cambi una regola predefinita che ha una scheda in «Personalizza» (costante `REGOLE_PAGINA`), cambia anche quel testo. L'editor delle mappe si rigenera con `node sviluppo/mappe-prerequisiti/costruisci_editor.js`.
 
 ## Prima di ogni rilascio
 

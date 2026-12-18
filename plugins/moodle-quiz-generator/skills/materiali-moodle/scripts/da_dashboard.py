@@ -109,6 +109,14 @@ TIPI_TEORIA = {"SD"}
 PRESET_MBZ = {"ED": "esercitazione", "EDT": "esercitazione", "EP": "esercitazione", "ER": "esercitazione", "RT": "esercitazione",
               "V": "verifica", "VT": "verifica", "SD": "studio"}
 
+
+def e_verifica(quiz):
+    """Verifica con un preset: V, VT, oppure un tipo del docente («mio-…») con impostazioni da verifica (stessa regola
+    della pagina, verificaPreset)."""
+    tipo = str(quiz.get("tipoQuiz") or "")
+    return tipo in ("V", "VT") or (tipo.startswith("mio-") and quiz.get("presetMbz") == "verifica")
+
+
 # ---------------------------------------------------------------- stile HTML (materiali-moodle)
 FONT = ("font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 900px; "
         "margin: 0 auto; color: #333333; line-height: 1.6;")
@@ -1158,7 +1166,7 @@ def specifica_sito(quiz, r):
         else:
             raise ValueError("sezione '=== %s' non prevista in un sito con l'editor "
                              "(options, test, extra, file, cartella, immagine, partenza)" % n)
-    verifica = quiz.get("tipoQuiz") in ("V", "VT")
+    verifica = e_verifica(quiz)
     controllo = (opzioni.get("controllo") or ("nascosto" if verifica else "visibile")).lower()
     if controllo not in ("visibile", "nascosto"):
         raise ValueError("«controllo: %s» non valido (visibile o nascosto)" % controllo)
@@ -1334,7 +1342,7 @@ def domanda_sito(quiz, r):
         promemoria = cdata(PROMEMORIA_CONSEGNA_PHP % nome)
         allegati = ("1", "1", "10485760", esc_xml(re.escape(nome).replace("\\-", "-")),
                     esc_xml("<p><strong>Il file deve chiamarsi %s, tutto minuscolo e senza spazi.</strong></p>" % nome))
-        if quiz.get("tipoQuiz") not in ("V", "VT"):
+        if not e_verifica(quiz):
             # nelle esercitazioni dopo la consegna si vede una soluzione: con l'allegato non c'è l'editor che la mostri
             gf += soluzione_in_chiaro(sito)
     else:
@@ -1564,7 +1572,7 @@ def main():
     quiz, righe = carica(export, qid)
     AIUTI_PREFERITI.clear()
     AIUTI_PREFERITI.update(aiuti_editor(export))
-    tipo_aiuti = "verifiche" if quiz.get("tipoQuiz") in ("V", "VT") else "esercitazioni"
+    tipo_aiuti = "verifiche" if e_verifica(quiz) else "esercitazioni"
     if tipo_aiuti not in AIUTI_PREFERITI and any(r.get("tipologia") in ("sito_html", "sito_php") for r in righe):
         print("AVVISO: il docente non ha ancora scelto gli aiuti dell'editor per le %s (impostazioni/editor): le domande "
               "con l'editor senza «aiuti:» hanno la chiusura dei tag. Chiediglielo e salva la scelta "

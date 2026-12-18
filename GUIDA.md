@@ -64,9 +64,21 @@ Le regole con cui Claude prepara i quiz (punti, tempi, struttura delle verifiche
 
 Le preferenze stanno nella tua dashboard, quindi valgono in ogni chat e restano quando il plugin si aggiorna; gli altri docenti non le vedono. Per ora riguardano i quiz: la correzione delle verifiche arriverà con una delle prossime versioni.
 
-La pagina non conosce ancora le tue preferenze: se hai cambiato punti o tempi può mostrare un avviso, per esempio sui punti della parte base. Puoi ignorarlo.
+Nella pagina, il pulsante **Personalizza** (l'ingranaggio in alto a destra, sempre visibile) mostra le regole che si cambiano più spesso e quelle che hai già cambiato: puoi modificarle o tornare a quelle del plugin anche da lì. La prima volta che usi un tipo di quiz, la pagina ti propone le sue regole principali: premi «Vanno bene così» o cambiale subito.
 
 Poche regole non si cambiano: la privacy degli studenti, il fatto che una risposta corretta non è mai un errore, la prova delle soluzioni prima della consegna e ciò che serve a Moodle per funzionare.
+
+## I tuoi tipi di quiz
+
+Se i tipi del plugin non vanno bene per te, creane di tuoi: **Personalizza → Crea un tipo di quiz**. Scrivi nome, parti con punti e minuti, come si comporta in Moodle e le regole a parole tue («consegne in inglese; un testo di 200 parole con sei domande vero/falso; una sola domanda aperta»). Il tipo compare nel menù di «Nuovo quiz», Claude segue le tue regole e la pagina controlla punti e tempi con i tuoi valori. Puoi anche farlo in chat: «creami un tipo di quiz come questa verifica», allegandola.
+
+- **Partire da uno del plugin**: «Copia e modifica». L'originale resta com'è.
+- **Nascondere quelli che non usi**: spariscono dal menù, non dai quiz già fatti, e si possono mostrare di nuovo.
+- **Passarlo a un collega**: «Passa a un collega» dà un testo da mandargli; lui lo incolla nella sua pagina e lo salva. Altrimenti i tuoi tipi li vedi solo tu.
+
+## Se non insegni informatica
+
+In **Personalizza → Che cosa insegni** scrivi la materia e scegli «No» alle domande di programmazione: la pagina nasconde linguaggi, esercizi di codice e tipi di quiz di programmazione. Restano le domande di teoria (risposta multipla, vero/falso, completamento, corrispondenze, risposta breve, domande aperte), che Claude scrive nella lingua che gli indichi. Poi crea i tuoi tipi di quiz. I file audio per l'ascolto per ora si aggiungono in Moodle, dopo aver ripristinato il quiz.
 
 ## Fuori dalla dashboard
 

@@ -20,20 +20,38 @@ Le **regole fisse** (in fondo) stanno sopra a tutto: non le cambia né una richi
 
 ```json
 {"voci": [
-   {"id": "p1", "codice": "V01", "testo": "Parte base 80 punti, parte avanzata 20.", "vale": ["V"], "versione": "0.16.19", "data": "2026-12-17"},
+   {"id": "p1", "codice": "V01", "testo": "La parte base vale 80 punti e la parte avanzata 20.", "valore": {"base": 80, "avz": 20}, "vale": ["V"], "versione": "0.16.20", "data": "2026-12-17"},
    {"id": "p2", "codice": null, "testo": "Nelle pagine di spiegazione sempre un esempio preso dallo sport.", "vale": ["ED", "EDT"], "versione": "0.16.19", "data": "2026-12-17"}
  ],
+ "chieste": {"V01": "2026-12-17", "V07": "2026-12-17"},
+ "ultimo": 2,
  "aggiornato": "2026-12-17T12:00:00+01:00"}
 ```
 
 | Campo | Contenuto |
 |---|---|
-| `id` | `p1`, `p2`… mai riusato |
+| `id` | `p1`, `p2`… mai riusato: il numero nuovo è quello di `ultimo` più uno (se `ultimo` manca, il più alto tra le voci) |
 | `codice` | il codice della regola sostituita (tabella sotto); `null` se è una regola in più, che non sostituisce niente |
 | `testo` | la regola come va applicata, in una o due frasi complete, con i valori; si deve capire senza la regola predefinita accanto |
-| `vale` | dove vale: sigle dei tipi di quiz (`V`, `ED`…) e linguaggi (`js`, `sql`, `php`, `html`); lista vuota: sempre |
+| `valore` | solo per le regole con un numero o una scelta che la pagina sa controllare (sotto, «I valori»); assente per le altre |
+| `vale` | dove vale: sigle dei tipi di quiz (`V`, `ED`…, o l'`id` di un tipo del docente, `mio-…`) e linguaggi (`js`, `sql`, `php`, `html`); lista vuota: sempre. Con tipi e linguaggi insieme devono valere entrambi. Una voce che vale per un tipo del plugin vale anche per i tipi del docente copiati da quello (`base`) |
 | `versione` | la versione del plugin con cui è stata salvata |
 | `data` | il giorno, AAAA-MM-GG |
+
+`chieste` ha i codici delle regole già proposte al docente al primo uso (sotto), con la data.
+
+**I valori.** Scrivi sempre il `testo`, e in più `valore` quando la regola è una di queste, così la pagina usa il numero nuovo nei suoi controlli:
+
+| Codice | `valore` |
+|---|---|
+| V01 | `{"base": 80, "avz": 20}` |
+| V15 | `{"b1": 20, "b2": 30, "b3": 20, "b4": 15, "b5": 15}`: ricordare, comprendere, applicare, analizzare, valutare e creare |
+| V22 | `{"seb": "no"}`, `"manuale"` o `"file"` |
+| E09, E21 | `{"tempo": 55}` |
+| E11 | `{"es": 20, "dbg": 25, "gui": 20, "fin": 35}`: esempio svolto e completamento, debugging, guidato, finali |
+| E12 | `{"pag": 12, "es": 15, "dbg": 15, "gui": 15, "fin": 25}` (minuti) |
+
+Senza `valore`, per queste regole la pagina toglie il controllo.
 
 Si salvano **solo le differenze**: chi non ha cambiato una regola continua a seguire quella predefinita, anche quando una versione nuova la migliora. Una regola predefinita non si copia mai tra le preferenze.
 
@@ -43,7 +61,26 @@ Si salvano **solo le differenze**: chi non ha cambiato una regola continua a seg
 2. Tieni solo le voci che riguardano questo quiz (`vale`). Se due voci dicono cose diverse, vince la più specifica (con `vale` più stretto), poi la più recente.
 3. Dove una voce ha un `codice`, sostituisce quella regola ovunque la trovi nelle skill, anche nei riepiloghi.
 4. Nelle `note` del quiz scrivi una riga con le preferenze applicate, per codice e in parole («V01: base 80, avanzata 20»).
-5. Se la pagina dà un avviso perché un valore non è quello predefinito (colonna «Pagina e script» della tabella), l'avviso è atteso: non correggere il quiz per farlo sparire, e dillo al docente la prima volta.
+5. Con una preferenza salvata la pagina adegua o toglie l'avviso corrispondente (colonna «Pagina e script» della tabella), tranne per V06 e V19. Se resta un avviso su una regola cambiata dal docente, è atteso: non correggere il quiz per farlo sparire, e dillo la prima volta.
+6. V22 va scritta anche nel quiz, nel campo `seb`, quando il valore è diverso da quello del tipo: lo fa la pagina con «Nuovo quiz», lo fai tu se crei il quiz in chat.
+
+## La prima volta
+
+Alcune regole sono quelle che un docente cambia più spesso. La prima volta che fa un quiz a cui si applicano, gliele proponiamo **una volta sola**. Con «Nuovo quiz» ci pensa la pagina; se il quiz comincia in chat, tocca a te.
+
+| Tipo di quiz (o `base` di un tipo del docente) | Regole da proporre |
+|---|---|
+| ED | E02, E03, E04, E09, D12 |
+| EP, ER | E02, E03 (ER anche D12) |
+| EDT | E02, D12 |
+| SD | D12 |
+| V | V01, V07, V22, L12 |
+| VT | V15, V07, V22 |
+
+- Salta quelle con una voce tra le preferenze o già in `chieste`; con una materia senza programmazione (`preset-personali.md`) salta E03, E04, E09, V01, L12; in un tipo del docente salta anche V15 e V22 (li decide il tipo).
+- Proponile insieme alle altre informazioni essenziali, in un solo messaggio breve: per ogni regola la decisione predefinita del plugin in una frase, poi «Vanno bene così o vuoi cambiarne qualcuna? Puoi farlo in qualunque altro momento».
+- Salva le risposte: una voce per ogni regola cambiata, e tutte quelle proposte in `chieste`. Se il docente non risponde su queste, vai avanti con le regole predefinite, senza scriverle in `chieste` e senza insistere.
+- Nell'attività programmata non chiedere: il docente non c'è.
 
 ## Salvare una preferenza
 
@@ -55,6 +92,8 @@ Si salvano **solo le differenze**: chi non ha cambiato una regola continua a seg
 - **Se la preferenza è una cattiva idea** (per esempio fa perdere informazioni allo studente), dillo una volta, in una frase, con l'alternativa; se il docente conferma, salvala.
 - **Se è una regola fissa**, non salvarla: spiega perché non si può cambiare.
 - **Senza docente** (l'attività programmata di «Inizia» o «Esporta») non chiedere e non salvare niente: applica le preferenze che ci sono e, per il resto, le regole predefinite.
+
+**Dalla pagina.** In «Personalizza» il docente vede tutte le sue voci e le cambia o le toglie da solo; le regole principali hanno lì una scheda con il testo predefinito in breve (costante `REGOLE_PAGINA` di `assets/dashboard.html`: **se cambi una di queste regole nelle skill, cambia anche quel testo**).
 
 **Vedere e togliere**: «quali sono le mie preferenze?» → l'elenco delle voci in parole, con accanto la regola predefinita che sostituiscono. «Torna alla regola del plugin» → togli la voce.
 

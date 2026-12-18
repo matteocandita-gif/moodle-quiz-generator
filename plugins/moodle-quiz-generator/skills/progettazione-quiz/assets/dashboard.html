@@ -62,6 +62,11 @@ h1,h2,h3,h4,h5{margin:0;text-wrap:balance}
 .tab{border:0;background:none;padding:9px 16px;border-bottom:3px solid transparent;font-weight:600;color:var(--fg-2)}
 .tab:hover{color:var(--fg)}
 .tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+/* Personalizza: sempre visibile, discreto, a destra delle schede */
+.pers{display:inline-flex;align-items:center;gap:6px;border:0;border-bottom:3px solid transparent;background:none;padding:9px 2px 9px 12px;font-size:13px;color:var(--fg-3);border-radius:0}
+.pers .ic{width:15px;height:15px}
+.pers:hover{color:var(--fg)}
+.pers[aria-current="page"]{color:var(--accent)}
 .wrap{max-width:1400px;margin-inline:auto;padding-block:18px 56px}
 .stack{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 
@@ -282,6 +287,35 @@ textarea.ctl.mono{font:12.5px/1.5 var(--mono)}
 .vedi .vi img{display:inline-block;max-width:100%;height:auto;vertical-align:top}
 .vedi p{margin:10px 0 0;color:var(--fg-2);font-size:13.5px}
 .dsum .dimg{flex:1 0 100%}
+/* personalizzazione: tipi di quiz e regole del docente */
+.senza-codice .solo-codice{display:none}
+.scheda{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.pz{margin-bottom:10px}.pz h3{font-size:15px}.pz p{margin:3px 0 0;max-width:75ch;font-size:13.5px}
+.chks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:4px 16px}
+.tgr{margin-bottom:12px}.tgr h4{font-size:13px;margin-bottom:4px;color:var(--fg-2)}
+.tlist{display:grid}
+.titem{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
+.titem:first-child{border-top:0;padding-top:2px}
+.titem>div:first-child{flex:1 1 280px;min-width:0;overflow-wrap:anywhere}
+.titem p.muted{margin:2px 0 0;font-size:12.5px}
+.titem.nasc strong{color:var(--fg-3)}
+.tcoll{flex:1 1 100%;display:grid;gap:8px;margin-top:8px}
+.tcoll .copia{min-height:8em;margin:0}
+.regs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:10px}
+.reg{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--surface);display:flex;flex-direction:column;gap:6px;min-width:0}
+.reg.mia{border-color:var(--accent-line)}
+.reg p{margin:0;font-size:13.5px}.reg p.muted{font-size:12.5px}
+.reg>.actrow:last-child{margin-top:auto}
+.reg textarea{width:100%;resize:vertical}
+.regt{display:flex;gap:8px;align-items:center}
+.regc{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;align-items:end}
+.primo .regs{margin-bottom:10px}
+.tparti{display:grid;gap:6px}
+.tp{display:grid;grid-template-columns:minmax(0,1fr) 84px 84px 64px;gap:8px;align-items:center}
+.tp .ctl{width:100%}
+.tp.th{font-size:12px;font-weight:600;color:var(--fg-3)}
+.tparti+.legend{margin:8px 0}
+@media (max-width:560px){.tp{grid-template-columns:minmax(0,1fr) 62px 62px 58px;gap:5px}}
 /* avviso quando si lascia una domanda con il pannello «Modifica» aperto e il testo non salvato */
 .avviso{width:min(460px,calc(100vw - 32px));box-sizing:border-box;background:var(--surface);color:var(--fg);border:1px solid var(--line-strong);border-radius:12px;padding:20px;box-shadow:0 16px 48px rgba(0,0,0,.3)}
 .avviso::backdrop{background:rgba(0,0,0,.45)}
@@ -294,7 +328,10 @@ textarea.ctl.mono{font:12.5px/1.5 var(--mono)}
   .dlist{position:static;max-height:240px}
   .meta .wide{grid-column:auto}
   .tabs{margin-left:0}
+  .top-row{position:relative}
+  .pers{position:absolute;top:0;right:0}
 }
+@media (max-width:560px){.pers span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.pers{padding-inline:10px}.pers .ic{width:18px;height:18px}}
 @media (max-width:560px){
   .sheet{grid-template-columns:minmax(0,1fr)}
   .sheet-info{border-right:0;border-bottom:1px solid var(--accent-line);flex-direction:row;flex-wrap:wrap;gap:3px 14px}
@@ -431,6 +468,7 @@ button.slot:hover,button.slot[aria-expanded="true"]{border-color:var(--accent);c
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></symbol>
   <symbol id="i-comment" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
   <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
 </svg>
 
@@ -514,6 +552,7 @@ button.slot:hover,button.slot[aria-expanded="true"]{border-color:var(--accent);c
       <button class="tab" role="tab" id="tab-scaletta" data-view="scaletta">Scaletta</button>
       <button class="tab" role="tab" id="tab-dettaglio" data-view="dettaglio">Dettaglio</button>
     </nav>
+    <button class="pers" id="btnPers" type="button" title="Personalizza: materia, classi, tipi di quiz e regole"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><span>Personalizza</span></button>
   </div>
 </header>
 <main class="wrap" id="main"><p class="empty">Caricamento…</p></main>
@@ -925,9 +964,10 @@ const TIPI={
    gruppi:[{id:"pag",n:"Pagine",p:null,m:null},{id:"dom",n:"Domande",p:null,m:null}]}
 };
 /* tipologia prevista dal preset del quiz (nei quiz senza preset tutte) */
-function prevista(c,q){return !!(TIPI[q.tipoQuiz]&&TIPI[q.tipoQuiz].senzaPreset)||c.uso.indexOf(q.tipoQuiz)>=0;}
-/* tipi che si scelgono a mano: il tipo «importato» lo mette solo l'importazione */
-function tipiScelta(cur){return Object.keys(TIPI).filter(function(t){return !TIPI[t].importato||t===cur;});}
+function prevista(c,q){const P=q.tipoQuiz?tipoDi(q):null;if(P&&P.senzaPreset)return true;if(P&&P.proprio)return !P.tipologie.length||P.tipologie.indexOf(c.id)>=0;return c.uso.indexOf(q.tipoQuiz)>=0;}
+/* tipi che si scelgono a mano, prima quelli del docente: il tipo «importato» lo mette solo l'importazione, quelli nascosti
+   dal docente restano solo nei quiz che li usano già */
+function tipiScelta(cur){return Object.keys(TIPI).filter(function(t){return t===cur||(!TIPI[t].importato&&tipiNascosti().indexOf(t)<0);}).sort(function(a,b){return (TIPI[b].proprio?1:0)-(TIPI[a].proprio?1:0);});}
 const FASI=[["richiesta","Richiesta inviata"],["scaletta-revisione","Scaletta in revisione"],["scaletta-approvata","Scaletta approvata"],["dettaglio-revisione","Dettaglio in revisione"],["dettaglio-approvato","Dettaglio approvato"]];
 const NEXT={"scaletta-revisione":["scaletta-approvata","Approva la scaletta"],"scaletta-approvata":["dettaglio-revisione","Passa al dettaglio"],"dettaglio-revisione":["dettaglio-approvato","Approva il dettaglio"]};
 const STRUMENTO=[["","Non deciso"],["suggerito","Suggerito"],["non-nominato","Non nominato"],["na","Non applicabile"]];
@@ -1174,7 +1214,8 @@ const FEEDBACK=[["immediato","Immediato"],["differito","Differito"]];
 const SEB=[["no","No"],["manuale","Sì, con configurazione manuale"],["file","Sì, con file"]];
 const NOTE=[["si","Sì, in apertura"],["no","No"]];
 const AVANZATE=["navigazione","feedback","seb","domandaNote"];
-function presetQuiz(q){const t=q.tipoQuiz;if(t==="V"||t==="VT")return "verifica";if(t==="SD")return "studio";if(t==="LIB"||t==="IMP")return q.presetMbz==="verifica"?"verifica":"esercitazione";return "esercitazione";}
+/* un tipo del docente dice come si comporta in Moodle; il quiz lo tiene in presetMbz, che legge anche il generatore */
+function presetQuiz(q){const t=q.tipoQuiz;if(eMio(t)){const m=q.presetMbz||(TIPI[t]||{}).moodle;return m==="verifica"||m==="studio"?m:"esercitazione";}if(t==="V"||t==="VT")return "verifica";if(t==="SD")return "studio";if(t==="LIB"||t==="IMP")return q.presetMbz==="verifica"?"verifica":"esercitazione";return "esercitazione";}
 function avanzateTipo(q){const p=presetQuiz(q);return {navigazione:p==="studio"?"sequenziale":"libero",feedback:p==="esercitazione"?"immediato":"differito",seb:q.tipoQuiz==="V"?"file":p==="verifica"?"manuale":"no",domandaNote:p==="verifica"?"si":"no"};}
 function avanzataDi(q,f){return q[f]||avanzateTipo(q)[f];}
 /* il valore uguale a quello del tipo non si salva: se il tipo cambia, segue il tipo */
@@ -1541,7 +1582,8 @@ function controlliRiga(q,r,add){
       if(/^(MULTICHOICE|MC)(_V|_H|V|H)?$/.test(f.tipo)&&cs.filter(function(g){return g.cont.split("~").length===f.cont.split("~").length;}).length===1)add("info",w+", campo "+n+": menù con ordine fisso; se non serve un ordine voluto usa MULTICHOICE_S.",r.id);
     });
     const peso=cs.reduce(function(a,f){return a+f.peso;},0);
-    if(q.tipoQuiz==="EDT"){if(cs.length&&Math.abs(peso*5-num(r.punti))>0.001&&!(cs.length>1&&Math.abs(num(r.punti)-5)<0.001))add("warn",w+": nella spiegazione solo teoria ogni campo vale 5 punti: "+cs.length+(cs.length===1?" campo":" campi")+" e "+f1(num(r.punti))+" punti.",r.id);}
+    if(q.tipoQuiz==="EDT"&&prefDi("E17",q)){/* regola cambiata dal docente */}
+    else if(q.tipoQuiz==="EDT"){if(cs.length&&Math.abs(peso*5-num(r.punti))>0.001&&!(cs.length>1&&Math.abs(num(r.punti)-5)<0.001))add("warn",w+": nella spiegazione solo teoria ogni campo vale 5 punti: "+cs.length+(cs.length===1?" campo":" campi")+" e "+f1(num(r.punti))+" punti.",r.id);}
     else if(cs.length&&Math.abs(peso-num(r.punti))>0.001)add("info",w+": i campi pesano "+f1(peso)+" e la riga vale "+f1(num(r.punti))+" punti: nel quiz contano i punti della riga, il peso dei campi si riproporziona.",r.id);
   }else if(["Risposta multipla","Vero/falso","Risposta breve"].indexOf(real)>=0){
     if(!gr.length)add("warn",w+": mancano le opzioni, una per riga con ( ) o [ ] e (x) / [x] sulle giuste.",r.id);
@@ -1549,7 +1591,7 @@ function controlliRiga(q,r,add){
     else if(!gr[0].some(function(x){return x.fr>0;}))add("err",w+": nessuna opzione è segnata come giusta con (x) o [x].",r.id);
     if(gr.length&&real==="Risposta multipla"&&gr[0].some(function(x){return x.fr<100&&x.fr>0;})&&!gr[0].some(function(x){return x.multi;}))add("warn",w+": percentuali parziali con ( ): per più risposte giuste usa [ ].",r.id);
     if(gr.length&&real==="Vero/falso"&&!(gr[0].some(function(x){return /^vero/i.test(x.testo);})&&gr[0].some(function(x){return /^falso/i.test(x.testo);})))add("warn",w+": vero/falso: servono le due opzioni «Vero» e «Falso».",r.id);
-    if(gr.length&&gr[0].some(function(x){return x.fr<=0&&!x.fb;}))add("info",w+": alcune opzioni sbagliate non hanno il feedback (riga «> …» sotto l'opzione).",r.id);
+    if(!prefDi("D03",q)&&gr.length&&gr[0].some(function(x){return x.fr<=0&&!x.fb;}))add("info",w+": alcune opzioni sbagliate non hanno il feedback (riga «> …» sotto l'opzione).",r.id);
     if(gr.length&&real==="Risposta multipla"&&gr[0].some(function(x){return x.multi;})){
       const ng=gr[0].filter(function(x){return x.fr>0;}).length,ns=gr[0].filter(function(x){return x.fr<=0;}).length;
       if(ng<2)add("warn",w+": con [ ] ci sono più risposte giuste, ma ne è segnata una sola: con una sola giusta usa ( ).",r.id);
@@ -1628,12 +1670,14 @@ function slug(t){return String(t||"").toLowerCase().normalize("NFD").replace(/[\
 function tagProvvisorio(t){return /-nuova-/.test(String(t||""));}
 function tagPer(q,base,titolo){const cod=slug(String(q.lezione||"").trim()||S.quizId).replace(/-/g,"")||"quiz";return cod+"-"+base+(titolo?"-"+slug(titolo):"");}
 /* copia PDP: solo nei quiz che in Moodle sono verifiche */
-function haPDP(q){return q.tipoQuiz==="V"||q.tipoQuiz==="VT"||((q.tipoQuiz==="LIB"||q.tipoQuiz==="IMP")&&q.presetMbz==="verifica");}
+function haPDP(q){return presetQuiz(q)==="verifica";}
 function chkPDP(q,c,attr,on){return haPDP(q)&&!(c&&c.pagina)?'<label class="pdpchk"><input type="checkbox" data-t="b" '+attr+(on?" checked":"")+'> tolta nella PDP</label>':"";}
 function contaRiga(rows,r){const t=tagDi(r).toLowerCase();if(!t)return true;return rows.find(function(x){return tagDi(x).toLowerCase()===t;})===r;}
-function usaTag(q,rows){return q.tipoQuiz==="V"||q.tipoQuiz==="VT"||rows.some(function(r){return tagDi(r);});}
+/* verifiche con un preset (del plugin o del docente): hanno le varianti */
+function verificaPreset(q){return q.tipoQuiz==="V"||q.tipoQuiz==="VT"||(eMio(q.tipoQuiz)&&haPDP(q));}
+function usaTag(q,rows){return verificaPreset(q)||rows.some(function(r){return tagDi(r);});}
 function calc(q,rows){
-  const P=TIPI[q.tipoQuiz]||TIPI.ED;
+  const P=conPreferenze(q,tipoDi(q));
   const tot={p:0,m:0,n:0,pag:0,man:0,manP:0};const gr={};
   P.gruppi.forEach(function(g){gr[g.id]={g:g,p:0,m:0};});
   gr.altro={g:{id:"altro",n:"Senza parte nel preset",p:null,m:null},p:0,m:0};
@@ -1662,7 +1706,8 @@ function avvisi(q,rows,C){
     else if(!prevista(c,q))add("warn",w+": «"+c.nome+"» non è prevista per questo tipo di quiz ("+P.nome.toLowerCase()+").",r.id);
     controlliRiga(q,r,add);
   });
-  if(["ED","EDT","EP","ER"].indexOf(q.tipoQuiz)>=0){
+  if(P.ignoto&&S.presetPronto)add("warn","Il tipo di quiz «"+P.nome+"» non c'è più tra i tuoi tipi: la pagina non controlla punti, tempi e parti. Scegline un altro nei dati del quiz.");
+  if(["ED","EDT","EP","ER"].indexOf(tipoBase(q))>=0&&presetQuiz(q)==="esercitazione"&&!prefDi("E01",q)){
     /* nelle esercitazioni il voto arriva alla consegna: niente punti da assegnare a mano */
     const aperte=rows.filter(function(r){const c=CAT[r.tipologia];return c&&c.real==="Aperta"&&num(r.punti)>0;});
     aperte.forEach(function(r){add("warn",(r.pos||"?")+": domanda da correggere a mano con "+f1(num(r.punti))+" punti. Nelle esercitazioni le domande aperte vanno a zero punti, così il voto arriva alla consegna"+(r.tipologia==="consegna_file"?"; per una consegna di file usa la «Consegna con controllo automatico».":"."),r.id);});
@@ -1682,8 +1727,8 @@ function avvisi(q,rows,C){
     g.forEach(function(r){const c=CAT[r.tipologia];if(c&&c.pagina)add("err",(r.pos||"")+": una pagina non può avere un tag (le pagine restano fisse).",r.id);});
   });
   if(Object.keys(GT).length)add("info","Verifica ripetibile: "+Object.keys(GT).length+" posizioni casuali per tag con "+Object.keys(GT).reduce(function(a,k){return a+GT[k].length;},0)+" varianti. Nei totali ogni posizione conta una volta.");
-  if(P.cinque){const no5=rows.filter(function(r){const p=num(r.punti);return p>0&&Math.abs(p/5-Math.round(p/5))>1e-9;});if(no5.length)add("warn","Punti non multipli di 5 in "+no5.map(function(r){return r.pos;}).join(", ")+": nella spiegazione solo teoria i punti vanno a multipli di 5.",no5[0].id);}
-  if(P.studio){
+  if(P.cinque&&!prefDi("E17",q)){const no5=rows.filter(function(r){const p=num(r.punti);return p>0&&Math.abs(p/5-Math.round(p/5))>1e-9;});if(no5.length)add("warn","Punti non multipli di 5 in "+no5.map(function(r){return r.pos;}).join(", ")+": nella spiegazione solo teoria i punti vanno a multipli di 5.",no5[0].id);}
+  if(P.studio&&!prefDi("E20",q)){
     /* ogni pagina di teoria è seguita dalle sue domande: almeno una chiusa e una aperta, le aperte dopo le chiuse; la teoria sta su una pagina del quiz da sola */
     const isTeo=function(r){return r.tipologia==="paginablocco";},isApe=function(r){return r.tipologia==="teoria_aperta";};
     const segs=[];let cur=null;
@@ -1721,20 +1766,21 @@ function avvisi(q,rows,C){
   if(P.p100&&Math.abs(tot.p-100)>0.001){if(tot.p>100&&P.oltre100)add("info","Il totale dei punti è "+f1(tot.p)+", oltre 100: va bene se in più ci sono le domande di ricordare (5 punti ciascuna). L'esercitazione non è valutata e Moodle riporta comunque il voto in decimi.");else add(tot.p>100?"err":"warn","Il totale dei punti è "+f1(tot.p)+": dovrebbe essere 100.");}
   const T=num(q.tempo);
   if(P.importato)add("info","Quiz importato da un backup Moodle: nessun preset, quindi nessuna regola su punti, tempi, parti e tipologie. Per applicarle scegli un tipo di quiz nei dati del quiz.");
-  else if(P.senzaPreset){if(T&&tot.m>T)add("warn","I tempi sommano "+tot.m+" minuti: superano i "+T+" disponibili.");}
+  else if(P.senzaPreset||P.tempoRule==="nessuna"){if(T&&tot.m>T)add("warn","I tempi sommano "+tot.m+" minuti: superano i "+T+" disponibili.");}
   else if(!T)add("warn","Il tempo disponibile non è impostato.");
+  else if(P.tempoRule==="quota"&&prefDi("V04",q)){if(tot.m>T)add("err","I tempi sommano "+tot.m+" minuti: superano i "+T+" disponibili.");}
   else if(P.tempoRule==="quota"){
     const k=tot.m/T;
-    if(k>0.85)add("warn","I tempi consigliati sommano "+tot.m+" minuti su "+T+": restano pochi minuti per provare il codice e rileggere (previsti circa i tre quarti, "+Math.round(T*0.75)+").");
+    if(k>0.85)add("warn","I tempi consigliati sommano "+tot.m+" minuti su "+T+": restano pochi minuti per "+(senzaCodice()?"":"provare il codice e ")+"rileggere (previsti circa i tre quarti, "+Math.round(T*0.75)+").");
     else if(k<0.65)add("info","I tempi consigliati sommano "+tot.m+" minuti su "+T+": restano molti minuti liberi (previsti circa i tre quarti, "+Math.round(T*0.75)+").");
   }else{
     if(tot.m>T)add("err","I tempi sommano "+tot.m+" minuti: superano di "+(tot.m-T)+" i "+T+" disponibili.");
-    else if(T-tot.m<5)add("warn","Il margine è di "+(T-tot.m)+" minuti: ne servono almeno 5 per gli imprevisti.");
+    else if(T-tot.m<5&&!(prefDi("E09",q)&&valorePref("E09",q,"tempo")==null))add("warn","Il margine è di "+(T-tot.m)+" minuti: ne servono almeno 5 per gli imprevisti.");
   }
   if(!String(q.lezione||"").trim())add("info","Il numero di lezione non è impostato: i nomi delle domande mostrano «L?».");
   const byPag={};rows.forEach(function(r){if(contaRiga(rows,r))(byPag[r.pag]=byPag[r.pag]||[]).push(r);});
   /* una pagina di spiegazione (descrizione) può introdurre una domanda complessa sulla stessa pagina del quiz: conta solo le domande */
-  Object.keys(byPag).forEach(function(pg){const rs=byPag[pg].filter(function(r){return !(CAT[r.tipologia]&&CAT[r.tipologia].pagina);});if(rs.length>1&&rs.some(function(r){return CAT[r.tipologia]&&CAT[r.tipologia].propria;}))add("warn","Pagina "+pg+": contiene "+rs.map(function(r){return r.pos||"?";}).join(", ")+", ma le domande di programmazione stanno su una pagina da sole.",rs[0].id);});
+  if(!prefDi("D07",q))Object.keys(byPag).forEach(function(pg){const rs=byPag[pg].filter(function(r){return !(CAT[r.tipologia]&&CAT[r.tipologia].pagina);});if(rs.length>1&&rs.some(function(r){return CAT[r.tipologia]&&CAT[r.tipologia].propria;}))add("warn","Pagina "+pg+": contiene "+rs.map(function(r){return r.pos||"?";}).join(", ")+", ma le domande di programmazione stanno su una pagina da sole.",rs[0].id);});
   for(let i=1;i<rows.length;i++)if(num(rows[i].pag)<num(rows[i-1].pag)){add("warn","Il numero di pagina scende da "+rows[i-1].pag+" ("+rows[i-1].pos+") a "+rows[i].pag+" ("+rows[i].pos+").",rows[i].id);break;}
   if(tot.man)add("info",tot.man+(tot.man===1?" domanda richiede":" domande richiedono")+" la correzione a mano ("+f1(tot.manP)+" punti).");
   P.gruppi.forEach(function(g){
@@ -1743,19 +1789,19 @@ function avvisi(q,rows,C){
     if(tm&&off(a.m,tm))add("info",g.n+": "+f1(a.m)+" minuti, previsti "+tm.label+".");
   });
   if(P.seq){
-    [[5,"il debugging"],[6,"l'esercizio guidato"],[7,"l'esercizio finale"]].forEach(function(x){if(!rows.some(function(r){return Number(r.parte)===x[0];}))add("warn","Manca "+x[1]+".");});
-    const secs={};rows.forEach(function(r){(secs[r.sezione]=secs[r.sezione]||[]).push(r);});
+    if(!prefDi("E10",q))[[5,"il debugging"],[6,"l'esercizio guidato"],[7,"l'esercizio finale"]].forEach(function(x){if(!rows.some(function(r){return Number(r.parte)===x[0];}))add("warn","Manca "+x[1]+".");});
+    const secs={};if(!prefDi("E10",q))rows.forEach(function(r){(secs[r.sezione]=secs[r.sezione]||[]).push(r);});
     Object.keys(secs).forEach(function(s){const rs=secs[s];const i4=rs.findIndex(function(r){return Number(r.parte)===4;}),i5=rs.findIndex(function(r){return Number(r.parte)===5;});if(i4>=0&&i5>=0&&i5<i4)add("warn",s+": il debugging ("+rs[i5].pos+") viene prima del completamento ("+rs[i4].pos+").",rs[i5].id);});
     rows.forEach(function(r){if(Number(r.parte)===5&&r.tipologia&&["trova_errore","debug_msg","debug_silenzioso"].indexOf(r.tipologia)<0)add("warn",r.pos+": una domanda di debugging dovrebbe essere «Trova l'errore» o «Debug».",r.id);});
     const SO={"quanti-dove":2,"solo-quanti":1,"nulla":0},deb=rows.filter(function(r){return Number(r.parte)===5;});
     const noS=deb.filter(function(r){return !(r.sostegno in SO);});
     if(noS.length)add("info","Sostegno non deciso per "+noS.map(function(r){return r.pos;}).join(", ")+".",noS[0].id);
     const sq=deb.filter(function(r){return r.sostegno in SO;});
-    for(let i=1;i<sq.length;i++)if(SO[sq[i].sostegno]>SO[sq[i-1].sostegno]){add("warn","Il sostegno nel debugging cresce da "+sq[i-1].pos+" a "+sq[i].pos+": dovrebbe calare lungo la sequenza.",sq[i].id);break;}
+    if(!prefDi("E16",q))for(let i=1;i<sq.length;i++)if(SO[sq[i].sostegno]>SO[sq[i-1].sostegno]){add("warn","Il sostegno nel debugging cresce da "+sq[i-1].pos+" a "+sq[i].pos+": dovrebbe calare lungo la sequenza.",sq[i].id);break;}
     const st=rows.filter(function(r){return [4,6,7].indexOf(Number(r.parte))>=0&&!r.strumento;});
     if(st.length)add("info","Strumento non deciso per "+st.map(function(r){return r.pos;}).join(", ")+".",st[0].id);
     const fin=rows.filter(function(r){return Number(r.parte)===7;});
-    if(fin.length>1&&fin.every(function(r){return r.strumento==="suggerito";}))add("info","Tutti gli esercizi finali suggeriscono lo strumento: nessuno chiede di sceglierlo da solo.",fin[fin.length-1].id);
+    if(!prefDi("E13",q)&&fin.length>1&&fin.every(function(r){return r.strumento==="suggerito";}))add("info","Tutti gli esercizi finali suggeriscono lo strumento: nessuno chiede di sceglierlo da solo.",fin[fin.length-1].id);
   }
   const ord={err:0,warn:1,info:2};
   return out.map(function(x,i){return {x:x,i:i};}).sort(function(a,b){return ord[a.x.sev]-ord[b.x.sev]||a.i-b.i;}).map(function(o){return o.x;});
@@ -1777,9 +1823,10 @@ function renderHeader(){
   qs.innerHTML=S.quizzes.length?tutti("","att")+tutti("Archiviati · ","arc"):"<option>Nessun quiz</option>";
   qs.disabled=!S.quizzes.length;
   ["home","scaletta","dettaglio"].forEach(function(v){$("#tab-"+v).setAttribute("aria-selected",(S.view===v||(v==="home"&&S.view==="nuovo"))?"true":"false");});
+  if(S.view==="personalizza")$("#btnPers").setAttribute("aria-current","page");else $("#btnPers").removeAttribute("aria-current");
 }
 /* ------------------------------------------------------------------ vista iniziale e nuovo quiz */
-const VERSIONE_PAGINA="0.9.0";
+const VERSIONE_PAGINA="0.10.0";
 const PERCORSO_IMPOSTAZIONI="impostazioni/avvio";
 /* depositi delle domande (banche qbank dei corsi deposito): li scrive Claude leggendo un backup */
 const PERCORSO_DEPOSITI="impostazioni/depositi";
@@ -1788,7 +1835,7 @@ function depositiNoti(){return (S.depositi||[]).filter(function(d){return d&&d.i
 function depositoDi(q){return depositiNoti().find(function(d){return d.id===q.deposito;})||null;}
 function triggerAvvio(){return S.imp&&typeof S.imp.trigger==="string"&&/^trig_[A-Za-z0-9]+$/.test(S.imp.trigger)?S.imp.trigger:"";}
 const CONNETTORE="Claude Code Remote";
-const CLASSI=[["","Scegli"],["terza","Terza"],["quarta","Quarta"],["quinta","Quinta"]];
+const CLASSI=[["","Scegli"],["prima","Prima"],["seconda","Seconda"],["terza","Terza"],["quarta","Quarta"],["quinta","Quinta"]];
 const LINGUAGGI=[["","Scegli"],["teoria","Teoria, senza codice"],["html-css","HTML e CSS"],["javascript","JavaScript"],["sql","SQL"],["php","PHP"],["misto","Misto"]];
 const DESCR_TIPO={LIB:"Nessuna regola su tipi e quantità di domande, punti o tempi: decide tutto la richiesta.",ED:"Spiegazione dentro il quiz, poi esercizi guidati e finali: una lezione di due ore (105 minuti).",EDT:"Pagine di spiegazione seguite da domande di comprensione, senza codice.",V:"Verifica di programmazione con voto: parte base e parte avanzata.",VT:"Verifica di teoria con voto, per livelli di Bloom.",RT:"Ripasso di teoria senza voto: risposte e spiegazioni visibili subito.",SD:"Teoria divisa in parti, una per nucleo; dopo ogni parte domande chiuse su definizioni e dettagli e un'aperta sull'esposizione del concetto generale; senza tornare indietro, risposte dopo la consegna.",EP:"Solo esercizi, senza spiegazione: tipica per casa.",ER:"Rispiega gli argomenti dell'anno prima, a inizio anno."};
 const GUIDA_TIPO={
@@ -1804,11 +1851,11 @@ const GUIDA_TIPO={
 };
 function guidaTipiHTML(sel){
   return '<details class="panel" id="guidaTipi"'+(S.guidaOpen?" open":"")+'><summary>Come scegliere il tipo di quiz'+ico("chev","chev")+'</summary><div class="panel-body"><dl class="guida">'+
-    tipiScelta("").map(function(t){const g=GUIDA_TIPO[t]||["",""];return '<div class="gt'+(t===sel?" sel":"")+'"><dt><span class="sigla">'+esc(t)+"</span>"+esc(TIPI[t].nome)+(g[0]?' <span class="muted">· '+esc(g[0])+"</span>":"")+"</dt><dd>"+esc(g[1])+"</dd></div>";}).join("")+
+    tipiScelta("").map(function(t){const g=TIPI[t].proprio?["",descrTipo(t)]:GUIDA_TIPO[t]||["",""];return '<div class="gt'+(t===sel?" sel":"")+'"><dt><span class="sigla">'+(TIPI[t].proprio?"tuo":esc(t))+"</span>"+esc(TIPI[t].nome)+(g[0]?' <span class="muted">· '+esc(g[0])+"</span>":"")+"</dt><dd>"+esc(g[1])+"</dd></div>";}).join("")+
     '</dl><p class="muted">Le regole dei tipi sono il punto di partenza: quello che scrivi nella richiesta ha la precedenza.</p></div></details>';
 }
 function codiceCasuale(classe){
-  const cifra={terza:"3",quarta:"4",quinta:"5"}[classe]||"0",L="ABCDEFGHJKLMNPQRSTUVWXYZ",A=L+"23456789";
+  const cifra={prima:"1",seconda:"2",terza:"3",quarta:"4",quinta:"5"}[classe]||"0",L="ABCDEFGHJKLMNPQRSTUVWXYZ",A=L+"23456789";
   const usati=S.quizzes.map(function(q){return String(q.lezione||"").toUpperCase();});
   let c,k=0;
   do{c=cifra+L[Math.floor(Math.random()*L.length)]+A[Math.floor(Math.random()*A.length)];k++;}while(usati.indexOf(c)>=0&&k<200);
@@ -1816,8 +1863,10 @@ function codiceCasuale(classe){
 }
 /* una ED è una lezione di due ore: propone 105 minuti se il tempo è vuoto (o era stato proposto dalla pagina) */
 const TEMPO_PROPOSTO={ED:"105",SD:"40"};
-function tempoProposto(n){const vuoto=!String(n.tempo||"").trim(),t=TEMPO_PROPOSTO[n.tipoQuiz];if(t){if(vuoto||n.tempoAuto){n.tempo=t;n.tempoAuto=true;}}else if(n.tempoAuto){n.tempo="";n.tempoAuto=false;}}
-function nuovoVuoto(){return {domandaNote:"",tipoQuiz:"",titolo:"",lezione:"",classe:"",area:"",argomento:"",tempo:"",linguaggio:"",varianti:"1",avanzata:"",richiesta:"",materiale:false,presetMbz:"esercitazione",navigazione:"",feedback:"",seb:"",password:""};}
+/* il tempo del tipo del docente, oppure la sua preferenza, oppure quello del plugin */
+function tempoTipo(t){if(TIPI[t]&&TIPI[t].proprio)return TIPI[t].tempo?String(TIPI[t].tempo):"";const v={ED:"E09",SD:"E21"}[t];return String((v&&valorePref(v,{tipoQuiz:t},"tempo"))||TEMPO_PROPOSTO[t]||"");}
+function tempoProposto(n){const vuoto=!String(n.tempo||"").trim(),t=tempoTipo(n.tipoQuiz);if(t){if(vuoto||n.tempoAuto){n.tempo=t;n.tempoAuto=true;}}else if(n.tempoAuto){n.tempo="";n.tempoAuto=false;}}
+function nuovoVuoto(){return {domandaNote:"",tipoQuiz:"",titolo:"",lezione:"",classe:"",area:"",argomento:"",tempo:"",linguaggio:"",varianti:"1",avAuto:[],mbzAuto:false,avanzata:"",richiesta:"",materiale:false,presetMbz:"esercitazione",navigazione:"",feedback:"",seb:"",password:""};}
 function avanzateHTML(q,k){
   const sel=function(f,lbl,L){return '<label class="fld"><span>'+lbl+'</span><select class="ctl" '+k(f)+' aria-label="'+lbl+'">'+opts(opzioniAvanzata(q,f,L),avanzataDi(q,f))+"</select></label>";};
   const v={n:avanzataDi(q,"navigazione"),f:avanzataDi(q,"feedback"),s:avanzataDi(q,"seb"),o:avanzataDi(q,"domandaNote")};
@@ -1829,8 +1878,339 @@ function avanzateHTML(q,k){
     "</div>"+(notaSeb?'<p class="legend">'+esc(notaSeb)+"</p>":"")+(v.o==="si"?'<p class="legend">Domanda per note e correzioni: in apertura, sulla pagina delle istruzioni, a 0 punti. Dopo la correzione ci va il feedback complessivo con la griglia.</p>':"")+"</div></details>";
 }
 function faseLabel(f){return label(FASI,f)||"Senza fase";}
+/* ------------------------------------------------------------------ personalizzazione del docente
+   Tre documenti, che scrivono la pagina e Claude (formato in references/preset-personali.md e references/preferenze.md):
+   impostazioni/preset      {propri: [tipo…], nascosti: ["V"…]}        tipi di quiz del docente e tipi del plugin nascosti
+   impostazioni/preferenze  {voci: [regola…], chieste: {codice: data}} regole del plugin cambiate dal docente
+   impostazioni/profilo     {materia, codice, classi}                  materia, se nei quiz c'è programmazione, classi */
+const VERSIONE_PLUGIN="0.16.20"; /* versione del plugin con cui è uscita questa pagina: va nelle preferenze salvate */
+const PERCORSO_PRESET="impostazioni/preset",PERCORSO_PREFERENZE="impostazioni/preferenze",PERCORSO_PROFILO="impostazioni/profilo";
+const TIPI_PLUGIN=Object.keys(TIPI).filter(function(t){return !TIPI[t].importato;});
+const TIPI_CODICE=["ED","V","EP","ER"];
+const RE_MIO=/^mio-[a-z0-9-]{1,60}$/;
+const MOODLE=[["esercitazione","Esercitazione: feedback subito, tentativi illimitati"],["verifica","Verifica: un tentativo, feedback alla restituzione"],["studio","Studio e domande: solo avanti, un tentativo, risposte dopo la consegna"]];
+const REGOLE_TEMPO=[["margine","I minuti delle domande stanno nel tempo, con almeno 5 di margine"],["quota","I minuti delle domande sono circa tre quarti del tempo"],["nessuna","Nessun controllo sui minuti"]];
+function eMio(t){return RE_MIO.test(String(t||""));}
+/* tipo di un quiz: del plugin, del docente, oppure un segnaposto se il tipo del docente non c'è (più) */
+function tipoDi(q){
+  const t=q&&q.tipoQuiz;if(TIPI[t])return TIPI[t];if(!eMio(t))return TIPI.ED;
+  return {nome:(q.tipoNome||"Tipo personale"),ignoto:true,senzaPreset:true,p100:false,tempoRule:"nessuna",seq:false,parti:TIPI.LIB.parti,gruppi:TIPI.LIB.gruppi};
+}
+function tipoBase(q){return eMio(q.tipoQuiz)?tipoDi(q).base||"":q.tipoQuiz;}
+function interoO(v){if(v===""||v==null)return null;const n=Number(String(v).replace(",","."));return isFinite(n)&&n>=0?Math.round(n*100)/100:null;}
+function sceltaDi(L,v,def){return L.some(function(o){return o[0]===v;})?v:def;}
+/* un tipo scritto da altri (Claude, un collega) si legge solo nei campi previsti */
+function pulisciTipo(x){
+  if(!x||typeof x!=="object"||Array.isArray(x))return null;
+  const t=function(v,n){return typeof v==="string"||typeof v==="number"?String(v).slice(0,n).trim():"";};
+  const usati={},parti=(Array.isArray(x.parti)?x.parti:[]).slice(0,20).map(function(p){
+    if(!p||typeof p!=="object")return null;
+    let n=Number(p.n);if(!(Number.isInteger(n)&&n>=0&&n<100)||usati[n]){n=1;while(usati[n])n++;}usati[n]=1;
+    return {n:n,nome:t(p.nome,60),punti:interoO(p.punti),minuti:interoO(p.minuti)};
+  }).filter(Boolean);
+  return {id:eMio(x.id)?x.id:"",nome:t(x.nome,80),descrizione:t(x.descrizione,400),base:TIPI_PLUGIN.indexOf(x.base)>=0?x.base:"",
+    moodle:sceltaDi(MOODLE,x.moodle,"esercitazione"),p100:x.p100===true,tempo:interoO(x.tempo),tempoRegola:sceltaDi(REGOLE_TEMPO,x.tempoRegola,"margine"),
+    parti:parti,tipologie:(Array.isArray(x.tipologie)?x.tipologie:[]).filter(function(c){return !!CAT[c];}),regole:t(x.regole,6000),
+    navigazione:sceltaDi(NAVIGAZIONE,x.navigazione,""),feedback:sceltaDi(FEEDBACK,x.feedback,""),seb:sceltaDi(SEB,x.seb,""),domandaNote:sceltaDi(NOTE,x.domandaNote,"")};
+}
+function tipiMiei(){return (S.preset&&S.preset.propri)||[];}
+function tipiNascosti(){return (S.preset&&S.preset.nascosti)||[];}
+function registraTipi(doc){
+  Object.keys(TIPI).forEach(function(t){if(TIPI[t].proprio)delete TIPI[t];});
+  const d=doc||{},visti={};
+  S.preset={propri:(Array.isArray(d.propri)?d.propri:[]).map(pulisciTipo).filter(function(p){if(!p||!p.id||!p.nome||!p.parti.length||visti[p.id])return false;visti[p.id]=1;return true;}),
+    nascosti:(Array.isArray(d.nascosti)?d.nascosti:[]).filter(function(t){return typeof t==="string";})};
+  S.preset.propri.forEach(function(p){
+    TIPI[p.id]={nome:p.nome,proprio:true,base:p.base,moodle:p.moodle,p100:p.p100,tempoRule:p.tempoRegola,tempo:p.tempo,seq:false,tipologie:p.tipologie,descrizione:p.descrizione,
+      av:{navigazione:p.navigazione,feedback:p.feedback,seb:p.seb,domandaNote:p.domandaNote},
+      parti:p.parti.map(function(x){return [x.n,x.nome||"Parte "+x.n,"g"+x.n];}),gruppi:p.parti.map(function(x){return {id:"g"+x.n,n:x.nome||"Parte "+x.n,p:x.punti,m:x.minuti};})};
+  });
+}
+function descrTipo(t){return TIPI[t]&&TIPI[t].proprio?(TIPI[t].descrizione||"Tipo di quiz creato da te."):DESCR_TIPO[t]||"";}
+function optsTipi(cur){
+  const L=tipiScelta(cur),v=function(t){return [t,TIPI[t].nome];},miei=L.filter(function(t){return TIPI[t].proprio;}),plug=L.filter(function(t){return !TIPI[t].proprio;});
+  const ign=cur&&!TIPI[cur]?'<option value="'+esc(cur)+'" selected>'+esc(tipoDi({tipoQuiz:cur,tipoNome:(S.quiz||{}).tipoNome}).nome)+" (non trovato)</option>":"";
+  if(!miei.length)return ign+opts(plug.map(v),cur);
+  return ign+'<optgroup label="I tuoi tipi">'+opts(miei.map(v),cur)+'</optgroup><optgroup label="Tipi del plugin">'+opts(plug.map(v),cur)+"</optgroup>";
+}
+/* ---- profilo: materia e classi */
+function profilo(){return S.profilo||{};}
+function senzaCodice(){return profilo().codice===false;}
+function classiScelta(cur){const c=Array.isArray(profilo().classi)?profilo().classi:[];return CLASSI.filter(function(o){return !o[0]||!c.length||c.indexOf(o[0])>=0||o[0]===cur;});}
+const GRUPPI_CODICE=["Lettura del codice","Completamento","Debugging","Scrittura con correzione automatica"];
+function tipologiaCodice(c){return isCR(c)||GRUPPI_CODICE.indexOf(c.gruppo)>=0;}
+/* ---- regole del plugin che si cambiano dalla pagina. Il testo di una regola sta nelle skill: qui c'è la versione breve
+   delle sole regole importanti (tutte le altre si cambiano in chat). chiedi = si propone la prima volta; soloPlugin = nei
+   tipi del docente non c'è, perché quel valore lo decide il tipo; campi = valori che la pagina usa per i suoi controlli */
+const REGOLE_PAGINA=[
+ {cod:"E02",tipi:["ED","EDT","EP","ER"],chiedi:true,titolo:"Domande doppie",testo:"Le domande su un procedimento (classificare, prevedere un risultato, riconoscere un errore) si fanno due volte sulla stessa pagina, con un caso e una risposta diversi.",no:"Le domande su un procedimento si fanno una volta sola, senza una seconda domanda di conferma."},
+ {cod:"E03",tipi:["ED","EP","ER"],codice:true,chiedi:true,titolo:"Esercizi brevi doppi",testo:"Gli esercizi pratici brevi si fanno due volte: prima con lo strumento suggerito, poi con il solo obiettivo.",no:"Gli esercizi pratici brevi si fanno una volta sola."},
+ {cod:"E04",tipi:["ED"],codice:true,chiedi:true,titolo:"Esercizio finale per casa",testo:"L'esercizio finale ha un doppio per casa, in un quiz separato.",no:"L'esercizio finale non ha un doppio per casa."},
+ {cod:"E09",tipi:["ED"],codice:true,soloPlugin:true,chiedi:true,titolo:"Durata della lezione",testo:"Un'esercitazione con spiegazione occupa una lezione di due ore: 105 minuti.",campi:[["tempo","Minuti",105]],scrivi:function(v){return "Un'esercitazione con spiegazione dura "+v.tempo+" minuti.";}},
+ {cod:"D12",tipi:["ED","EDT","ER","SD"],chiedi:true,titolo:"Manuale di riferimento",testo:"Le pagine di spiegazione hanno il riquadro «Da rileggere sul manuale» solo se il docente ha indicato il suo libro.",esempio:"Il mio manuale è «Titolo», editore, volume 2: nelle pagine di spiegazione indica il capitolo da rileggere."},
+ {cod:"V01",tipi:["V"],codice:true,soloPlugin:true,chiedi:true,titolo:"Parte base e parte avanzata",testo:"La parte base vale 85 punti e la parte avanzata 15, per il 9 e il 10.",somma:100,campi:[["base","Parte base",85],["avz","Parte avanzata",15]],scrivi:function(v){return "La parte base vale "+v.base+" punti e la parte avanzata "+v.avz+".";}},
+ {cod:"V15",tipi:["VT"],soloPlugin:true,chiedi:true,titolo:"Punti per livello",testo:"Ricordare 20 punti, comprendere 30, applicare 20, analizzare 15, valutare e creare 15.",somma:100,campi:[["b1","Ricordare",20],["b2","Comprendere",30],["b3","Applicare",20],["b4","Analizzare",15],["b5","Valutare e creare",15]],scrivi:function(v){return "Nella verifica teorica: ricordare "+v.b1+" punti, comprendere "+v.b2+", applicare "+v.b3+", analizzare "+v.b4+", valutare e creare "+v.b5+".";}},
+ {cod:"V07",tipi:["V","VT"],chiedi:true,titolo:"Risposte sbagliate vicine al vero",testo:"Nelle verifiche con voto le risposte sbagliate sono vicine al vero: equivoci reali, vere a metà, senza parole assolute che le facciano scartare.",no:"Nelle verifiche le risposte sbagliate devono essere riconoscibili da chi ha studiato: plausibili, ma non vicine al vero."},
+ {cod:"V22",tipi:["V","VT"],soloPlugin:true,chiedi:true,titolo:"Safe Exam Browser",testo:"Le verifiche di programmazione usano Safe Exam Browser con il file del docente, quelle teoriche la configurazione manuale di Moodle.",scelta:["seb","Nelle mie verifiche",[["no","Non usare Safe Exam Browser"],["manuale","Usarlo con la configurazione manuale di Moodle"],["file","Usarlo con il mio file"]]],scrivi:function(v){return {no:"Le verifiche non usano Safe Exam Browser.",manuale:"Le verifiche usano Safe Exam Browser con la configurazione manuale di Moodle.",file:"Le verifiche usano Safe Exam Browser con il mio file."}[v.seb];}},
+ {cod:"L12",tipi:["V"],codice:true,chiedi:true,titolo:"Argomenti svolti",testo:"Nelle verifiche si usano solo gli argomenti del programma del plugin (JavaScript, SQL, PHP).",esempio:"In JavaScript ho svolto anche gli oggetti; in SQL non ho svolto le sottoquery."},
+ {cod:"E11",tipi:["ED"],codice:true,soloPlugin:true,titolo:"Punti dell'esercitazione con spiegazione",testo:"Esempio svolto e completamento 20 punti, debugging 25, esercizio guidato 20, esercizi finali 35.",somma:100,campi:[["es","Esempio svolto e completamento",20],["dbg","Debugging",25],["gui","Esercizio guidato",20],["fin","Esercizi finali",35]],scrivi:function(v){return "Nell'esercitazione con spiegazione: esempio svolto e completamento "+v.es+" punti, debugging "+v.dbg+", esercizio guidato "+v.gui+", esercizi finali "+v.fin+".";}},
+ {cod:"E21",tipi:["SD"],soloPlugin:true,titolo:"Durata di studio e domande",testo:"L'esercitazione con studio e domande dura 40 minuti in tutto.",campi:[["tempo","Minuti",40]],scrivi:function(v){return "L'esercitazione con studio e domande dura "+v.tempo+" minuti in tutto.";}}
+];
+const REG={};REGOLE_PAGINA.forEach(function(r){REG[r.cod]=r;});
+const LINGUE_PREF={js:"javascript",html:"html-css",sql:"sql",php:"php"};
+function vociPref(){const v=S.pref&&S.pref.voci;return Array.isArray(v)?v.filter(function(x){return x&&typeof x==="object"&&x.testo;}):[];}
+/* «vale»: i tipi e i linguaggi; vuoto = sempre. Un tipo del docente segue le preferenze del tipo da cui è stato copiato */
+function valePer(v,q){
+  const V=Array.isArray(v.vale)?v.vale:[],L=V.filter(function(x){return LINGUE_PREF[x];}),T=V.filter(function(x){return !LINGUE_PREF[x];});
+  const lg=q.linguaggio||"";
+  return (!T.length||T.indexOf(q.tipoQuiz)>=0||(tipoBase(q)&&T.indexOf(tipoBase(q))>=0))&&(!L.length||!lg||lg==="misto"||L.some(function(x){return LINGUE_PREF[x]===lg;}));
+}
+/* la preferenza che vale per il quiz: la più specifica, poi la più recente */
+function prefDi(cod,q){
+  return vociPref().map(function(v,i){return {v:v,i:i};}).filter(function(x){return x.v.codice===cod&&valePer(x.v,q);}).sort(function(a,b){
+    const n=function(x){return (x.v.vale||[]).length||99;};return n(a)-n(b)||String(b.v.data||"").localeCompare(String(a.v.data||""))||b.i-a.i;}).map(function(x){return x.v;})[0]||null;
+}
+function valorePref(cod,q,k){const p=prefDi(cod,q);return p&&p.valore&&p.valore[k]!=null&&p.valore[k]!==""?p.valore[k]:null;}
+/* obiettivi di punti e minuti con le preferenze del docente; una preferenza senza valori toglie il controllo */
+function conPreferenze(q,P){
+  if(P.proprio||P.senzaPreset)return P;
+  const pp={V:"V01",VT:"V15",ED:"E11"}[q.tipoQuiz],pm={ED:"E12"}[q.tipoQuiz],a=pp&&prefDi(pp,q),b=pm&&prefDi(pm,q);
+  if(!a&&!b)return P;
+  const val=function(p,id,old){if(!p)return old;const v=p.valore?interoO(p.valore[id]):null;return v!=null?v:(p.valore&&old===0?0:null);};
+  return Object.assign({},P,{gruppi:P.gruppi.map(function(g){return Object.assign({},g,{p:val(a,g.id,g.p),m:val(b,g.id,g.m)});})});
+}
+function regoleDaChiedere(q){
+  if(!S.prefPronte||!q.tipoQuiz)return [];
+  const ch=(S.pref&&S.pref.chieste)||{},mio=eMio(q.tipoQuiz),b=tipoBase(q);
+  return REGOLE_PAGINA.filter(function(r){return r.chiedi&&!(mio&&r.soloPlugin)&&!(r.codice&&senzaCodice())&&r.tipi.indexOf(b)>=0&&!ch[r.cod]&&!vociPref().some(function(v){return v.codice===r.cod;});});
+}
+function oggi(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function scriviImp(percorso,doc,ok){
+  if(!S.db)return Promise.resolve(false);
+  return S.db.doc(percorso).set(Object.assign({},doc,{aggiornato:new Date().toISOString()})).then(function(){if(ok)toast(ok);return true;},function(e){toast("Non sono riuscito a salvare"+(e&&e.code?" ("+e.code+")":"")+".",true);return false;});
+}
+/* il documento si riscrive intero: si conservano le voci che la pagina non conosce */
+function cambiaPref(f,ok){const d=Object.assign({},S.pref||{});d.voci=(Array.isArray(d.voci)?d.voci:[]).map(function(v){return Object.assign({},v);});d.chieste=Object.assign({},d.chieste||{});f(d);S.pref=d;render();return scriviImp(PERCORSO_PREFERENZE,d,ok);}
+function nuovoIdPref(d){const m=d.voci.reduce(function(a,v){const n=Number(String(v.id||"").replace(/^p/,""));return n>a?n:a;},Number(d.ultimo)||0)+1;d.ultimo=m;return "p"+m;}
+function vocePref(cod,testo,vale,valore){const v={codice:cod||null,testo:testo,vale:vale,versione:VERSIONE_PLUGIN,data:oggi()};if(valore)v.valore=valore;return v;}
+function leggiRegola(cod){
+  const r=REG[cod],e=S.regEd;let testo,valore=null;
+  if(r.campi){
+    valore={};let somma=0;
+    for(const c of r.campi){const v=interoO(e.v[c[0]]);if(v==null||(c[0]==="tempo"&&!(v>0)))return {err:"Scrivi un numero in «"+c[1]+"»."};valore[c[0]]=v;somma+=v;}
+    if(r.somma&&Math.abs(somma-r.somma)>0.001)return {err:"La somma deve fare "+r.somma+": ora fa "+f1(somma)+"."};
+    testo=r.scrivi(valore);
+  }else if(r.scelta){if(!e.v[r.scelta[0]])return {err:"Scegli una voce."};valore={};valore[r.scelta[0]]=e.v[r.scelta[0]];testo=r.scrivi(valore);}
+  else testo=String(e.testo||"").trim();
+  return testo?{testo:testo,valore:valore}:{err:"Scrivi la regola che vuoi."};
+}
+function apriRegola(cod){const r=REG[cod],p=vociPref().find(function(v){return v.codice===cod;}),v={};
+  (r.campi||[]).forEach(function(c){v[c[0]]=p&&p.valore&&p.valore[c[0]]!=null?p.valore[c[0]]:c[2];});if(r.scelta)v[r.scelta[0]]=p&&p.valore?p.valore[r.scelta[0]]||"":"";
+  S.regEd={cod:cod,testo:p?p.testo:"",v:v,err:""};}
+function regolaHTML(r,compatta){
+  const p=vociPref().find(function(v){return v.codice===r.cod;}),e=S.regEd&&S.regEd.cod===r.cod?S.regEd:null;
+  let h='<div class="reg'+(p?" mia":"")+'"><div class="regt"><strong>'+esc(r.titolo)+"</strong>"+(p?tag("ok","check","tua"):"")+"</div>"+
+    (p?"<p>"+esc(p.testo)+'</p><p class="muted">Regola del plugin: '+esc(r.testo)+"</p>":"<p>"+esc(r.testo)+"</p>");
+  if(!e)return h+'<div class="actrow"><button class="btn sm" data-act="reg-apri" data-cod="'+r.cod+'">'+(p?"Modifica":"Cambia")+"</button>"+(p&&!compatta?'<button class="btn sm" data-act="reg-togli" data-cod="'+r.cod+'">Torna alla regola del plugin</button>':"")+"</div></div>";
+  if(r.campi)h+='<div class="regc">'+r.campi.map(function(c){return '<label class="fld"><span>'+esc(c[1])+'</span><input class="ctl" type="number" min="0" data-rv="'+c[0]+'" data-k="rv:'+c[0]+'" value="'+esc(e.v[c[0]])+'"></label>';}).join("")+"</div>";
+  else if(r.scelta)h+='<label class="fld"><span>'+esc(r.scelta[1])+'</span><select class="ctl" data-rv="'+r.scelta[0]+'" data-k="rv:'+r.scelta[0]+'">'+opts([["","Scegli"]].concat(r.scelta[2]),e.v[r.scelta[0]])+"</select></label>";
+  else h+=(r.no?'<div class="actrow"><button class="btn sm" data-act="reg-no" data-cod="'+r.cod+'">Non applicarla</button><span class="hint" style="max-width:none">oppure scrivi come la vuoi:</span></div>':"")+
+    '<textarea class="ctl" rows="3" data-rv="testo" data-k="rv:testo" aria-label="La tua regola" placeholder="'+esc(r.esempio||r.no||"")+'">'+esc(e.testo)+"</textarea>";
+  return h+(e.err?'<p class="nerr" role="alert">'+ico("warn")+esc(e.err)+"</p>":"")+'<div class="actrow"><button class="btn sm primary" data-act="reg-salva" data-cod="'+r.cod+'">Salva per i miei quiz</button><button class="btn sm" data-act="reg-annulla">Annulla</button></div></div>';
+}
+/* domande al primo uso, nel modulo «Nuovo quiz»: non bloccano, e compaiono finché il docente non risponde */
+function primoUsoHTML(n){
+  const L=regoleDaChiedere(n);if(!L.length)return "";
+  return '<section class="rivbox infobox primo" aria-label="Regole del plugin da confermare"><div class="rivt">'+ico("info")+"<strong>Prima volta con questo tipo di quiz: "+(L.length===1?"una regola":L.length+" regole")+' del plugin</strong></div><p>Valgono per tutti i tuoi quiz di questo tipo. Puoi tenerle così o cambiarle ora; lo puoi fare anche dopo, in «Personalizza».</p><div class="regs">'+
+    L.map(function(r){return regolaHTML(r,true);}).join("")+'</div><div class="actrow"><button class="btn primary" data-act="reg-bene">'+(L.length===1?"Va bene così":"Vanno bene così")+"</button></div></section>";
+}
+/* ---- vista «Personalizza» */
+function valeParole(v){const V=v.vale||[];if(!V.length)return "sempre";const L={js:"JavaScript",html:"HTML e CSS",sql:"SQL",php:"PHP"};return V.map(function(x){return L[x]||(TIPI[x]?TIPI[x].nome:x);}).join(", ");}
+const VALE_SCELTA=[["","Tutti i quiz"],["es","Tutte le esercitazioni"],["ver","Tutte le verifiche"]];
+function valeDaScelta(s){if(s==="es")return ["ED","EDT","EP","ER","SD"].concat(tipiMiei().filter(function(p){return p.moodle!=="verifica";}).map(function(p){return p.id;}));if(s==="ver")return ["V","VT"].concat(tipiMiei().filter(function(p){return p.moodle==="verifica";}).map(function(p){return p.id;}));return s?[s]:[];}
+function usiTipo(t){return S.quizzes.filter(function(q){return q.tipoQuiz===t;}).length;}
+function personalizzaHTML(){
+  if(S.tipoEd)return editorTipoHTML();
+  const pr=S.profEd||(S.profEd={materia:profilo().materia||"",codice:profilo().codice===false?"no":"si",classi:(profilo().classi||[]).slice()});
+  const nas=tipiNascosti(),sez=function(t,s){return '<div class="pz"><h3>'+t+"</h3>"+(s?'<p class="muted">'+s+"</p>":"")+"</div>";};
+  let h='<div class="stack"><div class="tbar"><h2>Personalizza</h2><div class="sp"><button class="btn" data-act="pz-chiudi">Torna ai quiz</button></div></div><p class="muted" style="margin:0;max-width:75ch">Vale solo per te: i colleghi che usano il plugin non vedono le tue scelte, e un aggiornamento non le cambia.</p>';
+  h+='<section class="scheda">'+sez("Che cosa insegni")+'<div class="meta"><label class="fld"><span>Materia</span><input class="ctl" data-pf="materia" data-k="pf:materia" value="'+esc(pr.materia)+'" placeholder="Informatica, Inglese, Storia…"></label>'+
+    '<label class="fld wide"><span>Domande di programmazione</span><select class="ctl" data-pf="codice" data-k="pf:codice">'+opts([["si","Sì, nei miei quiz ci sono"],["no","No: nascondi tutto ciò che riguarda il codice"]],pr.codice)+"</select></label></div>"+
+    '<div class="fld" style="margin-top:10px"><span>Le tue classi (nessuna scelta: tutte)</span><div class="chks">'+CLASSI.slice(1).map(function(c){return '<label class="chk"><input type="checkbox" data-pf="classi" value="'+c[0]+'"'+(pr.classi.indexOf(c[0])>=0?" checked":"")+"> "+c[1]+"</label>";}).join("")+'</div></div><div class="actrow" style="margin-top:10px"><button class="btn" data-act="pf-salva">Salva</button></div></section>';
+  h+='<section class="scheda">'+sez("I tuoi tipi di quiz (preset)","Un tipo di quiz dice a Claude com'è fatto il quiz: parti, punti, tempi, tipi di domanda e le tue regole. Compare nel menù di «Nuovo quiz».")+
+    (tipiMiei().length?'<div class="tlist">'+tipiMiei().map(function(p){const u=usiTipo(p.id);return '<div class="titem"><div><strong>'+esc(p.nome)+'</strong><p class="muted">'+esc([p.descrizione,p.parti.length+(p.parti.length===1?" parte":" parti"),p.tempo?f1(p.tempo)+" minuti":"",u?"usato da "+u+(u===1?" quiz":" quiz"):"non ancora usato"].filter(Boolean).join(" · "))+'</p></div><div class="actrow"><button class="btn sm" data-act="tp-modifica" data-id="'+esc(p.id)+'">Modifica</button><button class="btn sm" data-act="tp-copia" data-id="'+esc(p.id)+'">Duplica</button><button class="btn sm" data-act="tp-testo" data-id="'+esc(p.id)+'">Passa a un collega</button></div>'+
+      (S.tipoTesto===p.id?'<div class="tcoll"><p class="hint" style="max-width:none">Copia questo testo e mandalo al collega: lo incolla in «Incolla un tipo ricevuto». Non contiene i tuoi quiz.</p><textarea class="ctl mono copia" readonly id="tipoTesto">'+esc(testoTipo(p))+'</textarea><div class="actrow"><button class="btn sm primary" data-act="tp-copiatesto">Copia</button><button class="btn sm" data-act="tp-testo" data-id="">Chiudi</button></div></div>':"")+"</div>";}).join("")+"</div>":'<p class="muted">Non ne hai ancora creati.</p>')+
+    '<div class="actrow" style="margin-top:10px"><button class="btn primary" data-act="tp-nuovo">'+ico("plus")+'Crea un tipo di quiz</button><button class="btn" data-act="tp-incolla">Incolla un tipo ricevuto</button></div>'+
+    (S.incolla!=null?'<div class="tcoll"><textarea class="ctl mono copia" data-incolla="1" data-k="tp:incolla" aria-label="Testo ricevuto dal collega" placeholder="Incolla qui il testo ricevuto">'+esc(S.incolla)+"</textarea>"+(S.incollaErr?'<p class="nerr" role="alert">'+ico("warn")+esc(S.incollaErr)+"</p>":"")+'<div class="actrow"><button class="btn sm primary" data-act="tp-leggi">Apri e controlla</button><button class="btn sm" data-act="tp-incolla-no">Annulla</button></div></div>':"")+"</section>";
+  h+='<section class="scheda">'+sez("I tipi di quiz del plugin","Non si modificano, così restano aggiornati: se vuoi cambiarne uno, parti da una copia. Quelli che nascondi spariscono dal menù; i quiz già fatti restano come sono.")+'<div class="tlist">'+
+    TIPI_PLUGIN.map(function(t){const n=nas.indexOf(t)>=0,g=GUIDA_TIPO[t]||[""];return '<div class="titem'+(n?" nasc":"")+'"><div><strong>'+esc(TIPI[t].nome)+"</strong>"+(n?" "+tag("plain","lock","nascosto"):"")+'<p class="muted">'+esc(g[0])+'</p></div><div class="actrow"><button class="btn sm" data-act="tp-copia" data-id="'+t+'">Copia e modifica</button><button class="btn sm" data-act="tp-nascondi" data-id="'+t+'">'+(n?"Mostra":"Nascondi")+"</button></div></div>";}).join("")+"</div></section>";
+  const altre=vociPref().filter(function(v){return !REG[v.codice];}),reg=REGOLE_PAGINA.filter(function(r){return !(r.codice&&senzaCodice())||vociPref().some(function(v){return v.codice===r.cod;});});
+  h+='<section class="scheda">'+sez("Le regole principali","Claude le segue quando scrive i quiz con i tipi del plugin. Qui ci sono quelle che si cambiano più spesso; per le altre chiedi in chat, per esempio «nelle mie verifiche non voglio domande aperte».")+'<div class="regs">'+reg.map(function(r){return regolaHTML(r);}).join("")+"</div></section>";
+  const ev=S.voceEd;
+  h+='<section class="scheda">'+sez("Altre tue regole","Quelle che hai dettato a Claude in chat o scritto qui.")+
+    (altre.length?'<div class="tlist">'+altre.map(function(v){return '<div class="titem"><div><p style="margin:0">'+esc(v.testo)+'</p><p class="muted">Vale per: '+esc(valeParole(v))+'</p></div><div class="actrow">'+(S.delVoce===v.id?'<button class="btn sm danger" data-act="vo-togli" data-id="'+esc(v.id)+'">Conferma: togli</button>':'<button class="btn sm" data-act="vo-apri" data-id="'+esc(v.id)+'">Modifica</button><button class="btn sm" data-act="vo-togli" data-id="'+esc(v.id)+'">Togli</button>')+"</div></div>";}).join("")+"</div>":'<p class="muted">Nessuna, per ora.</p>')+
+    (ev?'<div class="tcoll"><label class="fld"><span>La regola</span><textarea class="ctl" rows="3" data-vo="testo" data-k="vo:testo" placeholder="Per esempio: nelle pagine di spiegazione metti sempre un esempio preso dalla vita di tutti i giorni.">'+esc(ev.testo)+"</textarea></label>"+
+      (ev.id?"":'<label class="fld"><span>Vale per</span><select class="ctl" data-vo="vale" data-k="vo:vale">'+opts(VALE_SCELTA.concat(tipiScelta("").map(function(t){return [t,TIPI[t].nome];})),ev.vale)+"</select></label>")+
+      '<div class="actrow"><button class="btn sm primary" data-act="vo-salva">Salva</button><button class="btn sm" data-act="vo-annulla">Annulla</button></div></div>':'<div class="actrow" style="margin-top:10px"><button class="btn" data-act="vo-nuova">'+ico("plus")+"Aggiungi una regola</button></div>")+"</section>";
+  return h+"</div>";
+}
+/* ---- editor di un tipo di quiz */
+function tipoVuoto(){return {id:"",nome:"",descrizione:"",base:"",moodle:"verifica",p100:true,tempo:60,tempoRegola:"margine",parti:[{n:1,nome:"",punti:null,minuti:null},{n:2,nome:"",punti:null,minuti:null}],tipologie:[],regole:"",navigazione:"",feedback:"",seb:"",domandaNote:""};}
+/* copia di un tipo: le parti del plugin che condividono l'obiettivo diventano una sola */
+function copiaTipo(t){
+  const mio=tipiMiei().find(function(p){return p.id===t;});
+  if(mio)return Object.assign(JSON.parse(JSON.stringify(mio)),{id:"",nome:mio.nome+" (copia)"});
+  const P=conPreferenze({tipoQuiz:t},TIPI[t]),q={tipoQuiz:t},d=function(v){return Array.isArray(v)?v[1]:v;},sb=valorePref("V22",q,"seb");
+  return Object.assign(tipoVuoto(),{nome:TIPI[t].nome+" (la mia)",descrizione:"",base:t==="LIB"?"":t,moodle:presetQuiz({tipoQuiz:t}),p100:!!P.p100,tempo:interoO(tempoTipo(t)),tempoRegola:P.tempoRule,
+    parti:P.gruppi.map(function(g){const pp=P.parti.filter(function(x){return x[2]===g.id;});return {n:pp.length?pp[pp.length-1][0]:0,nome:g.n,punti:g.p,minuti:d(g.m)};}),
+    tipologie:P.senzaPreset?[]:CATALOGO.filter(function(c){return c.uso.indexOf(t)>=0&&!(senzaCodice()&&tipologiaCodice(c));}).map(function(c){return c.id;}),seb:sb||(t==="V"?"file":"")});
+}
+function sommaTipo(e){let s=0,n=0;e.parti.forEach(function(p){const v=interoO(p.punti);if(v!=null){s+=v;n++;}});return {s:s,n:n,tutti:n===e.parti.length};}
+function sommaTipoTesto(e){const x=sommaTipo(e),m=e.parti.reduce(function(a,p){return a+(interoO(p.minuti)||0);},0);return "Totale: "+f1(x.s)+" punti"+(e.p100&&x.n?(Math.abs(x.s-100)<0.001?", come deve essere":x.tutti||x.s>100?", deve fare 100":", le parti senza punti non si controllano"):"")+(m?" · "+f1(m)+" minuti":"");}
+function editorTipoHTML(){
+  const e=S.tipoEd,u=e.id?usiTipo(e.id):0,k=function(f){return 'data-te="'+f+'" data-k="te:'+f+'"';};
+  const fld=function(l,x,w){return '<label class="fld'+(w?" wide":"")+'"><span>'+l+"</span>"+x+"</label>";};
+  const av=function(f,l,L){return fld(l,'<select class="ctl" '+k(f)+">"+opts([["","Automatico"]].concat(L),e[f])+"</select>");};
+  const gruppi={};CATALOGO.forEach(function(c){if(senzaCodice()&&tipologiaCodice(c)&&e.tipologie.indexOf(c.id)<0)return;(gruppi[c.gruppo]=gruppi[c.gruppo]||[]).push(c);});
+  const nT=e.tipologie.length;
+  let h='<div class="stack"><div class="tbar"><h2>'+(e.id?"Modifica «"+esc(e.nomePrima||e.nome)+"»":"Nuovo tipo di quiz")+'</h2><div class="sp"><button class="btn" data-act="te-annulla">Annulla</button></div></div>';
+  if(e.ricevuto)h+='<div class="rivbox infobox" role="status"><div class="rivt">'+ico("info")+"<strong>Tipo ricevuto da un collega</strong></div><p>Leggi soprattutto le regole in fondo: Claude le seguirà nei tuoi quiz. Se ti va bene, salva.</p></div>";
+  if(u)h+='<p class="muted" style="margin:0">Lo '+(u===1?"usa un quiz":"usano "+u+" quiz")+": le domande non cambiano, ma i controlli su punti e tempi seguono il tipo nuovo.</p>";
+  h+='<section class="scheda"><div class="meta nform">'+fld('Nome <b class="req">*</b>','<input class="ctl" '+k("nome")+' maxlength="80" value="'+esc(e.nome)+'" placeholder="Per esempio: Verifica di lingua">',true)+
+    fld("A che cosa serve","<input class=\"ctl\" "+k("descrizione")+' maxlength="400" value="'+esc(e.descrizione)+'" placeholder="Una riga, per riconoscerlo nel menù">',true)+
+    fld("In Moodle si comporta come",'<select class="ctl" '+k("moodle")+">"+opts(MOODLE,e.moodle)+"</select>",true)+
+    fld("Tempo proposto (minuti)",'<input class="ctl" type="number" min="1" '+k("tempo")+' value="'+esc(e.tempo==null?"":e.tempo)+'">')+
+    fld("Controllo sui minuti",'<select class="ctl" '+k("tempoRegola")+">"+opts(REGOLE_TEMPO,e.tempoRegola)+"</select>",true)+"</div>"+
+    (e.base?'<p class="hint" style="max-width:none">Parte da «'+esc(TIPI[e.base].nome)+"»: Claude segue anche le regole di quel tipo, dove qui non c'è scritto altro.</p>":"")+"</section>";
+  h+='<section class="scheda"><div class="pz"><h3>Le parti</h3><p class="muted">Le sezioni o i livelli tra cui si dividono punti e minuti, per esempio Reading, Grammar, Writing. Punti e minuti sono facoltativi: dove mancano la pagina non controlla.</p></div><div class="tparti"><div class="tp th"><span>Nome</span><span>Punti</span><span>Minuti</span><span></span></div>'+
+    e.parti.map(function(p,i){return '<div class="tp"><input class="ctl" data-tp="nome" data-i="'+i+'" data-k="tp:nome:'+i+'" value="'+esc(p.nome)+'" maxlength="60" aria-label="Nome della parte '+(i+1)+'"><input class="ctl" type="number" min="0" data-tp="punti" data-i="'+i+'" data-k="tp:punti:'+i+'" value="'+esc(p.punti==null?"":p.punti)+'" aria-label="Punti della parte '+(i+1)+'"><input class="ctl" type="number" min="0" data-tp="minuti" data-i="'+i+'" data-k="tp:minuti:'+i+'" value="'+esc(p.minuti==null?"":p.minuti)+'" aria-label="Minuti della parte '+(i+1)+'"><span class="acts"><button class="ib" data-act="te-su" data-i="'+i+'" aria-label="Sposta su"'+(i?"":" disabled")+">"+ico("up")+'</button><button class="ib danger" data-act="te-via" data-i="'+i+'" aria-label="Togli la parte"'+(e.parti.length<2?" disabled":"")+">"+ico("trash")+"</button></span></div>";}).join("")+
+    '</div><p class="legend" id="teSomma">'+esc(sommaTipoTesto(e))+'</p><div class="actrow"><button class="btn sm" data-act="te-parte">'+ico("plus")+'Aggiungi una parte</button><label class="chk"><input type="checkbox" '+k("p100")+(e.p100?" checked":"")+"> Il totale del quiz deve fare 100 punti</label></div></section>";
+  h+='<section class="scheda"><div class="pz"><h3>Le tue regole</h3><p class="muted">Scrivile come le diresti in chat: che cosa vuoi in ogni parte, quante domande, in che lingua sono le consegne, che cosa evitare.</p></div><textarea class="ctl note big" '+k("regole")+' maxlength="6000" aria-label="Le tue regole" placeholder="Per esempio: consegne in inglese. Reading: un testo di 200-250 parole, poi sei domande vero/falso e quattro a risposta multipla. Grammar: venti frasi da completare, con tutte le forme accettate (don’t e do not). Writing: una sola domanda aperta, 80-100 parole, corretta a mano.">'+esc(e.regole)+"</textarea></section>";
+  h+='<details class="panel" data-ap="te-tipologie"'+(aperta("te-tipologie",false)?" open":"")+'><summary>Tipi di domanda ammessi <small class="muted" id="teTip">'+(nT?nT+" scelti":"tutti")+"</small>"+ico("chev","chev")+'</summary><div class="panel-body"><p class="muted" style="margin:0 0 8px">Se non ne scegli nessuno, vanno bene tutti.</p>'+
+    Object.keys(gruppi).map(function(g){return '<div class="tgr"><h4>'+esc(g)+'</h4><div class="chks">'+gruppi[g].map(function(c){return '<label class="chk"><input type="checkbox" data-tt="'+c.id+'"'+(e.tipologie.indexOf(c.id)>=0?" checked":"")+"> "+esc(c.nome)+"</label>";}).join("")+"</div></div>";}).join("")+"</div></details>";
+  h+='<details class="panel" data-ap="te-avanzate"'+(aperta("te-avanzate",false)?" open":"")+"><summary>Impostazioni avanzate di Moodle"+ico("chev","chev")+'</summary><div class="panel-body"><p class="muted" style="margin:0 0 8px">«Automatico»: lo decide «In Moodle si comporta come».</p><div class="meta">'+av("navigazione","Scorrimento del quiz",NAVIGAZIONE)+av("feedback","Feedback",FEEDBACK)+av("seb","Safe Exam Browser",SEB)+av("domandaNote","Domanda per note e correzioni",NOTE)+"</div></div></details>";
+  h+=(e.err&&e.err.length?'<p class="nerr" role="alert">'+ico("warn")+esc(e.err.join(" "))+"</p>":"")+'<div class="actrow"><button class="btn primary" data-act="te-salva">'+ico("check")+"Salva il tipo di quiz</button>"+
+    (e.id?(u?'<span class="hint" style="max-width:none">Non si può eliminare finché un quiz lo usa.</span>':'<button class="btn danger" data-act="te-elimina">'+ico("trash")+(S.delTipo===e.id?"Conferma: elimina":"Elimina")+"</button>"):"")+"</div></div>";
+  return h;
+}
+function controllaTipo(e){
+  const out=[],P=pulisciTipo(e);
+  if(!P.nome)out.push("Scrivi il nome.");
+  else if(Object.keys(TIPI).some(function(t){return t!==e.id&&TIPI[t].nome.toLowerCase()===P.nome.toLowerCase();}))out.push("C'è già un tipo di quiz con questo nome.");
+  if(P.parti.some(function(p){return !p.nome;}))out.push("Dai un nome a ogni parte, o togli quelle vuote.");
+  const s=sommaTipo(P);if(P.p100&&((s.tutti&&Math.abs(s.s-100)>0.001)||s.s>100.001))out.push("I punti delle parti devono fare 100: ora fanno "+f1(s.s)+".");
+  return {err:out,tipo:P};
+}
+function idTipo(nome){const b="mio-"+(String(nome).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40).replace(/-+$/,"")||"tipo");let id=b,k=2;
+  const usati=tipiMiei().map(function(p){return p.id;}).concat(S.quizzes.map(function(q){return q.tipoQuiz;}));while(usati.indexOf(id)>=0)id=b+"-"+(k++);return id;}
+function docPreset(propri,nascosti){return Object.assign({},S.presetDoc||{},{propri:propri,nascosti:nascosti});}
+function salvaTipo(){
+  const e=S.tipoEd,c=controllaTipo(e);e.err=c.err;if(c.err.length)return render();
+  const P=c.tipo,nuovo=!e.id;P.id=e.id||idTipo(P.nome);
+  const L=tipiMiei().slice(),i=L.findIndex(function(x){return x.id===P.id;});if(i>=0)L[i]=P;else L.push(P);
+  scriviImp(PERCORSO_PRESET,docPreset(L,tipiNascosti()),nuovo?"Tipo di quiz creato: lo trovi nel menù di «Nuovo quiz».":"Tipo di quiz salvato.").then(function(ok){if(!ok)return;S.tipoEd=null;registraTipi(docPreset(L,tipiNascosti()));render();window.scrollTo(0,0);});
+}
+const FORMATO_TIPO="tipo-di-quiz-moodle";
+function testoTipo(p){const c=Object.assign({},p);delete c.id;return JSON.stringify({formato:FORMATO_TIPO,versione:1,tipo:c},null,1);}
+function leggiTipo(){
+  let d=null;const s=String(S.incolla||"");
+  try{d=JSON.parse(s.slice(s.indexOf("{"),s.lastIndexOf("}")+1));}catch(e){}
+  const P=d&&d.formato===FORMATO_TIPO?pulisciTipo(d.tipo):null;
+  if(!P||!P.nome||!P.parti.length){S.incollaErr="Non riconosco un tipo di quiz in questo testo: incollalo intero, dalla prima all'ultima parentesi graffa.";return render();}
+  P.id="";P.ricevuto=true;S.incolla=null;S.incollaErr="";S.tipoEd=P;render();window.scrollTo(0,0);
+}
+function salvaProfilo(){
+  const e=S.profEd,senza=e.codice==="no",prima=senzaCodice(),doc=Object.assign({},S.profilo||{},{materia:String(e.materia||"").trim().slice(0,60),codice:!senza,classi:CLASSI.slice(1).map(function(c){return c[0];}).filter(function(c){return e.classi.indexOf(c)>=0;})});
+  /* senza programmazione i quattro tipi di programmazione si nascondono; restano nell'elenco, dove si possono mostrare di nuovo */
+  let nas=tipiNascosti().slice();
+  if(senza&&!prima)TIPI_CODICE.forEach(function(t){if(nas.indexOf(t)<0)nas.push(t);});
+  if(!senza&&prima)nas=nas.filter(function(t){return TIPI_CODICE.indexOf(t)<0;});
+  S.profilo=doc;S.profEd=null;
+  const p=senza===prima?Promise.resolve(true):scriviImp(PERCORSO_PRESET,docPreset(tipiMiei(),nas));
+  if(senza!==prima)registraTipi(docPreset(tipiMiei(),nas));
+  p.then(function(){scriviImp(PERCORSO_PROFILO,doc,senza&&!prima?"Salvato: i tipi di quiz di programmazione sono nascosti.":"Salvato.");});
+  render();
+}
+/* scelto il tipo nel modulo «Nuovo quiz»: tempo, comportamento e impostazioni avanzate del tipo o delle preferenze.
+   Nel quiz restano solo i valori diversi da quelli che il generatore darebbe da solo */
+function avanzateProposte(q){const P=TIPI[q.tipoQuiz]||{};return P.proprio?P.av:{seb:valorePref("V22",q,"seb")||""};}
+function applicaTipo(n){
+  const P=TIPI[n.tipoQuiz]||{};
+  tempoProposto(n);
+  if(P.proprio)n.presetMbz=P.moodle;else if(n.mbzAuto)n.presetMbz="esercitazione";n.mbzAuto=!!P.proprio;
+  (n.avAuto||[]).forEach(function(f){n[f]="";});n.avAuto=[];
+  const a=avanzateProposte(n);AVANZATE.forEach(function(f){if(!a[f]||n[f])return;const v=valoreAvanzata(n,f,a[f]);if(v){n[f]=v;n.avAuto.push(f);}});
+}
+/* cambiato il tipo di un quiz che c'è già */
+function patchTipo(q,t){
+  const o={tipoQuiz:t},P=TIPI[t]||{};
+  if(P.proprio){o.presetMbz=P.moodle;o.tipoNome=P.nome;const x=Object.assign({},q,o);AVANZATE.forEach(function(f){if(P.av[f]&&!q[f]){const v=valoreAvanzata(x,f,P.av[f]);if(v)o[f]=v;}});}
+  else if(q.tipoNome)o.tipoNome=null;
+  return o;
+}
+function attoPersonalizza(a,d){
+  const e=S.tipoEd;
+  switch(a){
+    case "personalizza":S.view="personalizza";S.profEd=null;render();window.scrollTo(0,0);return;
+    case "pz-chiudi":S.view="home";render();window.scrollTo(0,0);return;
+    case "pf-salva":return salvaProfilo();
+    case "tp-nuovo":S.view="personalizza";S.tipoEd=tipoVuoto();S.focusKey="te:nome";render();window.scrollTo(0,0);return;
+    case "tp-copia":S.tipoEd=copiaTipo(d.id);S.focusKey="te:nome";render();window.scrollTo(0,0);return;
+    case "tp-modifica":{const p=tipiMiei().find(function(x){return x.id===d.id;});if(!p)return;S.tipoEd=JSON.parse(JSON.stringify(p));S.tipoEd.nomePrima=p.nome;render();window.scrollTo(0,0);return;}
+    case "tp-testo":S.tipoTesto=S.tipoTesto===d.id?null:d.id||null;return render();
+    case "tp-copiatesto":{const ta=document.getElementById("tipoTesto");if(!ta)return;ta.select();const no=function(){toast("Il testo è selezionato: premi Ctrl+C.");};try{navigator.clipboard.writeText(ta.value).then(function(){toast("Copiato: mandalo al collega.");},no);}catch(x){no();}return;}
+    case "tp-incolla":S.incolla="";S.incollaErr="";S.focusKey="tp:incolla";return render();
+    case "tp-incolla-no":S.incolla=null;return render();
+    case "tp-leggi":return leggiTipo();
+    case "tp-nascondi":{const n=tipiNascosti().slice(),i=n.indexOf(d.id);if(i>=0)n.splice(i,1);else n.push(d.id);
+      if(!TIPI_PLUGIN.some(function(t){return n.indexOf(t)<0;})&&!tipiMiei().length){toast("Lascia visibile almeno un tipo di quiz.",true);return;}
+      const doc=docPreset(tipiMiei(),n);registraTipi(doc);render();return void scriviImp(PERCORSO_PRESET,doc);}
+    case "te-annulla":S.tipoEd=null;render();window.scrollTo(0,0);return;
+    case "te-parte":{let n=1;while(e.parti.some(function(p){return p.n===n;}))n++;e.parti.push({n:n,nome:"",punti:null,minuti:null});S.focusKey="tp:nome:"+(e.parti.length-1);return render();}
+    case "te-via":e.parti.splice(Number(d.i),1);return render();
+    case "te-su":{const i=Number(d.i),p=e.parti.splice(i,1)[0];e.parti.splice(i-1,0,p);return render();}
+    case "te-salva":return salvaTipo();
+    case "te-elimina":{if(usiTipo(e.id))return;
+      if(S.delTipo!==e.id){S.delTipo=e.id;clearTimeout(S.delTipoT);S.delTipoT=setTimeout(function(){S.delTipo=null;if(S.view==="personalizza")render();},5000);return render();}
+      const doc=docPreset(tipiMiei().filter(function(p){return p.id!==e.id;}),tipiNascosti());S.delTipo=null;
+      return void scriviImp(PERCORSO_PRESET,doc,"Tipo di quiz eliminato.").then(function(ok){if(ok){S.tipoEd=null;registraTipi(doc);render();}});}
+    case "reg-apri":apriRegola(d.cod);return render();
+    case "reg-annulla":S.regEd=null;return render();
+    case "reg-no":S.regEd.testo=REG[d.cod].no;S.regEd.err="";return render();
+    case "reg-salva":{const r=REG[d.cod],x=leggiRegola(d.cod);if(x.err){S.regEd.err=x.err;return render();}
+      S.regEd=null;cambiaPref(function(D){const v=vocePref(d.cod,x.testo,r.tipi.slice(),x.valore),i=D.voci.findIndex(function(y){return y.codice===d.cod;});
+        if(i>=0){v.id=D.voci[i].id;if(Array.isArray(D.voci[i].vale))v.vale=D.voci[i].vale;D.voci[i]=v;}else{v.id=nuovoIdPref(D);D.voci.push(v);}D.chieste[d.cod]=oggi();},"Salvato: vale da ora nei tuoi quiz.");
+      if(S.view==="nuovo"&&S.nuovo){applicaTipo(S.nuovo);render();}return;}
+    case "reg-togli":return void cambiaPref(function(D){D.voci=D.voci.filter(function(v){return v.codice!==d.cod;});D.chieste[d.cod]=oggi();},"Torna la regola del plugin.");
+    case "reg-bene":{const L=regoleDaChiedere(S.nuovo||{});S.regEd=null;return void cambiaPref(function(D){L.forEach(function(r){D.chieste[r.cod]=oggi();});},"Va bene: puoi cambiarle quando vuoi in «Personalizza».");}
+    case "vo-nuova":S.voceEd={id:"",testo:"",vale:""};S.focusKey="vo:testo";return render();
+    case "vo-apri":{const v=vociPref().find(function(x){return x.id===d.id;});if(v)S.voceEd={id:v.id,testo:v.testo};S.focusKey="vo:testo";return render();}
+    case "vo-annulla":S.voceEd=null;return render();
+    case "vo-salva":{const x=S.voceEd,t=String(x.testo||"").trim();if(!t){toast("Scrivi la regola.",true);return;}S.voceEd=null;
+      return void cambiaPref(function(D){const v=x.id&&D.voci.find(function(y){return y.id===x.id;});if(v){v.testo=t;v.versione=VERSIONE_PLUGIN;v.data=oggi();}else{const w=vocePref(null,t,valeDaScelta(x.vale));w.id=nuovoIdPref(D);D.voci.push(w);}},"Regola salvata.");}
+    case "vo-togli":if(S.delVoce!==d.id){S.delVoce=d.id;clearTimeout(S.delVoceT);S.delVoceT=setTimeout(function(){S.delVoce=null;if(S.view==="personalizza")render();},5000);return render();}
+      S.delVoce=null;return void cambiaPref(function(D){D.voci=D.voci.filter(function(v){return v.id!==d.id;});},"Regola tolta.");
+  }
+}
+/* scrittura nei moduli della personalizzazione: aggiorna la bozza senza ridisegnare la pagina */
+function scrittoPersonalizza(t){
+  const D=t.dataset,e=S.tipoEd;
+  if(D.rv!==undefined){if(S.regEd){if(D.rv==="testo")S.regEd.testo=t.value;else S.regEd.v[D.rv]=t.value;}return true;}
+  if(D.vo!==undefined){if(S.voceEd)S.voceEd[D.vo]=t.value;return true;}
+  if(D.incolla!==undefined){S.incolla=t.value;return true;}
+  if(D.pf!==undefined){const p=S.profEd;if(!p)return true;if(D.pf==="classi"){p.classi=p.classi.filter(function(c){return c!==t.value;});if(t.checked)p.classi.push(t.value);}else p[D.pf]=t.value;return true;}
+  if(D.te===undefined&&D.tp===undefined&&D.tt===undefined)return false;
+  if(!e)return true;
+  if(D.tt!==undefined){e.tipologie=e.tipologie.filter(function(c){return c!==D.tt;});if(t.checked)e.tipologie.push(D.tt);const x=document.getElementById("teTip");if(x)x.textContent=e.tipologie.length?e.tipologie.length+" scelti":"tutti";return true;}
+  if(D.tp!==undefined)e.parti[Number(D.i)][D.tp]=D.tp==="nome"?t.value:interoO(t.value);
+  else e[D.te]=t.type==="checkbox"?t.checked:D.te==="tempo"?interoO(t.value):t.value;
+  const er=main.querySelector(".nerr");if(er){er.remove();e.err=[];}
+  const s=document.getElementById("teSomma");if(s)s.textContent=sommaTipoTesto(e);
+  return true;
+}
+
 /* ------------------------------------------------------------------ organizzazione: classe > argomento */
-const CLASSI_ORDINE=["terza","quarta","quinta"];
+const CLASSI_ORDINE=["prima","seconda","terza","quarta","quinta"];
 /* argomento proposto nel modulo «Nuovo quiz» quando si sceglie il linguaggio */
 const AREA_LINGUAGGIO={"html-css":"HTML",javascript:"JavaScript",sql:"SQL",php:"PHP"};
 function classeNome(c){return CLASSI_ORDINE.indexOf(c)>=0?label(CLASSI,c):"Senza classe";}
@@ -1899,7 +2279,7 @@ function statoQuiz(q){
   return tag("warn","warn","Da esportare");
 }
 function homeHTML(){
-  const card=function(q,dove){const P=TIPI[q.tipoQuiz];return '<button class="qcard" data-act="apri-quiz" data-id="'+esc(q.id)+'"><span class="qct">'+esc(q.titolo||q.id)+'</span><span class="qcm">'+esc(P?P.nome:"Tipo da scegliere")+(q.lezione?" · "+esc(q.lezione):"")+(q.tempo?" · "+esc(q.tempo)+" min":"")+"</span>"+(dove?'<span class="qcm">'+esc(classeNome(q.classe)+" · "+(areaDi(q)||"Senza argomento"))+"</span>":'<span class="qcm">'+esc(q.argomento||"")+"</span>")+'<span class="qtags">'+(eVerifica(q)?tag("ver","pencil","Verifica"):"")+statoQuiz(q)+"</span></button>";};
+  const card=function(q,dove){const P=q.tipoQuiz?tipoDi(q):null;return '<button class="qcard" data-act="apri-quiz" data-id="'+esc(q.id)+'"><span class="qct">'+esc(q.titolo||q.id)+'</span><span class="qcm">'+esc(P?P.nome:"Tipo da scegliere")+(q.lezione?" · "+esc(q.lezione):"")+(q.tempo?" · "+esc(q.tempo)+" min":"")+"</span>"+(dove?'<span class="qcm">'+esc(classeNome(q.classe)+" · "+(areaDi(q)||"Senza argomento"))+"</span>":'<span class="qcm">'+esc(q.argomento||"")+"</span>")+'<span class="qtags">'+(eVerifica(q)?tag("ver","pencil","Verifica"):"")+statoQuiz(q)+"</span></button>";};
   const griglia=function(L,dove){return '<div class="qgrid">'+L.map(function(q){return card(q,dove);}).join("")+"</div>";};
   const conta=function(n,uno,molti){return n+" "+(n===1?uno:molti);};
   const riordino=function(g){return '<ol class="qrord">'+g.att.map(function(q,i){return '<li><span class="t">'+esc(q.lezione?q.lezione+" · ":"")+esc(q.titolo||q.id)+'</span><button class="ib" data-act="sposta" data-g="'+esc(g.chiave)+'" data-id="'+esc(q.id)+'" data-d="-1" aria-label="Sposta su «'+esc(q.titolo||q.id)+'»"'+(i?"":" disabled")+">"+ico("up")+'</button><button class="ib" data-act="sposta" data-g="'+esc(g.chiave)+'" data-id="'+esc(q.id)+'" data-d="1" aria-label="Sposta giù «'+esc(q.titolo||q.id)+'»"'+(i<g.att.length-1?"":" disabled")+">"+ico("down")+"</button></li>";}).join("")+'</ol><div class="actrow"><button class="btn sm primary" data-act="riordina" data-g="'+esc(g.chiave)+'">Fatto</button><button class="btn sm" data-act="ordine-auto" data-g="'+esc(g.chiave)+'">'+ico("undo")+"Ordine automatico</button></div>";};
@@ -1921,6 +2301,7 @@ function homeHTML(){
 function benvenutoHTML(){
   return '<div class="rivbox infobox" role="status"><div class="rivt">'+ico("info")+'<strong>Benvenuto nella dashboard dei quiz</strong></div>'+
     '<p>Qui prepari i quiz Moodle insieme a Claude. Il percorso:</p><ol class="welcome">'+
+    "<li><strong>Personalizza</strong> (l'ingranaggio in alto a destra): di' che cosa insegni e in quali classi. Se nei tuoi quiz non c'è programmazione, la pagina nasconde quello che non ti serve; puoi anche creare i tuoi tipi di quiz.</li>"+
     "<li><strong>Nuovo quiz</strong>: tipo, titolo, lezione, classe, argomento, categoria Moodle, tempo e la richiesta a parole. «Inizia» salva il quiz e avvia una sessione di Claude.</li>"+
     "<li>Claude scrive la <strong>scaletta</strong>: la rivedi nella vista Scaletta, correggi o commenti, e la approvi.</li>"+
     "<li>In chat chiedi a Claude di scrivere il <strong>dettaglio</strong> (tracce, correzioni, soluzioni e test): lo rivedi nella vista Dettaglio e lo approvi.</li>"+
@@ -1932,7 +2313,7 @@ function impostazioniHTML(){
   return '<details class="panel" id="imp"'+(S.impOpen?" open":"")+'><summary>Impostazioni '+(t?tag("ok","check","avvio automatico attivo"):tag("plain","info","avvio automatico non configurato"))+ico("chev","chev")+'</summary><div class="panel-body">'+
     "<p>«Inizia» avvia la sessione di Claude con un'attività programmata del tuo account, che Claude crea quando installa la dashboard. Senza, «Inizia» salva il quiz e ti dà una frase da incollare in chat.</p>"+
     '<label class="fld wide"><span>Id dell\'attività «Avvia quiz dalla dashboard»</span><input class="ctl mono" id="impTrigger" value="'+esc(S.impBozza!=null?S.impBozza:t)+'" placeholder="trig_…" spellcheck="false"></label>'+
-    aiutiEditorHTML()+
+    (senzaCodice()?"":aiutiEditorHTML())+
     '<h3 style="font-size:14px;margin:16px 0 4px">Depositi delle domande</h3>'+
     (depositiNoti().length?'<ul style="margin:0 0 10px;padding-left:1.2em">'+depositiNoti().map(function(d){const n=(d.categorie||[]).length;return "<li><strong>"+esc(d.nome||d.id)+"</strong>"+(d.corso&&d.corso!==d.nome?" · corso «"+esc(d.corso)+"»":"")+" · "+n+(n===1?" categoria nota":" categorie note")+"</li>";}).join("")+"</ul>":"<p class=\"muted\">Nessun deposito registrato.</p>")+
     "<p class=\"hint\">Per mandare le domande direttamente nella banca di un deposito, manda a Claude il backup di un quiz che usa quella banca: registra il deposito e le sue categorie. Quando crei o sposti categorie nel deposito, rimanda un backup per aggiornarle.</p>"+
@@ -1961,7 +2342,7 @@ function salvaAiuti(tipo){
   S.db.doc("impostazioni/editor").set(doc).then(function(){toast("Aiuti dell'editor salvati: "+(scelti.length?scelti.map(function(x){return (AIUTI_EDITOR.find(function(a){return a[0]===x;})||[x,x])[1].toLowerCase();}).join(", "):"nessuno")+".");},function(e){toast("Non sono riuscito a salvare"+(e&&e.code?" ("+e.code+")":"")+".",true);});
 }
 function nuovoHTML(){
-  const n=S.nuovo||(S.nuovo=nuovoVuoto()),ver=n.tipoQuiz==="V"||n.tipoQuiz==="VT";
+  const n=S.nuovo||(S.nuovo=nuovoVuoto()),ver=verificaPreset(n),noCod=senzaCodice();
   const k=function(f){return 'data-nv="'+f+'" data-k="nv:'+f+'"';};
   const fld=function(lbl,html,req,wide){return '<label class="fld'+(wide?" wide":"")+'"><span>'+lbl+(req?' <b class="req" aria-hidden="true">*</b>':"")+"</span>"+html+"</label>";};
   const errs=S.nuovoErr||[];
@@ -1972,20 +2353,20 @@ function nuovoHTML(){
     return h+"</div>";
   }
   h+='<section class="meta nform" aria-label="Dati del nuovo quiz">'+
-    fld("Tipo di quiz",'<select class="ctl" '+k("tipoQuiz")+' aria-required="true">'+opts([["","Scegli"]].concat(tipiScelta("").map(function(t){return [t,TIPI[t].nome];})),n.tipoQuiz)+"</select>"+(n.tipoQuiz?'<small class="muted">'+esc(DESCR_TIPO[n.tipoQuiz]||"")+"</small>":'<small class="muted">Non sai quale scegliere? Apri «Come scegliere il tipo di quiz» qui sotto.</small>'),true,true)+
+    fld("Tipo di quiz",'<select class="ctl" '+k("tipoQuiz")+' aria-required="true">'+opts([["","Scegli"]],n.tipoQuiz)+optsTipi(n.tipoQuiz)+"</select>"+(n.tipoQuiz?'<small class="muted">'+esc(descrTipo(n.tipoQuiz))+"</small>":'<small class="muted">Non sai quale scegliere? Apri «Come scegliere il tipo di quiz» qui sotto, oppure creane uno tuo in «Personalizza».</small>'),true,true)+
     fld("Titolo",'<input class="ctl" '+k("titolo")+' value="'+esc(n.titolo)+'" placeholder="Compare nel menù" aria-required="true">',true,true)+
     fld("Lezione o codice",'<input class="ctl" '+k("lezione")+' value="'+esc(n.lezione)+'" placeholder="Facoltativo: 3, V5R…" title="Se lo lasci vuoto, il quiz riceve un codice di tre caratteri che comincia con la classe, per esempio 4K7."><small class="muted">Vuoto: codice automatico (es. 4K7)</small>',false)+
-    fld("Classe",'<select class="ctl" '+k("classe")+' aria-required="true">'+opts(CLASSI,n.classe)+"</select>",true)+
-    fld("Argomento",'<input class="ctl" list="areeNote" '+k("area")+' value="'+esc(n.area)+'" placeholder="HTML, JavaScript, SQL…" aria-required="true"><small class="muted">Raggruppa i quiz della classe in «Tutti i quiz»</small>'+areeHTML(),true)+
-    fld("Categoria Moodle",'<input class="ctl" '+k("argomento")+' value="'+esc(n.argomento)+'" placeholder="Per esempio: HTML: le tabelle" aria-required="true"><small class="muted">Il nome della categoria delle domande in Moodle</small>',true,true)+
+    fld("Classe",'<select class="ctl" '+k("classe")+' aria-required="true">'+opts(classiScelta(n.classe),n.classe)+"</select>",true)+
+    fld("Argomento",'<input class="ctl" list="areeNote" '+k("area")+' value="'+esc(n.area)+'" placeholder="'+(noCod?"Per esempio: Unit 3":"HTML, JavaScript, SQL…")+'" aria-required="true"><small class="muted">Raggruppa i quiz della classe in «Tutti i quiz»</small>'+areeHTML(),true)+
+    fld("Categoria Moodle",'<input class="ctl" '+k("argomento")+' value="'+esc(n.argomento)+'" placeholder="Per esempio: '+(noCod?"Present perfect":"HTML: le tabelle")+'" aria-required="true"><small class="muted">Il nome della categoria delle domande in Moodle</small>',true,true)+
     fld("Tempo disponibile (minuti)",'<input class="ctl" type="number" min="1" '+k("tempo")+' value="'+esc(n.tempo)+'" aria-required="true">',true)+
-    fld("Linguaggio",'<select class="ctl" '+k("linguaggio")+">"+opts(LINGUAGGI,n.linguaggio)+"</select>",false)+
+    (noCod?"":fld("Linguaggio",'<select class="ctl" '+k("linguaggio")+">"+opts(LINGUAGGI,n.linguaggio)+"</select>",false))+
     (n.tipoQuiz==="LIB"?fld("In Moodle si comporta come",'<select class="ctl" '+k("presetMbz")+">"+opts([["esercitazione","Esercitazione: feedback subito, tentativi illimitati"],["verifica","Verifica: un tentativo, feedback alla restituzione"]],n.presetMbz||"esercitazione")+"</select>",false,true):"")+
     (ver?fld("Varianti per domanda",'<select class="ctl" '+k("varianti")+">"+opts([["1","Una (nessuna variante)"],["2","Due"],["3","Tre"]],n.varianti)+"</select>",false):"")+
     (n.tipoQuiz==="V"?fld("Parte avanzata (per il 9 e il 10)",'<input class="ctl" '+k("avanzata")+' value="'+esc(n.avanzata)+'" placeholder="Gli argomenti: LEFT JOIN, GROUP BY e HAVING su tre tabelle…">',false,true):"")+
     (n.tipoQuiz?avanzateHTML(n,k):"")+
-    "</section>"+guidaTipiHTML(n.tipoQuiz)+
-    '<label class="fld"><span>Richiesta <b class="req" aria-hidden="true">*</b> · scrivi come in chat che cosa vuoi, da dove partire, che cosa evitare</span><textarea class="ctl note big" '+k("richiesta")+' aria-required="true" placeholder="Per esempio: verifica di ripasso su SELECT, JOIN e GROUP BY, tre domande di teoria, una pagina PHP con form…">'+esc(n.richiesta)+"</textarea></label>"+
+    "</section>"+guidaTipiHTML(n.tipoQuiz)+primoUsoHTML(n)+
+    '<label class="fld"><span>Richiesta <b class="req" aria-hidden="true">*</b> · scrivi come in chat che cosa vuoi, da dove partire, che cosa evitare</span><textarea class="ctl note big" '+k("richiesta")+' aria-required="true" placeholder="'+(noCod?"Per esempio: verifica su present perfect e past simple, un testo con le domande, venti frasi da completare…":"Per esempio: verifica di ripasso su SELECT, JOIN e GROUP BY, tre domande di teoria, una pagina PHP con form…")+'">'+esc(n.richiesta)+"</textarea></label>"+
     '<label class="chk"><input type="checkbox" '+k("materiale")+(n.materiale?" checked":"")+"> Ho dei file da allegare (manuale, esercitazioni svolte, backup): li allego in chat dopo l'avvio, e la sessione mi aspetta</label>"+
     (errs.length?'<p class="nerr" role="alert">'+ico("warn")+"Mancano: "+esc(errs.join(", "))+".</p>":"")+
     '<div class="actrow"><button class="btn primary" data-act="inizia"'+(S.inviando?" disabled":"")+">"+ico("open")+(S.inviando?"Invio in corso…":"Inizia")+'</button><span class="hint" style="max-width:60ch">Salva il quiz nella dashboard e avvia una sessione di Claude che scrive la scaletta. Le tracce si scrivono dopo, quando l\'hai approvata.</span></div></div>';
@@ -2119,11 +2500,12 @@ async function inizia(){
   if(!S.db)return;
   S.inviando=true;render();
   if(!String(n.lezione||"").trim())n.lezione=codiceCasuale(n.classe);
-  const id=idNuovo(n),ver=n.tipoQuiz==="V"||n.tipoQuiz==="VT";
+  const id=idNuovo(n),ver=verificaPreset(n);
   const doc={titolo:String(n.titolo).trim(),tipoQuiz:n.tipoQuiz,lezione:String(n.lezione).trim(),classe:n.classe,area:String(n.area).trim(),argomento:String(n.argomento).trim(),tempo:num(n.tempo),
-    linguaggio:n.linguaggio||"",varianti:ver?Number(n.varianti)||1:1,avanzata:n.tipoQuiz==="V"?String(n.avanzata||"").trim():"",richiesta:String(n.richiesta).trim(),materiale:!!n.materiale,
+    linguaggio:senzaCodice()?"teoria":n.linguaggio||"",varianti:ver?Number(n.varianti)||1:1,avanzata:n.tipoQuiz==="V"?String(n.avanzata||"").trim():"",richiesta:String(n.richiesta).trim(),materiale:!!n.materiale,
     fase:"richiesta",note:"",creato:new Date().toISOString()};
   if(n.tipoQuiz==="LIB")doc.presetMbz=n.presetMbz==="verifica"?"verifica":"esercitazione";
+  if(eMio(n.tipoQuiz)){doc.presetMbz=presetQuiz(n);doc.tipoNome=tipoDi(n).nome;}
   AVANZATE.forEach(function(f){const v=n[f]?valoreAvanzata(n,f,n[f]):"";if(v)doc[f]=v;});
   if(String(n.password||"").trim())doc.password=String(n.password).trim();
   try{await S.db.doc("quiz/"+id).set(doc);}catch(e){S.inviando=false;toast("Non sono riuscito a salvare il quiz"+(e&&e.code?" ("+e.code+")":"")+".",true);return render();}
@@ -2139,7 +2521,6 @@ function errorHTML(){
 function tag(kind,icon,text){return '<span class="tag '+kind+'">'+ico(icon)+esc(text)+"</span>";}
 
 function metaHTML(q){
-  const P=TIPI[q.tipoQuiz]||TIPI.ED;
   const k=function(f){return 'data-q="'+f+'" data-k="q:'+f+'"';};
   const nx=NEXT[q.fase];
   const errs=S.avvCount?S.avvCount.err:0;
@@ -2164,9 +2545,9 @@ function metaHTML(q){
   if(q.fase==="dettaglio-approvato"&&!espInCorso(q))btn+='<div class="actrow"><button class="btn sm" data-act="segna-esportato">'+(esportato(q)?"Segna come da esportare":"Segna come già esportato")+'</button><span class="hint">Se hai generato il backup in un altro modo, o se lo devi rifare.</span></div>';
   return '<section class="meta" aria-label="Dati del quiz">'+
     '<label class="fld wide"><span>Nome del quiz (menù e attività in Moodle)</span><input class="ctl" '+k("titolo")+' value="'+esc(q.titolo)+'" aria-label="Nome del quiz"></label>'+
-    '<label class="fld"><span>Tipo di quiz</span><select class="ctl" '+k("tipoQuiz")+' aria-label="Tipo di quiz">'+opts(tipiScelta(q.tipoQuiz).map(function(t){return [t,TIPI[t].nome];}),q.tipoQuiz)+"</select></label>"+
+    '<label class="fld"><span>Tipo di quiz</span><select class="ctl" '+k("tipoQuiz")+' aria-label="Tipo di quiz">'+optsTipi(q.tipoQuiz)+"</select></label>"+
     '<label class="fld"><span>Lezione (numero, o codice della verifica)</span><input class="ctl" '+k("lezione")+' value="'+esc(q.lezione)+'" placeholder="3, oppure V5R" aria-label="Numero di lezione o codice della verifica"></label>'+
-    '<label class="fld"><span>Classe</span><select class="ctl" '+k("classe")+' aria-label="Classe">'+opts(CLASSI,q.classe||"")+"</select></label>"+
+    '<label class="fld"><span>Classe</span><select class="ctl" '+k("classe")+' aria-label="Classe">'+opts(classiScelta(q.classe),q.classe||"")+"</select></label>"+
     '<label class="fld"><span>Argomento (gruppo in «Tutti i quiz»)</span><input class="ctl" list="areeNote" '+k("area")+' value="'+esc(q.area||"")+'" placeholder="HTML, JavaScript, SQL…" aria-label="Argomento">'+areeHTML()+"</label>"+
     '<label class="fld wide"><span>Categoria Moodle</span><input class="ctl" '+k("argomento")+' value="'+esc(q.argomento)+'" aria-label="Categoria Moodle"></label>'+
     '<label class="fld"><span>Tempo disponibile (minuti)</span><input class="ctl" type="number" min="0" data-t="n" '+k("tempo")+' value="'+esc(q.tempo)+'" aria-label="Tempo disponibile in minuti"></label>'+
@@ -2181,10 +2562,11 @@ function metaHTML(q){
 function kpiHTML(q,C){
   const P=C.P,t=C.tot,T=num(q.tempo);
   let pTag,mTag;
-  if(!P.p100)pTag=tag("plain","info","Senza voto");
+  if(!P.p100)pTag=tag("plain","info",P.proprio&&haPDP(q)?"Totale libero":"Senza voto");
   else pTag=Math.abs(t.p-100)<0.001?tag("ok","check","Totale corretto"):tag("warn","warn","Dovrebbe essere 100");
-  if(P.senzaPreset)mTag=tag("plain","info",T?"Limite del quiz":"Senza limite di tempo");
+  if(P.senzaPreset||P.tempoRule==="nessuna")mTag=tag("plain","info",T?"Limite del quiz":"Senza limite di tempo");
   else if(!T)mTag=tag("warn","warn","Tempo non impostato");
+  else if(P.tempoRule==="quota"&&prefDi("V04",q))mTag=t.m>T?tag("err","err","Oltre di "+(t.m-T)+" min"):tag("ok","check","Nel tempo");
   else if(P.tempoRule==="quota"){const k=t.m/T;mTag=k>0.85||k<0.65?tag("warn","warn","Previsti circa "+Math.round(T*0.75)):tag("ok","check","Circa i tre quarti");}
   else mTag=t.m>T?tag("err","err","Oltre di "+(t.m-T)+" min"):(T-t.m<5?tag("warn","warn","Margine di "+(T-t.m)+" min"):tag("ok","check","Margine di "+(T-t.m)+" min"));
   return '<dl class="kpis" aria-label="Riepilogo">'+
@@ -2205,8 +2587,8 @@ function avvisiHTML(list){
   const names={err:"Errore",warn:"Attenzione",info:"Nota"},icons={err:"err",warn:"warn",info:"info"};
   const body=list.length?'<ul class="alist">'+list.map(function(a){
     return '<li class="al">'+tag(a.sev,icons[a.sev],names[a.sev])+"<p>"+esc(a.msg)+"</p>"+(a.id?'<button class="btn sm go" data-act="goto" data-id="'+esc(a.id)+'">Vai alla riga</button>':"")+"</li>";
-  }).join("")+"</ul>":'<p class="alist-ok">Nessun errore né avviso: la scaletta rispetta le regole del preset.</p>';
-  return '<details class="panel" id="avvisi"'+(S.avvisiOpen?" open":"")+'><summary>Avvisi del preset '+sum.join(" ")+ico("chev","chev")+'</summary><div class="panel-body">'+body+"</div></details>";
+  }).join("")+"</ul>":'<p class="alist-ok">Nessun errore né avviso: la scaletta rispetta le regole del tipo di quiz.</p>';
+  return '<details class="panel" id="avvisi"'+(S.avvisiOpen?" open":"")+'><summary>Avvisi sul quiz '+sum.join(" ")+ico("chev","chev")+'</summary><div class="panel-body">'+body+"</div></details>";
 }
 function meter(val,t,max,label){
   const w=Math.max(0,Math.min(100,val/max*100)),o=t&&off(val,t);
@@ -2222,14 +2604,16 @@ function distHTML(q,C){
   if(C.gr.altro.p||C.gr.altro.m)list.push(C.gr.altro);
   return '<details class="panel" id="dist" open><summary>Punti e minuti per parte'+ico("chev","chev")+'</summary><div class="panel-body"><table class="dist"><thead><tr><th scope="col">Parte</th><th scope="col">Punti (assegnati / obiettivo)</th><th scope="col">Minuti (assegnati / previsti)</th></tr></thead><tbody>'+
     list.map(function(a){return "<tr><td>"+esc(a.g.n)+"</td><td>"+meter(a.p,target(a.g,"p"),maxP,a.g.n+": punti")+"</td><td>"+meter(a.m,target(a.g,"m"),maxM,a.g.n+": minuti")+"</td></tr>";}).join("")+
-  '</tbody></table><p class="legend">La barra scura segna l\'obiettivo del preset; se il valore se ne allontana compaiono un\'icona di attenzione e lo scarto.</p></div></details>';
+  '</tbody></table><p class="legend">La barra scura segna l\'obiettivo del tipo di quiz; se il valore se ne allontana compaiono un\'icona di attenzione e lo scarto.</p></div></details>';
 }
 function tipOptions(q,sel){
-  const groups={};CATALOGO.forEach(function(c){(groups[c.gruppo]=groups[c.gruppo]||[]).push(c);});
+  const groups={};CATALOGO.forEach(function(c){if(senzaCodice()&&tipologiaCodice(c)&&c.id!==sel)return;(groups[c.gruppo]=groups[c.gruppo]||[]).push(c);});
   let h='<option value="">Scegli la tipologia</option>';
   Object.keys(groups).forEach(function(g){h+='<optgroup label="'+esc(g)+'">'+groups[g].map(function(c){return '<option value="'+c.id+'"'+(c.id===sel?" selected":"")+">"+esc(c.nome)+(prevista(c,q)?"":" (non prevista)")+"</option>";}).join("")+"</optgroup>";});
   return h;
 }
+/* il sostegno riguarda il debugging, che è la parte 5 nelle esercitazioni di programmazione */
+function haSostegno(q,r){return Number(r.parte)===5&&["ED","EP","ER"].indexOf(tipoBase(q))>=0;}
 function rowHTML(q,r,P,conTag){
   const c=CAT[r.tipologia],bad=c&&!prevista(c,q);
   const k=function(f){return 'data-id="'+esc(r.id)+'" data-f="'+f+'" data-k="'+esc(r.id)+":"+f+'"';};
@@ -2244,8 +2628,8 @@ function rowHTML(q,r,P,conTag){
    '<td><select class="cell" '+k("parte")+' data-t="parte" aria-label="Parte">'+opts(partiOpts,r.parte)+"</select></td>"+
    '<td class="n"><input class="cell" type="number" min="0" step="1" data-t="n" '+k("punti")+' value="'+esc(r.punti)+'" aria-label="Punti">'+chkPDP(q,c,k("pdp"),!!r.pdp)+'</td>'+
    '<td class="n"><input class="cell" type="number" min="0" step="1" data-t="n" '+k("minuti")+' value="'+esc(r.minuti)+'" aria-label="Minuti"></td>'+
-   '<td><select class="cell" '+k("strumento")+' aria-label="Strumento nella traccia">'+opts(STRUMENTO,r.strumento)+"</select>"+
-     (Number(r.parte)===5?'<span class="sub"><span>Sostegno</span><select class="cell" '+k("sostegno")+' aria-label="Sostegno nel debugging">'+opts(SOSTEGNO,r.sostegno)+"</select></span>":"")+"</td>"+
+   '<td class="solo-codice"><select class="cell" '+k("strumento")+' aria-label="Strumento nella traccia">'+opts(STRUMENTO,r.strumento)+"</select>"+
+     (haSostegno(q,r)?'<span class="sub"><span>Sostegno</span><select class="cell" '+k("sostegno")+' aria-label="Sostegno nel debugging">'+opts(SOSTEGNO,r.sostegno)+"</select></span>":"")+"</td>"+
    '<td><select class="cell'+(r.stato==="da-rivedere"?" riv":"")+'" '+k("stato")+' aria-label="Stato">'+opts(STATO,r.stato)+"</select></td>"+
    '<td class="acts">'+
      '<button class="ib" data-act="up" data-id="'+esc(r.id)+'" title="Sposta su" aria-label="Sposta su">'+ico("up")+"</button>"+
@@ -2275,8 +2659,8 @@ function gruppoHTML(q,u,P){
    '<td><select class="cell" '+k("parte")+' data-t="parte" aria-label="Parte">'+opts(partiOpts,r.parte)+"</select></td>"+
    '<td class="n"><input class="cell" type="number" min="0" step="1" data-t="n" '+k("punti")+' value="'+esc(r.punti)+'" aria-label="Punti">'+chkPDP(q,c,k("pdp"),u.rows.some(function(x){return !!x.pdp;}))+'</td>'+
    '<td class="n"><input class="cell" type="number" min="0" step="1" data-t="n" '+k("minuti")+' value="'+esc(r.minuti)+'" aria-label="Minuti"></td>'+
-   '<td><select class="cell" '+k("strumento")+' aria-label="Strumento nella traccia">'+opts(STRUMENTO,r.strumento)+"</select>"+
-     (Number(r.parte)===5?'<span class="sub"><span>Sostegno</span><select class="cell" '+k("sostegno")+' aria-label="Sostegno nel debugging">'+opts(SOSTEGNO,r.sostegno)+"</select></span>":"")+"</td>"+
+   '<td class="solo-codice"><select class="cell" '+k("strumento")+' aria-label="Strumento nella traccia">'+opts(STRUMENTO,r.strumento)+"</select>"+
+     (haSostegno(q,r)?'<span class="sub"><span>Sostegno</span><select class="cell" '+k("sostegno")+' aria-label="Sostegno nel debugging">'+opts(SOSTEGNO,r.sostegno)+"</select></span>":"")+"</td>"+
    '<td><span class="vstato">'+statoVarianti(u.rows)+"</span></td>"+
    '<td class="acts">'+
      '<button class="ib" data-act="up" data-id="'+esc(gid)+'" title="Sposta su" aria-label="Sposta su">'+ico("up")+"</button>"+
@@ -2289,13 +2673,13 @@ function gruppoHTML(q,u,P){
     const d=dbVariante(x),has=!!String(x.traccia||"").trim(),cv=S.del===x.id;
     h+='<tr id="r-'+esc(x.id)+'" class="var"><td colspan="2"><span class="vlet">'+esc(x.pos||"?")+"</span></td>"+
       '<td>'+(d?'<span class="real">'+esc(d)+"</span>":"")+'<textarea class="cell" data-id="'+esc(x.id)+'" data-f="sintesi" data-k="'+esc(x.id)+':sintesi" rows="2" placeholder="Che cosa chiede questa variante" aria-label="Che cosa chiede la variante '+esc(lettera(x))+'">'+esc(x.sintesi)+"</textarea></td>"+
-      '<td colspan="5"><span class="real">'+(has?"Traccia scritta":"Traccia da scrivere")+"</span></td>"+
+      '<td colspan="'+(senzaCodice()?4:5)+'"><span class="real">'+(has?"Traccia scritta":"Traccia da scrivere")+"</span></td>"+
       '<td><select class="cell'+(x.stato==="da-rivedere"?" riv":"")+'" data-id="'+esc(x.id)+'" data-f="stato" data-k="'+esc(x.id)+':stato" aria-label="Stato della variante">'+opts(STATO,x.stato)+"</select></td>"+
       '<td class="acts"><button class="ib" data-act="open" data-id="'+esc(x.id)+'" title="Apri la variante nel dettaglio" aria-label="Apri la variante nel dettaglio">'+ico("open")+"</button>"+
       (cv?'<button class="ib confirm" data-act="delvar" data-id="'+esc(x.id)+'">Conferma</button>':'<button class="ib danger" data-act="delvar" data-id="'+esc(x.id)+'" title="Elimina questa variante" aria-label="Elimina questa variante">'+ico("trash")+"</button>")+
       "</td></tr>";
   });
-  h+='<tr class="var"><td colspan="2"></td><td colspan="8"><button class="btn sm" data-act="addvar" data-id="'+esc(gid)+'">'+ico("plus")+"Aggiungi variante</button></td></tr>";
+  h+='<tr class="var"><td colspan="2"></td><td colspan="'+(senzaCodice()?7:8)+'"><button class="btn sm" data-act="addvar" data-id="'+esc(gid)+'">'+ico("plus")+"Aggiungi variante</button></td></tr>";
   return h;
 }
 function dbPanelHTML(q,rows){
@@ -2375,15 +2759,15 @@ function scalettaHTML(){
     const r=u.r;
     if(r.sezione!==last){
       last=r.sezione;const s=secTot[last];
-      tbody+='<tr class="sec"><td colspan="10"><div class="secin"><input class="sec-name" data-sec="'+esc(last)+'" data-k="sec:'+esc(last)+'" value="'+esc(last)+'" aria-label="Nome della sezione"><span class="sum">'+s.n+(s.n===1?" domanda":" domande")+" · "+f1(s.p)+" punti · "+f1(s.m)+' min</span><button class="btn sm" data-act="add" data-sec="'+esc(last)+'">'+ico("plus")+"Aggiungi domanda</button></div></td></tr>";
+      tbody+='<tr class="sec"><td colspan="'+(senzaCodice()?9:10)+'"><div class="secin"><input class="sec-name" data-sec="'+esc(last)+'" data-k="sec:'+esc(last)+'" value="'+esc(last)+'" aria-label="Nome della sezione"><span class="sum">'+s.n+(s.n===1?" domanda":" domande")+" · "+f1(s.p)+" punti · "+f1(s.m)+' min</span><button class="btn sm" data-act="add" data-sec="'+esc(last)+'">'+ico("plus")+"Aggiungi domanda</button></div></td></tr>";
     }
     tbody+=u.tag?gruppoHTML(q,u,C.P):rowHTML(q,r,C.P,usaTag(q,rows));
   });
   const arcBan=q.archiviato?'<div class="rivbox" role="status"><div class="rivt">'+ico("lock")+'<strong>Quiz archiviato</strong></div><p>Non compare più tra i quiz attivi del menù, ma resta nel database finché non lo elimini.</p><div><button class="btn" data-act="riattiva">'+ico("undo")+"Riattiva il quiz</button></div></div>":"";
   return '<div class="stack">'+arcBan+richiestaHTML(q,rows)+metaHTML(q)+kpiHTML(q,C)+avvisiHTML(av)+distHTML(q,C)+grigliaPanelHTML(q,rows)+dbPanelHTML(q,rows)+
     '<section aria-label="Scaletta"><div class="tbar"><h2>Scaletta ('+(function(){const U=unita(rows),nv=U.filter(function(u){return u.tag;}).length;return U.length+(U.length===1?" riga":" righe")+(nv?", di cui "+nv+" con varianti":"");})()+')</h2><div class="sp"><button class="btn sm" data-act="renumber" title="Numera le pagine in sequenza, tenendo insieme le domande che ne condividono una">Rinumera le pagine</button><button class="btn sm" data-act="addsec">'+ico("plus")+"Aggiungi sezione</button></div></div>"+
-    '<div class="tw" tabindex="0" role="region" aria-label="Tabella della scaletta"><table class="sc"><colgroup><col style="width:64px"><col style="width:68px"><col style="width:330px"><col style="width:210px"><col style="width:170px"><col style="width:70px"><col style="width:70px"><col style="width:160px"><col style="width:130px"><col style="width:150px"></colgroup>'+
-    '<thead><tr><th scope="col">Pag.</th><th scope="col">Pos.</th><th scope="col">Titolo e che cosa chiede</th><th scope="col">Tipologia</th><th scope="col">Parte</th><th scope="col">Punti</th><th scope="col">Min.</th><th scope="col">Strumento nella traccia</th><th scope="col">Stato</th><th scope="col"><span class="sr">Azioni</span></th></tr></thead><tbody>'+tbody+"</tbody></table></div></section>"+
+    '<div class="tw" tabindex="0" role="region" aria-label="Tabella della scaletta"><table class="sc"><colgroup><col style="width:64px"><col style="width:68px"><col style="width:330px"><col style="width:210px"><col style="width:170px"><col style="width:70px"><col style="width:70px"><col class="solo-codice" style="width:160px"><col style="width:130px"><col style="width:150px"></colgroup>'+
+    '<thead><tr><th scope="col">Pag.</th><th scope="col">Pos.</th><th scope="col">Titolo e che cosa chiede</th><th scope="col">Tipologia</th><th scope="col">Parte</th><th scope="col">Punti</th><th scope="col">Min.</th><th scope="col" class="solo-codice">Strumento nella traccia</th><th scope="col">Stato</th><th scope="col"><span class="sr">Azioni</span></th></tr></thead><tbody>'+tbody+"</tbody></table></div></section>"+
     '<details class="panel" id="note"'+(S.noteOpen?" open":"")+'><summary>Note sul quiz'+ico("chev","chev")+'</summary><div class="panel-body"><textarea id="noteBox" class="ctl note" data-q="note" data-k="q:note" aria-label="Note sul quiz">'+esc(q.note)+"</textarea></div></details>"+gestioneHTML(q)+
   "</div>";
 }
@@ -2406,7 +2790,7 @@ function dettaglioHTML(){
     const dots=u.tag?'<span class="dvar" title="'+scritte+" tracce scritte su "+u.rows.length+'">'+u.rows.map(function(y){return '<span class="dot'+(String(y.traccia||"").trim()?" ok":"")+'"></span>';}).join("")+"</span>":'<span class="dot'+(scritte?" ok":"")+'" title="'+(scritte?"Traccia scritta":"Traccia da scrivere")+'"></span>';
     list+='<button class="ditem" data-act="sel" data-id="'+esc(dest.id)+'"'+(cur?' aria-current="true"':"")+'><span class="dpos">'+esc(u.tag?basePos(x):x.pos)+'</span><span class="dtit">'+esc(x.titolo||"(senza titolo)")+(riv?' <span class="pill">Da rivedere</span>':"")+"</span>"+dots+'<span class="sr">'+(u.tag?scritte+" tracce scritte su "+u.rows.length+" varianti":(scritte?"traccia scritta":"traccia da scrivere"))+"</span></button>";
   });
-  const c=CAT[r.tipologia],P=TIPI[q.tipoQuiz]||TIPI.ED,pt=P.parti.find(function(p){return p[0]===Number(r.parte);});
+  const c=CAT[r.tipologia],P=tipoDi(q),pt=P.parti.find(function(p){return p[0]===Number(r.parte);});
   const chips=['<span class="chip">Pagina <b>'+esc(r.pag)+"</b></span>"];
   chips.push('<span class="chip"><b>'+esc(c?c.nome:"Tipologia da scegliere")+"</b>"+(c?" · "+esc(c.real):"")+"</span>");
   if(pt)chips.push('<span class="chip">Parte <b>'+esc(pt[1])+"</b></span>");
@@ -2591,10 +2975,12 @@ function render(){
   const a=document.activeElement;let fk=null,ss=null,se=null;
   if(a&&main.contains(a)&&a.dataset&&a.dataset.k){fk=a.dataset.k;try{ss=a.selectionStart;se=a.selectionEnd;}catch(e){}}
   renderHeader();
+  main.classList.toggle("senza-codice",senzaCodice());
   if(S.error)main.innerHTML=errorHTML();
   else if(!S.ready)main.innerHTML='<p class="empty">Caricamento…</p>';
   else if(S.view==="home")main.innerHTML=homeHTML();
   else if(S.view==="nuovo")main.innerHTML=nuovoHTML();
+  else if(S.view==="personalizza")main.innerHTML=personalizzaHTML();
   else if(!S.quiz)main.innerHTML=emptyHTML();
   else if(S.rowsFor!==S.quizId)main.innerHTML='<p class="empty">Caricamento…</p>';
   else main.innerHTML=S.view==="scaletta"?scalettaHTML():dettaglioHTML();
@@ -2854,6 +3240,7 @@ function stepSel(d){
   S.sel=t.id;S.edit=null;render();mostraArticolo();
 }
 function act(a,d){
+  if(/^(personalizza|pz-|pf-|tp-|te-|reg-|vo-)/.test(a))return attoPersonalizza(a,d);
   switch(a){
     case "up":return move(d.id,-1);
     case "down":return move(d.id,1);
@@ -2956,12 +3343,14 @@ main.addEventListener("toggle",function(e){
 },true);
 main.addEventListener("input",function(e){
   const t=e.target;
+  if(scrittoPersonalizza(t))return;
   if(t.dataset.draft&&S.edit){S.edit[t.dataset.draft]=t.value;return;}
-  if(t.dataset.nv){S.nuovo[t.dataset.nv]=t.type==="checkbox"?t.checked:t.value;if(t.dataset.nv==="tempo")S.nuovo.tempoAuto=false;if(t.dataset.nv==="tipoQuiz")tempoProposto(S.nuovo);if(t.dataset.nv==="area")S.nuovo.areaAuto=false;if(t.dataset.nv==="linguaggio")areaProposta(S.nuovo);if(AVANZATE.indexOf(t.dataset.nv)>=0)S.nuovo[t.dataset.nv]=valoreAvanzata(S.nuovo,t.dataset.nv,t.value);if(t.dataset.nv==="tipoQuiz"||t.dataset.nv==="linguaggio"||t.dataset.nv==="presetMbz"||AVANZATE.indexOf(t.dataset.nv)>=0){render();}return;}
+  if(t.dataset.nv){S.nuovo[t.dataset.nv]=t.type==="checkbox"?t.checked:t.value;if(t.dataset.nv==="tempo")S.nuovo.tempoAuto=false;if(t.dataset.nv==="tipoQuiz"){S.regEd=null;applicaTipo(S.nuovo);}if(t.dataset.nv==="area")S.nuovo.areaAuto=false;if(t.dataset.nv==="linguaggio")areaProposta(S.nuovo);if(AVANZATE.indexOf(t.dataset.nv)>=0){S.nuovo[t.dataset.nv]=valoreAvanzata(S.nuovo,t.dataset.nv,t.value);S.nuovo.avAuto=(S.nuovo.avAuto||[]).filter(function(f){return f!==t.dataset.nv;});}if(t.dataset.nv==="tipoQuiz"||t.dataset.nv==="linguaggio"||t.dataset.nv==="presetMbz"||AVANZATE.indexOf(t.dataset.nv)>=0){render();}return;}
   if(t.dataset.k)S.dirty[t.dataset.k]=t.value;
 });
 main.addEventListener("change",function(e){
   const t=e.target;
+  if(scrittoPersonalizza(t))return;
   if(t.dataset.aiuto)return void salvaAiuti(t.dataset.aiuto);
   if(t.dataset.grp){
     let v=t.dataset.t==="b"?t.checked:t.value;
@@ -3002,6 +3391,7 @@ main.addEventListener("change",function(e){
     delete S.dirty[t.dataset.k];
     if(t.dataset.q==="fase"&&v==="dettaglio-approvato")approvaRighe();
     if(t.dataset.q==="fase")return void save(quizPath(),patchFase(v));
+    if(t.dataset.q==="tipoQuiz")return void save(quizPath(),patchTipo(S.quiz,v));
     return void save(quizPath(),(function(){const o={};o[t.dataset.q]=v;return o;})());
   }
   if(t.dataset.sec!==undefined){
@@ -3011,8 +3401,9 @@ main.addEventListener("change",function(e){
 });
 $("#quizSel").addEventListener("change",function(e){
   const id=e.target.value;if(bozzaCambiata())e.target.value=S.quizId;
-  conLaBozza(function(){S.quizId=id;if(S.view==="home"||S.view==="nuovo")S.view="scaletta";S.sel=null;S.edit=null;S.dirty={};selectQuiz();render();});
+  conLaBozza(function(){S.quizId=id;if(S.view==="home"||S.view==="nuovo"||S.view==="personalizza")S.view="scaletta";S.sel=null;S.edit=null;S.dirty={};selectQuiz();render();});
 });
+$("#btnPers").addEventListener("click",function(){conLaBozza(function(){S.edit=null;S.tipoEd=null;act("personalizza",{});});});
 document.querySelector(".tabs").addEventListener("click",function(e){const b=e.target.closest("[data-view]");if(!b)return;const v=b.dataset.view;conLaBozza(function(){S.view=v;S.edit=null;render();window.scrollTo(0,0);});});
 
 /* ------------------------------------------------------------------ dati */
@@ -3029,8 +3420,8 @@ function apriNuovo(){
   try{localStorage.setItem(VISTI,JSON.stringify(S.quizzes.filter(function(q){return q.fase!=="richiesta";}).map(function(q){return q.id;})));}catch(e){}
   if(!nuovi.length)return;
   const q=nuovi[0];
-  if(q.id===S.quizId&&S.view!=="home"&&S.view!=="nuovo")return;
-  const occupato=S.edit||Object.keys(S.dirty||{}).length||(S.view==="nuovo"&&!S.avvio);
+  if(q.id===S.quizId&&S.view!=="home"&&S.view!=="nuovo"&&S.view!=="personalizza")return;
+  const occupato=S.edit||Object.keys(S.dirty||{}).length||(S.view==="nuovo"&&!S.avvio)||S.view==="personalizza";
   if(occupato){toast("Nuovo quiz pronto: «"+(q.titolo||q.id)+"». Lo trovi in cima all'elenco.");return;}
   S.quizId=q.id;S.view="scaletta";S.sel=null;S.edit=null;S.dirty={};S.avvio=null;S.restoreY=null;
   if(visti)toast("Aperto il nuovo quiz «"+(q.titolo||q.id)+"».");
@@ -3057,6 +3448,9 @@ async function init(){
   db.doc(PERCORSO_IMPOSTAZIONI).onSnapshot(function(snap){S.imp=snap.exists?Object.assign({},snap.data()||{}):{};render();},function(){S.imp={};render();});
   db.doc(PERCORSO_DEPOSITI).onSnapshot(function(snap){const d=snap.exists?(snap.data()||{}):{};S.depositi=Array.isArray(d.depositi)?d.depositi:[];render();},function(){S.depositi=[];render();});
   db.doc(PERCORSO_SEB).onSnapshot(function(snap){const d=snap.exists?(snap.data()||{}):{};S.sebFile=d.nome||"";render();},function(){S.sebFile="";render();});
+  db.doc(PERCORSO_PRESET).onSnapshot(function(snap){S.presetDoc=snap.exists?Object.assign({},snap.data()||{}):{};S.presetPronto=true;registraTipi(S.presetDoc);render();},function(){S.presetPronto=false;});
+  db.doc(PERCORSO_PREFERENZE).onSnapshot(function(snap){S.pref=snap.exists?Object.assign({},snap.data()||{}):{};S.prefPronte=true;render();},function(){S.prefPronte=false;});
+  db.doc(PERCORSO_PROFILO).onSnapshot(function(snap){S.profilo=snap.exists?Object.assign({},snap.data()||{}):{};render();},function(){});
   db.collection("quiz").onSnapshot(function(snap){
     S.quizzes=snap.docs.map(function(d){const o=Object.assign({},d.data()||{});o.id=d.id;return o;}).sort(perData);
     if(!S.quizzes.some(function(q){return q.id===S.quizId;})){const a=S.quizzes.find(function(q){return !q.archiviato;})||S.quizzes[0];S.quizId=a?a.id:null;}
