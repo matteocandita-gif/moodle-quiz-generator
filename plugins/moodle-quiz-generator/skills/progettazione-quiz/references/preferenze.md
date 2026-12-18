@@ -45,7 +45,7 @@ Le **regole fisse** (in fondo) stanno sopra a tutto: non le cambia né una richi
 | Codice | `valore` |
 |---|---|
 | V01 | `{"base": 80, "avz": 20}` |
-| V15 | `{"b1": 20, "b2": 30, "b3": 20, "b4": 15, "b5": 15}`: ricordare, comprendere, applicare, analizzare, valutare e creare |
+| V15 | `{"b1": 20, "b2": 30, "b3": 20, "b4": 15, "b5": 15}`: ricordare, comprendere, applicare, analizzare, valutare e creare; oppure `{"bloom": false}` se il docente non usa i livelli di Bloom |
 | V22 | `{"seb": "no"}`, `"manuale"` o `"file"` |
 | E09, E21 | `{"tempo": 55}` |
 | E11 | `{"es": 20, "dbg": 25, "gui": 20, "fin": 35}`: esempio svolto e completamento, debugging, guidato, finali |
@@ -78,6 +78,7 @@ Alcune regole sono quelle che un docente cambia più spesso. La prima volta che 
 | VT | V15, V07, V22 |
 
 - Salta quelle con una voce tra le preferenze o già in `chieste`; con una materia senza programmazione (`preset-personali.md`) salta E03, E04, E09, V01, L12; in un tipo del docente salta anche V15 e V22 (li decide il tipo).
+- V15 si propone come una possibilità, non come un obbligo: il docente può tenere i livelli di Bloom, cambiarne i punti o non usarli (dì in una riga che cosa sono, perché non tutti li conoscono).
 - Proponile insieme alle altre informazioni essenziali, in un solo messaggio breve: per ogni regola la decisione predefinita del plugin in una frase, poi «Vanno bene così o vuoi cambiarne qualcuna? Puoi farlo in qualunque altro momento».
 - Salva le risposte: una voce per ogni regola cambiata, e tutte quelle proposte in `chieste`. Se il docente non risponde su queste, vai avanti con le regole predefinite, senza scriverle in `chieste` e senza insistere.
 - Nell'attività programmata non chiedere: il docente non c'è.

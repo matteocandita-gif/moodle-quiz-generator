@@ -1826,7 +1826,7 @@ function renderHeader(){
   if(S.view==="personalizza")$("#btnPers").setAttribute("aria-current","page");else $("#btnPers").removeAttribute("aria-current");
 }
 /* ------------------------------------------------------------------ vista iniziale e nuovo quiz */
-const VERSIONE_PAGINA="0.10.0";
+const VERSIONE_PAGINA="0.10.1";
 const PERCORSO_IMPOSTAZIONI="impostazioni/avvio";
 /* depositi delle domande (banche qbank dei corsi deposito): li scrive Claude leggendo un backup */
 const PERCORSO_DEPOSITI="impostazioni/depositi";
@@ -1843,7 +1843,7 @@ const GUIDA_TIPO={
   ED:["Lezione su un argomento nuovo","Le pagine di spiegazione stanno dentro il quiz; per ogni blocco esempio svolto, completamento, debugging ed esercizio guidato, poi gli esercizi finali. 100 punti (completamento 20, debugging 25, guidato 20, finali 35), voto interno non verbalizzato, feedback subito. Una lezione di due ore: 105 minuti."],
   EDT:["Come la precedente, senza codice","Pagine di spiegazione seguite subito dalle domande di comprensione (vero/falso, risposta multipla, completamento, metti in ordine, corrispondenze). 100 punti a multipli di 5, feedback subito. Per un argomento con teoria e pratica si fanno due quiz: questo e un'esercitazione con spiegazione."],
   V:["Verifica con voto di JavaScript, SQL o PHP","Di ripasso (tutti gli argomenti, un esercizio per argomento) o di dettaglio (uno o due argomenti, esercizi di difficoltà crescente). Parte base 85 punti e parte avanzata 15, per il 9 e il 10. Un tentativo, feedback alla restituzione; varianti possibili per le verifiche di recupero."],
-  VT:["Verifica di teoria con voto","Domande per livelli di Bloom: ricordare 20, comprendere 30, applicare 20, analizzare 15, valutare e creare 15. Feedback alla restituzione."],
+  VT:["Verifica di teoria con voto","Domande per livelli di Bloom: ricordare 20, comprendere 30, applicare 20, analizzare 15, valutare e creare 15. Puoi anche non usare i livelli: lo scegli in «Personalizza». Feedback alla restituzione."],
   RT:["Ripasso di teoria senza voto","Per consolidare quello che gli studenti hanno già studiato, con domande per livelli di Bloom. Risposte e spiegazioni visibili subito, anche sulle risposte giuste."],
   SD:["Studiare e poi rispondere","La teoria è divisa in parti brevi, una per nucleo: gli studenti leggono e prendono appunti, poi rispondono alle domande su quella parte. Le chiuse (vero/falso, risposta multipla, corrispondenze, risposta breve; niente completamenti) verificano tutti gli aspetti di conoscenza e comprensione puntuale, a cominciare dalle definizioni (la giusta riformulata, distrattori che cambiano un solo elemento); l'aperta verifica l'esposizione del concetto generale in una situazione nuova, mai una definizione da riscrivere. Quante domande, lo decide il materiale. Navigazione sequenziale, un tentativo, tempo unico gestito da loro (40 minuti); feedback e risposte solo dopo la consegna. Formativa, senza versione PDP."],
   EP:["Solo esercizi, senza spiegazione","Al massimo un richiamo breve, poi completamento, debugging, esercizio guidato ed esercizi finali. Tipica per casa, dopo la spiegazione in classe."],
@@ -1883,7 +1883,7 @@ function faseLabel(f){return label(FASI,f)||"Senza fase";}
    impostazioni/preset      {propri: [tipo…], nascosti: ["V"…]}        tipi di quiz del docente e tipi del plugin nascosti
    impostazioni/preferenze  {voci: [regola…], chieste: {codice: data}} regole del plugin cambiate dal docente
    impostazioni/profilo     {materia, codice, classi}                  materia, se nei quiz c'è programmazione, classi */
-const VERSIONE_PLUGIN="0.16.20"; /* versione del plugin con cui è uscita questa pagina: va nelle preferenze salvate */
+const VERSIONE_PLUGIN="0.16.21"; /* versione del plugin con cui è uscita questa pagina: va nelle preferenze salvate */
 const PERCORSO_PRESET="impostazioni/preset",PERCORSO_PREFERENZE="impostazioni/preferenze",PERCORSO_PROFILO="impostazioni/profilo";
 const TIPI_PLUGIN=Object.keys(TIPI).filter(function(t){return !TIPI[t].importato;});
 const TIPI_CODICE=["ED","V","EP","ER"];
@@ -1893,9 +1893,12 @@ const REGOLE_TEMPO=[["margine","I minuti delle domande stanno nel tempo, con alm
 function eMio(t){return RE_MIO.test(String(t||""));}
 /* tipo di un quiz: del plugin, del docente, oppure un segnaposto se il tipo del docente non c'è (più) */
 function tipoDi(q){
-  const t=q&&q.tipoQuiz;if(TIPI[t])return TIPI[t];if(!eMio(t))return TIPI.ED;
+  const t=q&&q.tipoQuiz;if(t==="VT"&&senzaBloom(q))return VT_LIBERA;if(TIPI[t])return TIPI[t];if(!eMio(t))return TIPI.ED;
   return {nome:(q.tipoNome||"Tipo personale"),ignoto:true,senzaPreset:true,p100:false,tempoRule:"nessuna",seq:false,parti:TIPI.LIB.parti,gruppi:TIPI.LIB.gruppi};
 }
+/* verifica teorica di chi non usa i livelli di Bloom (preferenza V15 con bloom:false): una parte sola, punti liberi */
+function senzaBloom(q){const v=valorePref("V15",q,"bloom");return v===false;}
+const VT_LIBERA=Object.assign({},TIPI.VT,{senzaBloom:true,parti:[[0,"Pagina","pag"],[1,"Domanda","dom"]],gruppi:[{id:"pag",n:"Pagine",p:null,m:null},{id:"dom",n:"Domande",p:null,m:null}]});
 function tipoBase(q){return eMio(q.tipoQuiz)?tipoDi(q).base||"":q.tipoQuiz;}
 function interoO(v){if(v===""||v==null)return null;const n=Number(String(v).replace(",","."));return isFinite(n)&&n>=0?Math.round(n*100)/100:null;}
 function sceltaDi(L,v,def){return L.some(function(o){return o[0]===v;})?v:def;}
@@ -1949,7 +1952,7 @@ const REGOLE_PAGINA=[
  {cod:"E09",tipi:["ED"],codice:true,soloPlugin:true,chiedi:true,titolo:"Durata della lezione",testo:"Un'esercitazione con spiegazione occupa una lezione di due ore: 105 minuti.",campi:[["tempo","Minuti",105]],scrivi:function(v){return "Un'esercitazione con spiegazione dura "+v.tempo+" minuti.";}},
  {cod:"D12",tipi:["ED","EDT","ER","SD"],chiedi:true,titolo:"Manuale di riferimento",testo:"Le pagine di spiegazione hanno il riquadro «Da rileggere sul manuale» solo se il docente ha indicato il suo libro.",esempio:"Il mio manuale è «Titolo», editore, volume 2: nelle pagine di spiegazione indica il capitolo da rileggere."},
  {cod:"V01",tipi:["V"],codice:true,soloPlugin:true,chiedi:true,titolo:"Parte base e parte avanzata",testo:"La parte base vale 85 punti e la parte avanzata 15, per il 9 e il 10.",somma:100,campi:[["base","Parte base",85],["avz","Parte avanzata",15]],scrivi:function(v){return "La parte base vale "+v.base+" punti e la parte avanzata "+v.avz+".";}},
- {cod:"V15",tipi:["VT"],soloPlugin:true,chiedi:true,titolo:"Punti per livello",testo:"Ricordare 20 punti, comprendere 30, applicare 20, analizzare 15, valutare e creare 15.",somma:100,campi:[["b1","Ricordare",20],["b2","Comprendere",30],["b3","Applicare",20],["b4","Analizzare",15],["b5","Valutare e creare",15]],scrivi:function(v){return "Nella verifica teorica: ricordare "+v.b1+" punti, comprendere "+v.b2+", applicare "+v.b3+", analizzare "+v.b4+", valutare e creare "+v.b5+".";}},
+ {cod:"V15",tipi:["VT"],soloPlugin:true,chiedi:true,titolo:"Livelli di Bloom",testo:"Le domande si dividono per livello di Bloom, dal ricordare al creare: ricordare 20 punti, comprendere 30, applicare 20, analizzare 15, valutare e creare 15.",nonUso:{bottone:"Non uso i livelli di Bloom",testo:"Nella verifica teorica non uso i livelli di Bloom: le domande e i loro punti li decido quiz per quiz.",valore:{bloom:false},nota:"Se vuoi dividerla in parti tue (per argomento, per tipo di domanda…), crea un tuo tipo di quiz partendo da una copia della verifica teorica."},somma:100,campi:[["b1","Ricordare",20],["b2","Comprendere",30],["b3","Applicare",20],["b4","Analizzare",15],["b5","Valutare e creare",15]],scrivi:function(v){return "Nella verifica teorica: ricordare "+v.b1+" punti, comprendere "+v.b2+", applicare "+v.b3+", analizzare "+v.b4+", valutare e creare "+v.b5+".";}},
  {cod:"V07",tipi:["V","VT"],chiedi:true,titolo:"Risposte sbagliate vicine al vero",testo:"Nelle verifiche con voto le risposte sbagliate sono vicine al vero: equivoci reali, vere a metà, senza parole assolute che le facciano scartare.",no:"Nelle verifiche le risposte sbagliate devono essere riconoscibili da chi ha studiato: plausibili, ma non vicine al vero."},
  {cod:"V22",tipi:["V","VT"],soloPlugin:true,chiedi:true,titolo:"Safe Exam Browser",testo:"Le verifiche di programmazione usano Safe Exam Browser con il file del docente, quelle teoriche la configurazione manuale di Moodle.",scelta:["seb","Nelle mie verifiche",[["no","Non usare Safe Exam Browser"],["manuale","Usarlo con la configurazione manuale di Moodle"],["file","Usarlo con il mio file"]]],scrivi:function(v){return {no:"Le verifiche non usano Safe Exam Browser.",manuale:"Le verifiche usano Safe Exam Browser con la configurazione manuale di Moodle.",file:"Le verifiche usano Safe Exam Browser con il mio file."}[v.seb];}},
  {cod:"L12",tipi:["V"],codice:true,chiedi:true,titolo:"Argomenti svolti",testo:"Nelle verifiche si usano solo gli argomenti del programma del plugin (JavaScript, SQL, PHP).",esempio:"In JavaScript ho svolto anche gli oggetti; in SQL non ho svolto le sottoquery."},
@@ -2004,14 +2007,14 @@ function leggiRegola(cod){
   else testo=String(e.testo||"").trim();
   return testo?{testo:testo,valore:valore}:{err:"Scrivi la regola che vuoi."};
 }
-function apriRegola(cod){const r=REG[cod],p=vociPref().find(function(v){return v.codice===cod;}),v={};
-  (r.campi||[]).forEach(function(c){v[c[0]]=p&&p.valore&&p.valore[c[0]]!=null?p.valore[c[0]]:c[2];});if(r.scelta)v[r.scelta[0]]=p&&p.valore?p.valore[r.scelta[0]]||"":"";
+function apriRegola(cod){const r=REG[cod],v={};let p=vociPref().find(function(x){return x.codice===cod;});
+  (r.campi||[]).forEach(function(c){v[c[0]]=p&&p.valore&&p.valore[c[0]]!=null?p.valore[c[0]]:c[2];});if(p&&p.valore&&p.valore.bloom===false)p=null;if(r.scelta)v[r.scelta[0]]=p&&p.valore?p.valore[r.scelta[0]]||"":"";
   S.regEd={cod:cod,testo:p?p.testo:"",v:v,err:""};}
 function regolaHTML(r,compatta){
   const p=vociPref().find(function(v){return v.codice===r.cod;}),e=S.regEd&&S.regEd.cod===r.cod?S.regEd:null;
   let h='<div class="reg'+(p?" mia":"")+'"><div class="regt"><strong>'+esc(r.titolo)+"</strong>"+(p?tag("ok","check","tua"):"")+"</div>"+
     (p?"<p>"+esc(p.testo)+'</p><p class="muted">Regola del plugin: '+esc(r.testo)+"</p>":"<p>"+esc(r.testo)+"</p>");
-  if(!e)return h+'<div class="actrow"><button class="btn sm" data-act="reg-apri" data-cod="'+r.cod+'">'+(p?"Modifica":"Cambia")+"</button>"+(p&&!compatta?'<button class="btn sm" data-act="reg-togli" data-cod="'+r.cod+'">Torna alla regola del plugin</button>':"")+"</div></div>";
+  if(!e)return h+(r.nonUso&&!p?'<p class="muted">Non è obbligatorio: puoi usare un altro schema.</p>':"")+'<div class="actrow"><button class="btn sm" data-act="reg-apri" data-cod="'+r.cod+'">'+(p?"Modifica":r.campi?"Cambia i punti":"Cambia")+"</button>"+(r.nonUso&&!(p&&p.valore&&p.valore.bloom===false)?'<button class="btn sm" data-act="reg-nonuso" data-cod="'+r.cod+'">'+esc(r.nonUso.bottone)+"</button>":"")+(p&&!compatta?'<button class="btn sm" data-act="reg-togli" data-cod="'+r.cod+'">Torna alla regola del plugin</button>':"")+"</div></div>";
   if(r.campi)h+='<div class="regc">'+r.campi.map(function(c){return '<label class="fld"><span>'+esc(c[1])+'</span><input class="ctl" type="number" min="0" data-rv="'+c[0]+'" data-k="rv:'+c[0]+'" value="'+esc(e.v[c[0]])+'"></label>';}).join("")+"</div>";
   else if(r.scelta)h+='<label class="fld"><span>'+esc(r.scelta[1])+'</span><select class="ctl" data-rv="'+r.scelta[0]+'" data-k="rv:'+r.scelta[0]+'">'+opts([["","Scegli"]].concat(r.scelta[2]),e.v[r.scelta[0]])+"</select></label>";
   else h+=(r.no?'<div class="actrow"><button class="btn sm" data-act="reg-no" data-cod="'+r.cod+'">Non applicarla</button><span class="hint" style="max-width:none">oppure scrivi come la vuoi:</span></div>':"")+
@@ -2060,7 +2063,7 @@ function tipoVuoto(){return {id:"",nome:"",descrizione:"",base:"",moodle:"verifi
 function copiaTipo(t){
   const mio=tipiMiei().find(function(p){return p.id===t;});
   if(mio)return Object.assign(JSON.parse(JSON.stringify(mio)),{id:"",nome:mio.nome+" (copia)"});
-  const P=conPreferenze({tipoQuiz:t},TIPI[t]),q={tipoQuiz:t},d=function(v){return Array.isArray(v)?v[1]:v;},sb=valorePref("V22",q,"seb");
+  const P=conPreferenze({tipoQuiz:t},tipoDi({tipoQuiz:t})),q={tipoQuiz:t},d=function(v){return Array.isArray(v)?v[1]:v;},sb=valorePref("V22",q,"seb");
   return Object.assign(tipoVuoto(),{nome:TIPI[t].nome+" (la mia)",descrizione:"",base:t==="LIB"?"":t,moodle:presetQuiz({tipoQuiz:t}),p100:!!P.p100,tempo:interoO(tempoTipo(t)),tempoRegola:P.tempoRule,
     parti:P.gruppi.map(function(g){const pp=P.parti.filter(function(x){return x[2]===g.id;});return {n:pp.length?pp[pp.length-1][0]:0,nome:g.n,punti:g.p,minuti:d(g.m)};}),
     tipologie:P.senzaPreset?[]:CATALOGO.filter(function(c){return c.uso.indexOf(t)>=0&&!(senzaCodice()&&tipologiaCodice(c));}).map(function(c){return c.id;}),seb:sb||(t==="V"?"file":"")});
@@ -2176,6 +2179,10 @@ function attoPersonalizza(a,d){
       return void scriviImp(PERCORSO_PRESET,doc,"Tipo di quiz eliminato.").then(function(ok){if(ok){S.tipoEd=null;registraTipi(doc);render();}});}
     case "reg-apri":apriRegola(d.cod);return render();
     case "reg-annulla":S.regEd=null;return render();
+    case "reg-nonuso":{const r=REG[d.cod];S.regEd=null;
+      cambiaPref(function(D){const v=vocePref(d.cod,r.nonUso.testo,r.tipi.slice(),r.nonUso.valore),i=D.voci.findIndex(function(y){return y.codice===d.cod;});
+        if(i>=0){v.id=D.voci[i].id;D.voci[i]=v;}else{v.id=nuovoIdPref(D);D.voci.push(v);}D.chieste[d.cod]=oggi();},"Salvato. "+r.nonUso.nota);
+      return;}
     case "reg-no":S.regEd.testo=REG[d.cod].no;S.regEd.err="";return render();
     case "reg-salva":{const r=REG[d.cod],x=leggiRegola(d.cod);if(x.err){S.regEd.err=x.err;return render();}
       S.regEd=null;cambiaPref(function(D){const v=vocePref(d.cod,x.testo,r.tipi.slice(),x.valore),i=D.voci.findIndex(function(y){return y.codice===d.cod;});

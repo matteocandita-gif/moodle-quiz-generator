@@ -17,6 +17,7 @@ Da leggere quando il tipo di quiz è V o VT o RT, dopo `preset.md` (che ha la ta
 - **Scopo**: valutare la teoria, con richieste su livelli di Bloom. Esiste una sola verifica teorica: non c'è una teorica di ripasso con voto.
 - **Punteggi**: ricordare 20, comprendere 30, applicare 20, analizzare 15, valutare/creare 15. Base 85, margine 5 per l'8.
 - **Livelli**: la corrispondenza tipologia → livello è tipica, il livello si assegna domanda per domanda; valutare e creare solo se pertinenti. I livelli prendono il posto della divisione in base e avanzata delle verifiche di programmazione. Nella dashboard il livello è il campo `parte` (1-5).
+- **Senza i livelli**: i livelli di Bloom sono la proposta del plugin, non un obbligo. Se il docente ha la preferenza V15 con `valore: {"bloom": false}` («non uso i livelli di Bloom»), non dividere le domande per livello: vanno tutte nella parte 1 (le pagine nella 0), con numero, ordine e punti che seguono la richiesta; in mancanza, una progressione dalle domande più semplici alle più impegnative, scritta nelle `note`. La pagina non controlla i punti per livello. Chi vuole parti sue (per argomento, per tipo di domanda) crea un suo tipo di quiz (`preset-personali.md`).
 - Il resto come la verifica di programmazione: feedback nascosto fino alla restituzione, tempi intorno ai tre quarti.
 
 ## I distrattori delle verifiche (V, VT)
