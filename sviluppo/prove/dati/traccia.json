@@ -1,0 +1,72 @@
+{
+ "titolo": "Piattaforma di streaming",
+ "breve": "streaming",
+ "classe": "5X",
+ "uso": "verifica",
+ "data": "2026-11-12",
+ "preset": "intermedio",
+ "opzioni": {
+  "entita": "5-6",
+  "nn": "1-2",
+  "uno_uno": "no",
+  "ricorsiva": "no",
+  "debole": "no",
+  "isa": "no",
+  "opzionali": "sì",
+  "ristrutturare": 1,
+  "chiavi": "in parte",
+  "testo": "intermedio",
+  "ipotesi": 2,
+  "documentazione": "sì",
+  "sql_tabelle": "no",
+  "query": 2,
+  "gradino": 2,
+  "requisiti_query": 0,
+  "php": "no"
+ },
+ "testo": {
+  "premessa": "",
+  "realta": "Si vuole gestire il database di una piattaforma di streaming con le sue serie TV.\n\nDi ogni regista interessano nome e cognome.",
+  "presentare": {
+   "documentazione": true,
+   "sql_tabelle": false
+  },
+  "requisiti_query": false,
+  "query": [
+   {
+    "testo": "Elenco delle serie TV dirette da un regista dato",
+    "gradino": 1,
+    "requisito": "regista della serie"
+   },
+   {
+    "testo": "Numero di episodi di ogni serie TV",
+    "gradino": 2,
+    "requisito": "episodi della serie"
+   }
+  ],
+  "php": null
+ },
+ "pdp": {
+  "riduzioni": {
+   "presentare.documentazione": "Riduzione contenuti per PDP: fornire solo la prima riga delle tabelle di documentazione"
+  }
+ },
+ "griglia": {
+  "pesi": null
+ },
+ "verifica": {
+  "intestazione": "5 SIA Verifica Modello E/R",
+  "griglia": true
+ },
+ "docente": {
+  "costrutti": [
+   "1 a N"
+  ],
+  "ipotesi_attese": [
+   "una serie può avere più registi?"
+  ],
+  "punti_delicati": [],
+  "durata": "70 minuti",
+  "er": "titolo: Piattaforma di streaming"
+ }
+}

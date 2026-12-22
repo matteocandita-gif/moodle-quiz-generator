@@ -1,0 +1,197 @@
+{
+ "nota": "Classe inventata sulle righe del quiz di prova. BA-RI e DE-NA hanno lo stesso errore raro. «esiti» e «totali» sono il risultato giusto, controllato a mano.",
+ "righe": [
+  "r21",
+  "r09",
+  "r10",
+  "r11",
+  "r12",
+  "r13",
+  "r36"
+ ],
+ "studenti": {
+  "AL-IU": [
+   "La somma torna a zero a ogni giro: va usata somma += i.",
+   "let a = Number(prompt('a'));\nlet b = Number(prompt('b'));\nconsole.log('Somma: ' + (a + b));",
+   "function doppio(n) {\n    return n * 2;\n}",
+   "SELECT Titolo, AnnoPubblicazione FROM Libri ORDER BY ISBN;",
+   "<?php\n$genere = $_GET['genere'];\n$host = 'localhost'; $username = 'root'; $password = ''; $nomedb = 'biblioteca';\n$connessione = mysqli_connect($host, $username, $password, $nomedb) or die('Errore di connessione');\n$query = \"SELECT Titolo FROM Libri WHERE Genere = '$genere' ORDER BY Titolo\";\n$risultato = mysqli_query($connessione, $query) or die('Errore nella query: ' . mysqli_error($connessione));\nmysqli_close($connessione);\nif (mysqli_num_rows($risultato) == 0) {\n    echo \"<p>Nessun libro</p>\";\n} else {\n    echo \"<ul>\\n\";\n    while ($riga = mysqli_fetch_array($risultato)) {\n        echo \"<li>$riga[Titolo]</li>\\n\";\n    }\n    echo \"</ul>\";\n}\n?>",
+   "{\"htmlve\": 1, \"files\": {\"index.html\": \"<!DOCTYPE html>\\n<html lang=\\\"it\\\">\\n<head>\\n    <meta charset=\\\"utf-8\\\">\\n    <title>Frutti</title>\\n    <link rel=\\\"stylesheet\\\" href=\\\"css/stile.css\\\">\\n</head>\\n<body>\\n    <h1>Frutti</h1>\\n    <ul>\\n        <li>mela</li>\\n        <li>pera</li>\\n        <li>uva</li>\\n    </ul>\\n</body>\\n</html>\", \"css/stile.css\": \"li {\\n    color: green;\\n}\"}, \"cartelle\": [\"css\"]}",
+   "h1 { color: red; }"
+  ],
+  "BA-RI": [
+   "Il ciclo azzera la variabile.",
+   "let primo = Number(prompt('a'));\nlet secondo = Number(prompt('b'));\nlet totaleee = primo - (0 - secondo) + 1 - 1 + 0.5;\nconsole.log('Somma= ' + totaleee + ' fine del programma');",
+   "function doppio(numeroo) {\n    let risultatooo = numeroo + numeroo + 0.25 - 0;\n    console.log('risultatooo ' + risultatooo);\n    return risultatooo + ' doppioo';\n}",
+   "SELECT Titolo FROM Libri ORDER BY ISBN;",
+   "<?php\n$genere = $_GET['genere'];\n$host = 'localhost'; $username = 'root'; $password = ''; $nomedb = 'biblioteca';\n$connessione = mysqli_connect($host, $username, $password, $nomedb) or die('Errore di connessione');\n$query = \"SELECT Titolo FROM Libri WHERE Genere = '$genere' ORDER BY Titolo DESC\";\n$risultato = mysqli_query($connessione, $query) or die('Errore nella query: ' . mysqli_error($connessione));\nmysqli_close($connessione);\nif (mysqli_num_rows($risultato) == 0) {\n    echo \"<p>Nessun libro</p>\";\n} else {\n    echo \"<ul>\\n\";\n    while ($riga = mysqli_fetch_array($risultato)) {\n        echo \"<li>$riga[Titolo]</li>\\n\";\n    }\n    echo \"</ul>\";\n}\n?>",
+   "{\"htmlve\": 1, \"files\": {\"index.html\": \"<!DOCTYPE html>\\n<html lang=\\\"it\\\">\\n<head>\\n    <meta charset=\\\"utf-8\\\">\\n    <title>Frutti</title>\\n    <link rel=\\\"stylesheet\\\" href=\\\"css/stile.css\\\">\\n</head>\\n<body>\\n    <h1>Frutti</h1>\\n    <ul>\\n        <li>mela</li>\\n        <li>pera</li>\\n    </ul>\\n</body>\\n</html>\", \"css/stile.css\": \"li {\\n    color: green;\\n}\"}, \"cartelle\": [\"css\"]}",
+   "h1 { color: red }"
+  ],
+  "CO-MA": [
+   "",
+   "let a = Number(prompt('a'));\nlet b = Number(prompt('b'));\nconsole.log('Somma: ' + a + b);",
+   "function doppio(n) {\n    console.log(n * 2);\n}",
+   "SELECT Titolo, AnnoPubblicazione FROM Libri ORDER BY Titolo;",
+   "<?php\n$genere = $_GET['genere'];\n$host = 'localhost'; $username = 'root'; $password = ''; $nomedb = 'biblioteca';\n$connessione = mysqli_connect($host, $username, $password, $nomedb) or die('Errore di connessione');\n$query = \"SELECT Titolo FROM Libri WHERE Genere = $genere ORDER BY Titolo\";\n$risultato = mysqli_query($connessione, $query) or die('Errore nella query: ' . mysqli_error($connessione));\nmysqli_close($connessione);\nif (mysqli_num_rows($risultato) == 0) {\n    echo \"<p>Nessun libro</p>\";\n} else {\n    echo \"<ul>\\n\";\n    while ($riga = mysqli_fetch_array($risultato)) {\n        echo \"<li>$riga[Titolo]</li>\\n\";\n    }\n    echo \"</ul>\";\n}\n?>",
+   "{\"htmlve\": 1, \"files\": {\"index.html\": \"<!DOCTYPE html>\"}, \"cartelle\": [\"css\"]}",
+   "h1 color red"
+  ],
+  "DE-NA": [
+   "Non lo so.",
+   "let primo = Number(prompt('a'));\nlet secondo = Number(prompt('b'));\nlet totaleee = primo - (0 - secondo) + 1 - 1 + 0.5;\nconsole.log('Somma= ' + totaleee + ' fine del programma');",
+   "function doppio(numeroo) {\n    let risultatooo = numeroo + numeroo + 0.25 - 0;\n    console.log('risultatooo ' + risultatooo);\n    return risultatooo + ' doppioo';\n}",
+   "SELECT Titolo AnnoPubblicazione FROM Libro",
+   "-",
+   "",
+   ""
+  ],
+  "ES-PO": [
+   "Manca il +=.",
+   "let a = prompt(\n",
+   "",
+   "",
+   "<?php echo \"<ul>\" ",
+   "{\"htmlve\": 1, \"files\": {\"index.html\": \"<!DOCTYPE html>\\n<html lang=\\\"it\\\">\\n<head>\\n    <meta charset=\\\"utf-8\\\">\\n    <title>Frutti</title>\\n    <link rel=\\\"stylesheet\\\" href=\\\"css/stile.css\\\">\\n</head>\\n<body>\\n    <h1>Frutti</h1>\\n    <ul>\\n        <li>mela</li>\\n        <li>pera</li>\\n        <li>uva</li>\\n    </ul>\\n</body>\\n</html>\", \"css/stile.css\": \"li {\\n    color: green;\\n}\"}, \"cartelle\": [\"css\"]}",
+   "h1 { }"
+  ]
+ },
+ "somiglianti": [
+  "BA-RI",
+  "DE-NA"
+ ],
+ "esiti": {
+  "2": {
+   "AL-IU": [
+    15.0,
+    "OK, test superati"
+   ],
+   "BA-RI": [
+    0,
+    "output diverso"
+   ],
+   "CO-MA": [
+    0,
+    "output diverso"
+   ],
+   "DE-NA": [
+    0,
+    "output diverso"
+   ],
+   "ES-PO": [
+    0,
+    "ERRORE: SyntaxError: Unexpected end of input"
+   ]
+  },
+  "3": {
+   "AL-IU": [
+    15.0,
+    "OK, test superati"
+   ],
+   "BA-RI": [
+    0,
+    "output diverso"
+   ],
+   "CO-MA": [
+    0,
+    "output diverso"
+   ],
+   "DE-NA": [
+    0,
+    "output diverso"
+   ],
+   "ES-PO": [
+    0,
+    "vuota"
+   ]
+  },
+  "4": {
+   "AL-IU": [
+    12.0,
+    "OK, test superati"
+   ],
+   "BA-RI": [
+    0,
+    "colonne: 1 invece di 2"
+   ],
+   "CO-MA": [
+    0,
+    "stesse righe, ordine diverso"
+   ],
+   "DE-NA": [
+    0,
+    "ERRORE: no such table: Libro"
+   ],
+   "ES-PO": [
+    0,
+    "vuota"
+   ]
+  },
+  "5": {
+   "AL-IU": [
+    14.0,
+    "OK, test superati"
+   ],
+   "BA-RI": [
+    9.33,
+    "2/3 test · output diverso"
+   ],
+   "CO-MA": [
+    0.0,
+    "0/3 test · output diverso"
+   ],
+   "DE-NA": [
+    0,
+    "vuota"
+   ],
+   "ES-PO": [
+    0.0,
+    "0/3 test · ERRORE: Parse error: syntax error, unexpected end of file, expecting \",\" or \";\""
+   ]
+  },
+  "6": {
+   "AL-IU": [
+    10.0,
+    "OK, test superati"
+   ],
+   "BA-RI": [
+    6.0,
+    "2/3 controlli · La lista ha almeno tre voci: Ci sono 2 elementi <li> dentro <ul>, ne servono almeno 3."
+   ],
+   "CO-MA": [
+    0.0,
+    "0/3 test · ERRORE: le pagine non hanno tag: l'export Excel li ha tolti, importa le risposte da Moodle"
+   ],
+   "DE-NA": [
+    0,
+    "vuota"
+   ],
+   "ES-PO": [
+    10.0,
+    "OK, test superati"
+   ]
+  }
+ },
+ "totali": {
+  "AL-IU": [
+   "69,5",
+   "9,52"
+  ],
+  "BA-RI": [
+   "18,83",
+   "2,58"
+  ],
+  "CO-MA": [
+   "3,5",
+   "0,48"
+  ],
+  "DE-NA": [
+   "3,5",
+   "0,48"
+  ],
+  "ES-PO": [
+   "13,5",
+   "1,85"
+  ]
+ }
+}

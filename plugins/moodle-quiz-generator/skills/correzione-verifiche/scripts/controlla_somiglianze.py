@@ -12,7 +12,7 @@ le risposte con le regole di references/somiglianze.md. Lavora sulle sole sigle.
 2. Preparare il documento dalle voci confermate da Claude:
     python3 controlla_somiglianze.py CARTELLA --esito=esito.json --uscita=documento.json
 
-CARTELLA     l'esportazione della verifica (ArtifactData list con out_dir di «verifiche/ID/domande»,
+CARTELLA     l'esportazione della verifica (list su file, con dati_dashboard.py, di «verifiche/ID/domande»,
              «verifiche/ID/valutazioni» e «verifiche/ID/somiglianze»), con i punteggi già caricati.
 --dashboard  l'esportazione della dashboard dei quiz (come per esegui_risposte.py): le soluzioni
              dell'autore non contano come errori condivisi.
@@ -53,7 +53,7 @@ PAROLA = re.compile(r"[^\W\d_]{5,}")
 
 def leggi(p):
     d = json.load(open(p, encoding="utf-8"))
-    return d.get("data", d)          # out_dir di ArtifactData può avvolgere il corpo
+    return d.get("data", d)          # alcuni strumenti avvolgono il corpo in «data»
 
 
 def documenti(base, nome):

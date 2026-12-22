@@ -4,7 +4,7 @@
 Uso:
     python3 riepilogo.py CARTELLA [--csv=riepilogo.csv]
 
-CARTELLA  l'esportazione di una verifica (ArtifactData list con out_dir di «verifiche/ID/domande» e
+CARTELLA  l'esportazione di una verifica (list su file, con dati_dashboard.py, di «verifiche/ID/domande» e
           «verifiche/ID/valutazioni»): sotto CARTELLA, …/domande/DNN.json e …/valutazioni/DNN.json.
 
 Stampa una riga per studente con i punti di ogni domanda, il totale e il voto (totale diviso per
@@ -21,7 +21,7 @@ import sys
 
 def leggi(p):
     d = json.load(open(p, encoding="utf-8"))
-    return d.get("data", d)          # out_dir di ArtifactData può avvolgere il corpo
+    return d.get("data", d)          # alcuni strumenti avvolgono il corpo in «data»
 
 
 def main():

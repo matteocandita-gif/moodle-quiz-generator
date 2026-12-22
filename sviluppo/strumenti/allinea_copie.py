@@ -25,6 +25,17 @@ ORIGINALI = {
         "domande-coderunner-sql/scripts/moodle_lib.py",
         "domande-php-mysqli-mock/scripts/moodle_lib.py",
     ],
+    "materiali-moodle/scripts/dati_dashboard.py": [
+        "correzione-verifiche/scripts/dati_dashboard.py",
+        "tracce-progettazione/scripts/dati_dashboard.py",
+    ],
+    "progettazione-quiz/references/strumenti-dashboard.md": [
+        "materiali-moodle/references/strumenti-dashboard.md",
+        "correzione-verifiche/references/strumenti-dashboard.md",
+        "tracce-progettazione/references/strumenti-dashboard.md",
+        "mappe-prerequisiti/references/strumenti-dashboard.md",
+        "database-didattici/references/strumenti-dashboard.md",
+    ],
     "tracce-progettazione/scripts/griglia.js": [
         "progettazione-quiz/scripts/griglia.js",
         "correzione-verifiche/scripts/griglia.js",

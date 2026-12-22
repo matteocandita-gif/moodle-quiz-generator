@@ -1,0 +1,64 @@
+/* Il database delle pagine, finto e in memoria: serve a controlli_pagine.py per aprire le pagine senza claude.ai.
+   I dati iniziali stanno in window.__seme = {"collezione/documento": {…}}. Come quello vero dà documenti congelati. */
+(function () {
+  var dati = window.__seme || {}, ascolti = [], n = 0;
+  window.__db = dati;
+  var copia = function (x) { return JSON.parse(JSON.stringify(x)); };
+  function congela(o) { if (o && typeof o === "object") { Object.values(o).forEach(congela); Object.freeze(o); } return o; }
+  function fondi(a, b) {
+    Object.keys(b).forEach(function (k) {
+      var v = b[k];
+      if (v && typeof v === "object" && !Array.isArray(v)) { if (!a[k] || typeof a[k] !== "object") a[k] = {}; fondi(a[k], v); } else a[k] = v;
+    });
+    return a;
+  }
+  function foto(p) {
+    var c = p in dati ? congela(copia(dati[p])) : undefined;
+    return { id: p.split("/").pop(), exists: c !== undefined, metadata: { hasPendingWrites: false }, data: function () { return c; } };
+  }
+  function avvisa(p) {
+    var padre = p.split("/").slice(0, -1).join("/");
+    ascolti.forEach(function (a) { if (a.p === p || a.p === padre) setTimeout(a.f, 0); });
+  }
+  function ascolta(p, f) { var a = { p: p, f: f }; ascolti.push(a); setTimeout(f, 0); return function () { ascolti = ascolti.filter(function (x) { return x !== a; }); }; }
+  function doc(p) {
+    return {
+      id: p.split("/").pop(), path: p,
+      get: function () { return Promise.resolve(foto(p)); },
+      set: function (d) { dati[p] = copia(d); avvisa(p); return Promise.resolve(); },
+      update: function (d) { if (!(p in dati)) return Promise.reject({ code: "not-found" }); dati[p] = fondi(dati[p], copia(d)); avvisa(p); return Promise.resolve(); },
+      delete: function () { delete dati[p]; avvisa(p); return Promise.resolve(); },
+      onSnapshot: function (ok) { return ascolta(p, function () { ok(foto(p)); }); }
+    };
+  }
+  function collezione(p) {
+    function snap() {
+      var docs = Object.keys(dati).filter(function (k) { return k.indexOf(p + "/") === 0 && k.slice(p.length + 1).indexOf("/") < 0; }).sort().map(foto);
+      return { docs: docs, size: docs.length, empty: !docs.length, forEach: function (f) { docs.forEach(f); } };
+    }
+    function cambi(prima, dopo) {
+      var m = {}, out = [];
+      (prima ? prima.docs : []).forEach(function (d) { m[d.id] = d; });
+      dopo.docs.forEach(function (d) {
+        if (!m[d.id]) out.push({ type: "added", doc: d });
+        else if (JSON.stringify(m[d.id].data()) !== JSON.stringify(d.data())) out.push({ type: "modified", doc: d });
+        delete m[d.id];
+      });
+      Object.keys(m).forEach(function (k) { out.push({ type: "removed", doc: m[k] }); });
+      return out;
+    }
+    var c = {
+      doc: function (id) { return doc(p + "/" + (id || "nuovo" + (++n))); },
+      add: function (d) { var r = c.doc(); return r.set(d).then(function () { return r; }); },
+      get: function () { return Promise.resolve(snap()); },
+      limit: function () { return c; }, orderBy: function () { return c; },
+      onSnapshot: function (ok) {
+        var prima = null;
+        return ascolta(p, function () { var s = snap(), x = cambi(prima, s); prima = s; s.docChanges = function () { return x; }; ok(s); });
+      }
+    };
+    return c;
+  }
+  var db = { doc: doc, collection: collezione };
+  window.claude = { use: function (nome) { return Promise.resolve(nome === "db" ? db : null); } };
+})();

@@ -9,13 +9,14 @@ LAVORO       la cartella di leggi_export.py (dati.json). Scrive esiti.json e agg
              in testa a ogni risposta dei file D01.txt… (riscrivendoli).
 --dashboard  esportazione del database della dashboard (come per leggi_export.py).
 
-Linguaggio deciso dal campo «coderunner» della riga:
-- SQL: `database:` nelle opzioni e soluzione non PHP. Ogni test esegue la query sul database
+Linguaggio della riga deciso come nella generazione del quiz (linguaggio_cr di da_dashboard.py, materiali-moodle);
+il database è quello di `database:` nelle opzioni o, se manca, l'unico database del quiz:
+- SQL. Ogni test esegue la query sul database
   del quiz più le righe di `=== extra`, in SQLite (Python, versione vicina a quella di Jobe).
-- PHP: soluzione che comincia con <?php (prototipo php_mysqli_sqlite). Ogni test esegue la pagina
+- PHP (prototipo php_mysqli_sqlite). Ogni test esegue la pagina
   con il template della skill domande-php-mysqli-mock e il database del quiz; spazi e a capo non
   contano. Serve `php`; il client sqlite3 lo sostituisce sqlite3_cli.py di materiali-moodle.
-- JavaScript con prompt: nessun database e niente `=== code`. Esegue in Node con esegui_js.py di
+- JavaScript con prompt (niente `=== code`). Esegue in Node con esegui_js.py di
   domande-coderunner-js.
 - Sito con l'editor (tipologie sito_html e sito_php): la risposta è il sito dell'editor (JSON). Esegue i
   controlli con il template del prototipo html_con_file (php_sito per le pagine PHP, eseguite con php),
@@ -24,7 +25,8 @@ Linguaggio deciso dal campo «coderunner» della riga:
   pagine non hanno tag, l'esito lo dice e le risposte vanno importate da Moodle (SKILL.md, passo 4).
 - Consegna PHP (.zip, tipologia consegna_php): lo .zip non è nell'export delle risposte, quindi non si
   riesegue: resta alla correzione manuale.
-Le righe senza test (HTML, CSS, teoria) restano alla correzione manuale.
+Le righe senza test (teoria, HTML libero) e quelle di HTML e CSS con controllo automatico o con consegna di
+file restano alla correzione manuale.
 
 Il punteggio automatico è stimato: tutto o niente, salvo `allornothing: 0` nelle opzioni (frazione
 dei test superati); il sito con l'editor dà i punti in proporzione ai pesi dei controlli superati.
@@ -102,6 +104,17 @@ def esegui_sql(con, q):
         return None, str(e)
 
 
+def differenza_sql(ottenuto, atteso):
+    """Che cosa non torna nel risultato di una query, in poche parole."""
+    if len(ottenuto) != len(atteso):
+        return f"{len(ottenuto)} righe invece di {len(atteso)}"
+    if ottenuto and len(ottenuto[0]) != len(atteso[0]):
+        return f"colonne: {len(ottenuto[0])} invece di {len(atteso[0])}"
+    if all(sorted(map(repr, x)) == sorted(map(repr, y)) for x, y in zip(ottenuto, atteso)):
+        return "colonne in ordine diverso"
+    return f"{sum(x != y for x, y in zip(ottenuto, atteso))} righe su {len(atteso)} con valori diversi"
+
+
 def esito_sql(base, answer, tests, risposta):
     esiti = []
     for t in tests:
@@ -117,7 +130,7 @@ def esito_sql(base, answer, tests, risposta):
         elif sorted(map(repr, ottenuto)) == sorted(map(repr, atteso)):
             esiti.append(("ordine", "stesse righe, ordine diverso"))
         else:
-            esiti.append(("diverso", f"{len(ottenuto)} righe invece di {len(atteso)}"))
+            esiti.append(("diverso", differenza_sql(ottenuto, atteso)))
     return esiti
 
 
@@ -269,6 +282,10 @@ def main():
     tmp = tempfile.mkdtemp(prefix="php-", dir=lavoro)
     cache = {}
 
+    sys.path.insert(0, str(SKILLS / "materiali-moodle" / "scripts"))
+    import da_dashboard as dd
+    nomi_db = list(dd.databases_quiz(quiz))
+
     def prepara(rid):
         """Riga della dashboard → (lingua, contesto, answer, tests, punti, tutto) oppure None."""
         if rid in cache:
@@ -283,10 +300,16 @@ def main():
         elif tests and answer:
             punti = float(riga.get("punti") or 0)
             tutto = o.get("allornothing", "1").strip() != "0"
-            if o.get("database") and answer.lstrip().startswith("<?php"):
-                out = ("php", prepara_php(quiz, o["database"], tmp) + (o["database"],), answer, tests, punti, tutto, o)
-            elif o.get("database"):
-                out = ("sql", db_base(quiz, o["database"]), answer, tests, punti, tutto, o)
+            lingua = dd.linguaggio_cr(riga)
+            db = o.get("database") or (nomi_db[0] if len(nomi_db) == 1 else None)
+            if lingua in ("sql", "php") and not db:
+                sys.exit(f"{rid}: domanda {lingua.upper()} senza database: il quiz ne ha {len(nomi_db)} e la riga non dice quale.")
+            if lingua == "php":
+                out = ("php", prepara_php(quiz, db, tmp) + (db,), answer, tests, punti, tutto, o)
+            elif lingua == "sql":
+                out = ("sql", db_base(quiz, db), answer, tests, punti, tutto, o)
+            elif lingua in ("consegna", "controllo"):
+                print(f"{rid}: controlli di HTML e CSS, non rieseguiti: si corregge a mano")
             elif code is None:
                 out = ("js", None, answer, tests, punti, tutto, o)
             else:
@@ -329,8 +352,9 @@ def main():
                 mancano = [x[1] for x in e if x[0] != "ok"]
                 testo = f"{passati}/{len(tests)} controlli · " + mancano[0] + (f" (e altri {len(mancano) - 1})" if len(mancano) > 1 else "")
             else:
-                primo = next(x for x in e if x[0] != "ok")
-                quale = "" if e[0][0] != "ok" or lingua == "sito" else "test nascosto: "
+                i = next(i for i, x in enumerate(e) if x[0] != "ok")
+                primo = e[i]                          # il primo test non superato: può non averlo visto lo studente
+                quale = "test nascosto: " if tests[i].get("nascosto") else ""
                 testo = (f"{passati}/{len(tests)} test · " if not tutto else "") + quale + (
                     primo[1] if primo[0] != "errore" else "ERRORE: " + primo[1])
             risultati[s["chiave"]] = {"esito": testo[:160 if lingua == "sito" else 110], "auto": auto, "riga": rid,

@@ -33,7 +33,7 @@ vm.runInContext(byId('src-runtime'), ctx);
 const { LH_PRESET, LH_MBZ, LH } = ctx.window;
 
 let g = JSON.parse(fs.readFileSync(mapPath, 'utf8'));
-if (g.data && g.data.nodi) g = g.data; // documento letto con ArtifactData
+if (g.data && g.data.nodi) g = g.data; // documento salvato su file dallo strumento del database
 delete g.aggiornato;
 if (!g.titolo || !Array.isArray(g.nodi) || !g.nodi.length) throw new Error('la mappa non ha titolo o voci');
 

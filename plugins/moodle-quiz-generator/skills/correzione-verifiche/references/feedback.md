@@ -6,7 +6,7 @@ A correzione finita, su richiesta («prepara i feedback della verifica …»), u
 
 ## Da dove si parte
 
-Come per i resoconti: rileggi il database della verifica (`domande`, `valutazioni` con `out_dir`), perché punteggi e commenti sono quelli decisi dall'utente. Se ci sono già i resoconti, partono da lì le osservazioni, riscritte per lo studente. Il voto non si ripete nel testo: lo dice la griglia, sotto.
+Come per i resoconti: rileggi il database della verifica (`domande` e `valutazioni`, su file), perché punteggi e commenti sono quelli decisi dall'utente. Se ci sono già i resoconti, partono da lì le osservazioni, riscritte per lo studente. Il voto non si ripete nel testo: lo dice la griglia, sotto.
 
 ## Il testo
 

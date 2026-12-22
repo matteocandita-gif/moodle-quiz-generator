@@ -25,8 +25,8 @@ Dopo ogni installazione o aggiornamento di una qualsiasi delle pagine, e quando 
 
 ## Come
 
-1. **Trova le pagine.** `Artifact` con `action: "list"` (`limit: 50`): per ogni riga della tabella cerca l'artifact dell'utente il cui titolo comincia con il nome della pagina. Se ce n'è più d'uno, prendi quello fissato nella barra laterale, altrimenti il più recente, e dillo all'utente in una riga. Le pagine non trovate restano fuori.
-2. **Scrivi il documento in ciascuna pagina trovata.** Con `ArtifactData`, sull'`url` della pagina: `get` di `impostazioni/navigazione`; se esiste, `update` con `if_version` di `pagine` e `aggiornato` (così restano gli `altri`); se non esiste, `set` con `pagine`, `altri: []` e `aggiornato`. Le chiavi di `pagine` sono quelle della tabella; ci vanno solo indirizzi `https://claude.ai/artifact/…`.
+1. **Trova le pagine.** Con l'elenco delle pagine dell'utente (`strumenti-dashboard.md`), per ogni riga della tabella cerca l'artifact dell'utente il cui titolo comincia con il nome della pagina. Se ce n'è più d'uno, prendi quello fissato nella barra laterale, altrimenti il più recente, e dillo all'utente in una riga. Le pagine non trovate restano fuori.
+2. **Scrivi il documento in ciascuna pagina trovata.** `get` di `impostazioni/navigazione` nel database della pagina; se esiste, `update` (con la versione letta) di `pagine` e `aggiornato` (così restano gli `altri`); se non esiste, `set` con `pagine`, `altri: []` e `aggiornato`. Le chiavi di `pagine` sono quelle della tabella; ci vanno solo indirizzi `https://claude.ai/artifact/…`.
 3. **Verifica**: un `get` del documento in una delle pagine.
 4. **Di' all'utente** in una riga quali pagine sono collegate. Le pagine pubblicate prima della barra la mostrano solo dopo l'aggiornamento della pagina (lo propone la skill che la installa).
 

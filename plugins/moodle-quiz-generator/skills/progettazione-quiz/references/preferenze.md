@@ -57,7 +57,7 @@ Si salvano **solo le differenze**: chi non ha cambiato una regola continua a seg
 
 ## All'inizio di un quiz
 
-1. Leggi il documento con `ArtifactData` `get` di `impostazioni` / `preferenze`. Se non c'è, valgono le regole predefinite: è normale, non segnalarlo.
+1. Leggi il documento (`get` di `impostazioni/preferenze`). Se non c'è, valgono le regole predefinite: è normale, non segnalarlo.
 2. Tieni solo le voci che riguardano questo quiz (`vale`). Se due voci dicono cose diverse, vince la più specifica (con `vale` più stretto), poi la più recente.
 3. Dove una voce ha un `codice`, sostituisce quella regola ovunque la trovi nelle skill, anche nei riepiloghi.
 4. Nelle `note` del quiz scrivi una riga con le preferenze applicate, per codice e in parole («V01: base 80, avanzata 20»).

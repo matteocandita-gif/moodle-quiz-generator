@@ -1,0 +1,141 @@
+"""Apre le pagine del plugin in un browser vero, con un database finto (db_finto.js): le lancia prova_tutto.py.
+
+Per ogni pagina: si apre senza errori JavaScript, mostra i dati di prova, passa per tutte le sue viste e salva
+una modifica. Non controlla l'aspetto: per quello servono gli occhi.
+"""
+import json
+import shutil
+
+from controlli_skill import DATI, EXPORT, PROVE, SKILL, leggi
+
+BROWSER = ("google-chrome", "chromium", "chromium-browser", "chrome")
+CHE_FARE = "   CHE COSA FARE: leggi l'errore e correggi la pagina in assets/. La modifica più recente è la prima da guardare."
+
+
+def seme_quiz():
+    s = {}
+    for q in ("prova", "verprova"):
+        s["quiz/" + q] = leggi(EXPORT / "quiz" / (q + ".json"))
+        for f in EXPORT.glob("quiz/%s/domande/*.json" % q):
+            s["quiz/%s/domande/%s" % (q, f.stem)] = leggi(f)
+    return s
+
+
+def seme_verifica():
+    caso, s = leggi(DATI / "correzione.json"), {}
+    s["verifiche/v"] = {"titolo": "Verifica finta", "sottotitolo": "Classe inventata", "quiz": "prova", "studenti": len(caso["studenti"]),
+                        "disclaimer": "", "creato": "2026-12-22", "archiviata": False, "avanzamento": {"righe": 0, "fatte": 0, "ins": 0, "insF": 0}}
+    for n, rid in enumerate(caso["righe"], 1):
+        r, d = leggi(EXPORT / "quiz" / "prova" / "domande" / (rid + ".json")), "D%02d" % n
+        s["verifiche/v/domande/" + d] = {"n": n, "breve": r["pos"], "titolo": r["titolo"], "max": r["punti"], "tipologia": r["tipologia"],
+                                         "tipo": "auto" if n > 1 else "manuale", "criteri": "criteri di prova", "testi": [r["traccia"]]}
+        righe = {}
+        for o, (k, risposte) in enumerate(caso["studenti"].items()):
+            auto, esito = caso["esiti"].get(str(n), {}).get(k, [None, ""])
+            righe[k] = {"s": k.replace("-", " "), "ord": o, "risposta": risposte[n - 1], "variante": 0, "esito": esito, "auto": auto,
+                        "punti": auto if auto is not None else 2, "commento": "Commento con `codice`", "inserito": False}
+        s["verifiche/v/valutazioni/" + d] = {"righe": righe}
+    return s
+
+
+def testo_visibile(p):
+    """Il testo della pagina, compreso quello scritto nei campi."""
+    return p.inner_text("body") + "\n" + "\n".join(p.eval_on_selector_all("input, textarea", "x => x.map(e => e.value)"))
+
+
+# ------------------------------------------------------------------ un percorso per pagina: usa p (la pagina aperta) e dice che cosa manca
+def percorso_bozze(p):
+    manca = []
+    for q, testo in (("verprova", "Assegnamento"), ("prova", "Le liste")):
+        p.locator("#quizSel").select_option(q)
+        for tab in ("#tab-scaletta", "#tab-dettaglio", "#tab-home"):
+            p.click(tab)
+            p.wait_for_timeout(200)
+            if tab == "#tab-scaletta" and testo not in testo_visibile(p):
+                manca.append("nella scaletta di «%s» non si vede «%s»" % (q, testo))
+    p.click("#btnPers")
+    p.wait_for_timeout(200)
+    return manca
+
+
+def percorso_correzioni(p):
+    manca = []
+    p.locator("text=Verifica finta").first.click()
+    p.wait_for_timeout(300)
+    for vista in p.eval_on_selector_all("#viste button", "b => b.map(x => x.dataset.vista)"):
+        p.click('#viste button[data-vista="%s"]' % vista)
+        p.wait_for_timeout(250)
+        if len(p.inner_text("#vista").strip()) < 40:
+            manca.append("la vista «%s» è vuota" % vista)
+        if vista == "riep" and "9,59" not in p.inner_text("#vista"):
+            manca.append("nel riepilogo manca il voto 9,59 di AL IU")
+    return manca
+
+
+def percorso_tracce(p):
+    manca = []
+    p.evaluate("location.hash = 't1'")
+    p.wait_for_timeout(300)
+    n = p.locator("[data-tab]").count()
+    if not n:
+        manca.append("la scheda della traccia non si apre")
+    for i in range(n):
+        p.locator("[data-tab]").nth(i).click()
+        p.wait_for_timeout(150)
+    if "piattaforma di streaming" not in p.inner_text("#main").lower():
+        manca.append("nella scheda non si vede il titolo della traccia")
+    p.evaluate("location.hash = 'nuova'")
+    p.wait_for_timeout(200)
+    return manca
+
+
+def percorso_mappe(p):
+    prima = leggi(SKILL / "mappe-prerequisiti" / "references" / "esempio-html.json")
+    testo = p.content()
+    titoli = [n.get("titolo") or n.get("t") or "" for n in prima["nodi"]]
+    return [] if any(t and t in testo for t in titoli) else ["la mappa di esempio non viene disegnata"]
+
+
+PAGINE = [
+    ("Bozze dei quiz", "progettazione-quiz/assets/dashboard.html", seme_quiz, percorso_bozze),
+    ("Correzione verifiche", "correzione-verifiche/assets/dashboard-correzioni.html", seme_verifica, percorso_correzioni),
+    ("Tracce di progettazione", "tracce-progettazione/assets/dashboard-tracce.html",
+     lambda: {"tracce/t1": dict(leggi(DATI / "traccia.json"), id="t1", stato="da-rivedere", creato="2026-12-22T10:00:00",
+                                aggiornato="2026-12-22T10:00:00", archiviata=False)}, percorso_tracce),
+    ("Mappe dei prerequisiti", "mappe-prerequisiti/assets/editor.html",
+     lambda: {"gerarchie/html": dict(leggi(SKILL / "mappe-prerequisiti" / "references" / "esempio-html.json"),
+                                     creato="2026-12-22T10:00:00", aggiornato="2026-12-22T10:00:00", archiviato=False)}, percorso_mappe),
+]
+
+
+def controllo_pagine():
+    """Le quattro pagine si aprono nel browser senza errori e mostrano i dati di prova in tutte le viste."""
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        return ["Manca Playwright: installalo con «pip install playwright --break-system-packages» e rilancia. Non è un errore del plugin."]
+    eseguibile = next((shutil.which(b) for b in BROWSER if shutil.which(b)), None)
+    if not eseguibile:
+        return ["Manca un browser (Chrome o Chromium): installalo e rilancia. Non è un errore del plugin."]
+    finto, problemi = (PROVE / "db_finto.js").read_text(encoding="utf-8"), []
+    with sync_playwright() as pw:
+        b = pw.chromium.launch(executable_path=eseguibile, args=["--no-sandbox"])
+        for titolo, file, seme, percorso in PAGINE:
+            contesto = b.new_context(viewport={"width": 1280, "height": 900})
+            contesto.route("**/*", lambda r: r.continue_() if r.request.url.startswith(("file:", "data:", "blob:")) else r.abort())
+            p, errori = contesto.new_page(), []
+            p.set_default_timeout(5000)
+            p.on("pageerror", lambda e, l=errori: l.append(str(e)))
+            p.on("console", lambda m, l=errori: l.append(m.text) if m.type == "error" and "ERR_FAILED" not in m.text else None)
+            p.add_init_script("window.__seme = %s;\n%s" % (json.dumps(seme()), finto))
+            try:
+                p.goto((SKILL / file).as_uri())
+                p.wait_for_timeout(500)
+                errori += percorso(p)
+            except Exception as e:
+                errori.append(str(e).splitlines()[0])
+            if errori:
+                problemi.append("Pagina «%s»:\n      %s\n%s" % (titolo, "\n      ".join(dict.fromkeys(errori)), CHE_FARE))
+            contesto.close()
+        b.close()
+    return problemi

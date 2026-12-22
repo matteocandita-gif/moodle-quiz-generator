@@ -4,7 +4,8 @@
     python3 sviluppo/prove/prova_tutto.py
 
 Stampa «TUTTO A POSTO» oppure l'elenco dei problemi, ognuno con che cosa fare.
-Lo script è volutamente semplice: una lista di controlli indipendenti (CONTROLLI, in fondo).
+Lo script è volutamente semplice: una lista di controlli indipendenti (CONTROLLI, in fondo). Quelli delle altre
+skill stanno in controlli_skill.py, quello delle pagine in controlli_pagine.py.
 Ogni controllo restituisce una lista di messaggi; lista vuota = controllo superato.
 
 NON modificare questo script per far passare una prova. Se una prova fallisce:
@@ -165,6 +166,10 @@ def controllo_output():
     return problemi
 
 
+sys.path.insert(0, str(PROVE))
+import controlli_pagine as pagine  # noqa: E402
+import controlli_skill as skill  # noqa: E402
+
 CONTROLLI = [
     ("Programmi necessari (Node, PHP)", controllo_programmi),
     ("Copie dei file condivisi allineate", controllo_copie),
@@ -173,6 +178,16 @@ CONTROLLI = [
     ("I quiz di prova si generano", controllo_generazione),
     ("Domande generate uguali a quelle attese", controllo_struttura),
     ("Output dei test CodeRunner uguali a quelli attesi", controllo_output),
+    ("Cartelle e sezioni citate nelle skill esistenti", skill.controllo_rimandi),
+    ("Dal database ai file e ritorno", skill.controllo_dati_dashboard),
+    ("Importazione di un backup", skill.controllo_importazione),
+    ("Copia PDP e domanda delle note", skill.controllo_pdp),
+    ("Correzione di una verifica, su una classe inventata", skill.controllo_correzione),
+    ("Diagrammi E/R, documentazione e schema relazionale", skill.controllo_diagrammi),
+    ("Tracce di progettazione (Word, PDP, HTML, griglia)", skill.controllo_tracce),
+    ("Backup delle mappe dei prerequisiti", skill.controllo_mappe),
+    ("Database didattici rigenerati uguali al catalogo", skill.controllo_database),
+    ("Le quattro pagine nel browser", pagine.controllo_pagine),
 ]
 
 

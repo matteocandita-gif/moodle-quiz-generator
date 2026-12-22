@@ -21,7 +21,7 @@ Non è un quiz: non passa dalla dashboard «Bozze dei quiz» né da `progettazio
 | `references/installazione.md` | questa skill | installare o aggiornare l'editor |
 | `references/esempio-html.json` | questa skill | una mappa vera (HTML, quarta SIA) come esempio di formato e di granularità |
 
-**L'editor dell'utente.** Cercalo con `Artifact` (`action: "list"`, titolo «Mappe dei prerequisiti»). Se non c'è, installalo (`installazione.md`); se ne trovi più d'uno, chiedi quale. Se la `VERSIONE_PAGINA` della pagina pubblicata è più vecchia di quella di `assets/editor.html`, proponi l'aggiornamento (`installazione.md`, «Aggiornare»).
+**L'editor dell'utente.** Cercalo per titolo («Mappe dei prerequisiti»); gli strumenti per pagine e database sono in `references/strumenti-dashboard.md`. Se non c'è, installalo (`installazione.md`); se ne trovi più d'uno, chiedi quale. Se la `VERSIONE_PAGINA` della pagina pubblicata è più vecchia di quella di `assets/editor.html`, proponi l'aggiornamento (`installazione.md`, «Aggiornare»).
 
 ## Formato di una mappa
 
@@ -60,13 +60,13 @@ Nel database dell'editor ogni mappa ha in più tre campi di gestione, che non va
 
 ## Caricare la mappa nell'editor
 
-`ArtifactData` `set` con l'URL dell'editor, `collection: "gerarchie"`, `doc_id` = slug del titolo (minuscole, lettere e cifre separate da trattini, senza accenti), dati = la mappa con in più `"creato"` e `"aggiornato"` uguali alla data e ora attuali (ISO) e `"archiviato": false`. Per riscrivere una mappa esistente leggila prima, passa il suo `version` come `if_version` e conserva `creato` e `archiviato`. L'editor aperto mostra da solo una mappa nuova che quel browser non ha ancora visto: non serve dire all'utente di cercarla nel menù. Digli che lì può correggerla e provarla con «Prova come studente».
+`set` di `gerarchie/<id>` nel database dell'editor, con `<id>` = slug del titolo (minuscole, lettere e cifre separate da trattini, senza accenti), dati = la mappa con in più `"creato"` e `"aggiornato"` uguali alla data e ora attuali (ISO) e `"archiviato": false`. Per riscrivere una mappa esistente leggila prima, scrivi con la versione letta e conserva `creato` e `archiviato`. L'editor aperto mostra da solo una mappa nuova che quel browser non ha ancora visto: non serve dire all'utente di cercarla nel menù. Digli che lì può correggerla e provarla con «Prova come studente».
 
-**Archiviare ed eliminare.** In fondo all'editor, il riquadro «Archivia o elimina la mappa» (chiuso) archivia o riattiva la mappa (campo `archiviato`) oppure la elimina definitivamente, con un secondo clic di conferma. Le attività già create in Moodle non cambiano. Se l'utente ti chiede di eliminare una mappa, prima salvane una copia (`ArtifactData` `get` con `out_dir`, consegnata all'utente come file JSON), poi `delete`. Non archiviare né eliminare una mappa di tua iniziativa.
+**Archiviare ed eliminare.** In fondo all'editor, il riquadro «Archivia o elimina la mappa» (chiuso) archivia o riattiva la mappa (campo `archiviato`) oppure la elimina definitivamente, con un secondo clic di conferma. Le attività già create in Moodle non cambiano. Se l'utente ti chiede di eliminare una mappa, prima salvane una copia (`get` su file, consegnata all'utente come file JSON), poi `delete`. Non archiviare né eliminare una mappa di tua iniziativa.
 
 ## Creare il backup .mbz
 
-1. **Leggi la mappa attuale dall'editor**, perché l'utente può averla corretta: `ArtifactData` `get` (`collection: "gerarchie"`, `doc_id`) oppure `list`, con `out_dir` nella cartella di lavoro. Se la mappa esiste solo in chat, scrivila in un file JSON.
+1. **Leggi la mappa attuale dall'editor**, perché l'utente può averla corretta: `get` di `gerarchie/<id>` su file (lo script accetta il file così com'è). Se la mappa esiste solo in chat, scrivila in un file JSON.
 2. **Lancia lo script** (serve Node):
    ```
    node <cartella della skill>/scripts/crea_mbz.js <mappa.json> <cartella-uscita> "Nome dell'attività"

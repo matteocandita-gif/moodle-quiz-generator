@@ -20,7 +20,7 @@ Questa skill **crea** tracce di progettazione di database per gli studenti di qu
 | `scripts/griglia.js` | il modulo comune delle griglie (livelli, descrittori, fasce, voto), incluso anche nella dashboard |
 | `scripts/uscite_traccia.js` | Word della verifica, Word PDP e HTML per Moodle dal JSON della traccia (Node, nessuna libreria); lo stesso codice gira nella dashboard |
 | `scripts/soluzione_dashboard.py` | il campo `soluzione` della dashboard (ipotesi, documentazione, schema, query) dal `.er`, con gli script di `diagrammi-er` |
-| `esempi/` | tracce complete nel formato standard, con il loro `.er` |
+| `references/strumenti-dashboard.md` | gli strumenti per le pagine e il database, il salvataggio su file |
 
 ## Il processo
 

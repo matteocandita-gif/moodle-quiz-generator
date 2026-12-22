@@ -7,7 +7,7 @@ Uso:
     python3 da_dashboard.py EXPORT QUIZ_ID USCITA [--preset=esercitazione|verifica] [--salta-coderunner]
                             [--varianti=a[,b...]]
 
-EXPORT   cartella con l'esportazione del database (ArtifactData con out_dir):
+EXPORT   cartella con l'esportazione del database (su file: dati_dashboard.py, strumenti-dashboard.md):
          EXPORT/quiz/QUIZ_ID.json e EXPORT/quiz/QUIZ_ID/domande/*.json
 USCITA   cartella dove scrivere specifica.txt e impaginazione.json
 
@@ -390,7 +390,7 @@ def carica(export, qid):
 
 
 def risolvi_tipologie(export, righe):
-    """Tipologie del docente («mia-…», documento impostazioni/tipologie, esportato con out_dir): ogni riga diventa una
+    """Tipologie del docente («mia-…», documento impostazioni/tipologie, esportato su file): ogni riga diventa una
     domanda come la sua base. La riga prende la tipologia della base; quella del docente resta in tipologiaDocente e il
     suo prefisso, se c'è, in prefisso."""
     mie = [r for r in righe if str(r.get("tipologia") or "").startswith("mia-")]
@@ -399,7 +399,7 @@ def risolvi_tipologie(export, righe):
     p = os.path.join(export, "impostazioni", "tipologie.json")
     if not os.path.exists(p):
         raise SystemExit("ERRORE: il quiz usa tipologie del docente (%s), ma manca EXPORT/impostazioni/tipologie.json "
-                         "(ArtifactData get impostazioni tipologie con out_dir)." % ", ".join(sorted({r["tipologia"] for r in mie})))
+                         "(get di impostazioni/tipologie, su file)." % ", ".join(sorted({r["tipologia"] for r in mie})))
     d = json.load(open(p, encoding="utf-8"))
     d = d.get("data", d) or {}
     note = {t.get("id"): t for t in d.get("proprie") or [] if isinstance(t, dict)}
@@ -421,7 +421,7 @@ def avanzate_tipo(quiz, preset):
 
 
 def file_seb(export):
-    """File di Safe Exam Browser delle verifiche (documento impostazioni/seb, esportato con out_dir)."""
+    """File di Safe Exam Browser delle verifiche (documento impostazioni/seb, esportato su file)."""
     p = os.path.join(export, "impostazioni", "seb.json")
     if not os.path.exists(p):
         return None, None
@@ -431,7 +431,7 @@ def file_seb(export):
 
 
 def depositi(export):
-    """Depositi registrati nella dashboard (documento impostazioni/depositi, esportato con out_dir)."""
+    """Depositi registrati nella dashboard (documento impostazioni/depositi, esportato su file)."""
     p = os.path.join(export, "impostazioni", "depositi.json")
     if not os.path.exists(p):
         return []

@@ -7,7 +7,7 @@ Uso:
 FILE.quiz.json  il file del pulsante «Scarica il quiz» della dashboard: un solo file con il quiz, tutte le
                 sue righe e le impostazioni che servono a generare (depositi, Safe Exam Browser, domanda
                 delle note, descrizioni PDP, aiuti dell'editor)
-CARTELLA        dove scrivere l'esportazione, nella stessa forma di ArtifactData con out_dir:
+CARTELLA        dove scrivere l'esportazione, nella stessa forma di dati_dashboard.py:
                 CARTELLA/quiz/<id>.json, CARTELLA/quiz/<id>/domande/<riga>.json, CARTELLA/impostazioni/<nome>.json
 
 Stampa l'id del quiz, quante righe ha e quando è stato scaricato. Se il file ha più di un'ora avvisa:

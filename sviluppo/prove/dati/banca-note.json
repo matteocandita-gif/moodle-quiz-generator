@@ -1,0 +1,16 @@
+{
+ "banca": {
+  "nome": "Banca di prova",
+  "corso": "Corso di prova",
+  "contextid": 801,
+  "cmid": 802,
+  "top_id": 803,
+  "top_stamp": "moodle.example+800+top",
+  "categoria_id": 804,
+  "categoria_nome": "Categoria di prova",
+  "categoria_stamp": "moodle.example+800+cat"
+ },
+ "domande": {
+  "Domanda per note e correzioni": "<question_bank_entry id=\"8000\">\n        <questioncategoryid>804</questioncategoryid>\n        <idnumber>$@NULL@$</idnumber>\n        <ownerid>2</ownerid>\n        <nextversion>2</nextversion>\n        <question_version>\n          <question_versions id=\"8000\">\n            <version>1</version>\n            <status>ready</status>\n            <questions>\n              <question id=\"8000\">\n                <parent>0</parent>\n                <name>Domanda per note e correzioni</name>\n                <questiontext>&lt;p&gt;Testo di prova: Domanda per note e correzioni.&lt;/p&gt;</questiontext>\n                <questiontextformat>1</questiontextformat>\n                <generalfeedback />\n                <generalfeedbackformat>1</generalfeedbackformat>\n                <defaultmark>0.0000000</defaultmark>\n                <penalty>0.0000000</penalty>\n                <qtype>essay</qtype>\n                <length>1</length>\n                <stamp>moodle.example+8000+x</stamp>\n                <timecreated>1700000000</timecreated>\n                <timemodified>1700000000</timemodified>\n                <createdby>2</createdby>\n                <modifiedby>2</modifiedby>\n                <plugin_qtype_essay_question>\n                  <essay id=\"8000\">\n                    <responseformat>editor</responseformat>\n                    <responserequired>0</responserequired>\n                    <responsefieldlines>5</responsefieldlines>\n                    <minwordlimit>$@NULL@$</minwordlimit>\n                    <maxwordlimit>$@NULL@$</maxwordlimit>\n                    <attachments>0</attachments>\n                    <attachmentsrequired>0</attachmentsrequired>\n                    <graderinfo />\n                    <graderinfoformat>1</graderinfoformat>\n                    <responsetemplate />\n                    <responsetemplateformat>1</responsetemplateformat>\n                    <filetypeslist />\n                    <maxbytes>0</maxbytes>\n                  </essay>\n                </plugin_qtype_essay_question>\n                <plugin_qbank_comment_question>\n                  <comments>\n                  </comments>\n                </plugin_qbank_comment_question>\n                <plugin_qbank_customfields_question>\n                  <customfields>\n                  </customfields>\n                </plugin_qbank_customfields_question>\n                <question_hints>\n                </question_hints>\n                <tags>\n                </tags>\n              </question>\n            </questions>\n          </question_versions>\n        </question_version>\n      </question_bank_entry>\n    "
+ }
+}

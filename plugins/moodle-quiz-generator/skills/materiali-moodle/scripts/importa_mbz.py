@@ -10,8 +10,8 @@ Uso:
 
 Modo «quiz nuovo» (predefinito)
     Scrive USCITA/quiz/<id>.json e USCITA/quiz/<id>/domande/rNN.json, nella stessa forma
-    dell'esportazione con ArtifactData (out_dir): si caricano nella dashboard con una batch di
-    set, e da_dashboard.py li legge così come sono. Scrive anche USCITA/rapporto.md: che cosa è
+    dell'esportazione su file: si caricano nella dashboard con i gruppi stampati da
+    dati_dashboard.py --carica=USCITA, e da_dashboard.py li legge così come sono. Scrive anche USCITA/rapporto.md: che cosa è
     stato dedotto, che cosa manca, quali righe vanno riviste e perché.
     --id=ID      id del quiz nella dashboard (predefinito: dal nome del quiz)
     --quiz=TESTO se il backup ha più quiz, quello il cui nome contiene TESTO
@@ -19,7 +19,7 @@ Modo «quiz nuovo» (predefinito)
                  assente o con pari merito); senza, il controllo non si fa (vale anche con --confronta)
 
 Modo «confronto con un quiz della dashboard» (--confronta=EXPORT)
-    EXPORT è l'esportazione del quiz della dashboard (ArtifactData get/list con out_dir).
+    EXPORT è l'esportazione del quiz della dashboard (su file: strumenti-dashboard.md).
     Non scrive niente nella dashboard: produce USCITA/confronto.md con le differenze, posizione
     per posizione, tra la dashboard e il backup, e USCITA/aggiornamenti/<riga>.json con i soli
     campi cambiati di ogni riga (pronti per un update, da fare solo dopo l'ok dell'utente).

@@ -1,0 +1,218 @@
+=== calciatori.er ===
+# Calciatori e squadre
+
+## Diagramma E/R
+
+![Diagramma E/R: Calciatori e squadre](calciatori.png)
+
+## Documentazione
+
+### Documentazione delle entità
+
+| NOME | SINONIMI | DESCRIZIONE | ATTRIBUTO | TIPO DI DATO | VINCOLI |
+|---|---|---|---|---|---|
+| **Calciatore** | — | ? | IDCalciatore | ? | Chiave primaria |
+|  |  |  | Nome | ? | — |
+|  |  |  | Cognome | ? | — |
+| **Squadra** | — | ? | Nome | ? | Chiave primaria |
+|  |  |  | Citta | ? | — |
+|  |  |  | PosizioneCampionato | ? | — |
+| **Ruolo** | — | ? | CodRuolo | ? | Chiave primaria |
+|  |  |  | Nome | ? | — |
+| **Allenatore** | — | ? | CodAllenatore | ? | Chiave primaria |
+|  |  |  | DataNascita | ? | — |
+|  |  |  | Nome | ? | — |
+|  |  |  | Cognome | ? | — |
+
+### Documentazione delle associazioni
+
+| NOME | DESCRIZIONE | TIPO DI ASSOCIAZIONE | ENTITÀ COLLEGATE | ATTRIBUTO | TIPO DI DATO | VINCOLI |
+|---|---|---|---|---|---|---|
+| **GIOCA IN** | ? | 1:N | CALCIATORE, SQUADRA | — | — | — |
+| **RICOPRE** | ? | N:N | CALCIATORE, RUOLO | — | — | — |
+| **HA** | ? | 1:1 | SQUADRA, ALLENATORE | — | — | — |
+
+## Schema relazionale
+
+**Calciatori**(<u>IDCalciatore</u>, Nome, Cognome, Nome_squadra*)
+
+**Squadre**(<u>Nome</u>, Citta, PosizioneCampionato, CodAllenatore*)
+
+**Ruoli**(<u>CodRuolo</u>, Nome)
+
+**Allenatori**(<u>CodAllenatore</u>, DataNascita, Nome, Cognome)
+
+**Calciatori_Ruoli**(<u>IDCalciatore</u>*, <u>CodRuolo</u>*)
+
+**Vincoli**
+
+- Squadre.CodAllenatore: unico (associazione 1 a 1 «ha»)
+=== compiti.er ===
+# Compiti in classe
+
+## Diagramma E/R
+
+![Diagramma E/R: Compiti in classe](compiti.png)
+
+## Documentazione
+
+### Documentazione delle entità
+
+| NOME | SINONIMI | DESCRIZIONE | ATTRIBUTO | TIPO DI DATO | VINCOLI |
+|---|---|---|---|---|---|
+| **Alunno** | — | ? | cod_f | ? | Chiave primaria |
+|  |  |  | Nome | ? | — |
+|  |  |  | Cognome | ? | — |
+| **Compito** | — | ? | Voto | ? | — |
+|  |  |  | Data | ? | Chiave primaria, insieme alle associazioni «fa» e «in» |
+| **Materia** | — | ? | Nome | ? | Chiave primaria |
+|  |  |  | Ore_settimanali | ? | — |
+
+### Documentazione delle associazioni
+
+| NOME | DESCRIZIONE | TIPO DI ASSOCIAZIONE | ENTITÀ COLLEGATE | ATTRIBUTO | TIPO DI DATO | VINCOLI |
+|---|---|---|---|---|---|---|
+| **FA** | ? | 1:N | ALUNNO, COMPITO | — | — | — |
+| **IN** | ? | 1:N | COMPITO, MATERIA | — | — | — |
+
+## Schema relazionale
+
+**Alunni**(<u>cod_f</u>, Nome, Cognome)
+
+**Compiti**(<u>cod_f_alunno</u>*, <u>Nome_materia</u>*, <u>Data</u>, Voto)
+
+**Materie**(<u>Nome</u>, Ore_settimanali)
+=== dipendenti.er ===
+# Dipendenti e capi
+
+## Diagramma E/R
+
+![Diagramma E/R: Dipendenti e capi](dipendenti.png)
+
+## Documentazione
+
+### Documentazione delle entità
+
+| NOME | SINONIMI | DESCRIZIONE | ATTRIBUTO | TIPO DI DATO | VINCOLI |
+|---|---|---|---|---|---|
+| **Dipendente** | — | ? | Id | ? | Chiave primaria |
+|  |  |  | Nome | ? | — |
+|  |  |  | Cognome | ? | — |
+|  |  |  | Ruolo | ? | — |
+
+### Documentazione delle associazioni
+
+| NOME | DESCRIZIONE | TIPO DI ASSOCIAZIONE | ENTITÀ COLLEGATE | ATTRIBUTO | TIPO DI DATO | VINCOLI |
+|---|---|---|---|---|---|---|
+| **CAPO DI** | ? | 1:N | DIPENDENTE, DIPENDENTE | — | — | — |
+
+## Schema relazionale
+
+**Dipendenti**(<u>Id</u>, Nome, Cognome, Ruolo, id_capo*)
+=== hotel.er ===
+# Hotel: prenotazioni delle camere
+
+## Traccia
+
+Un hotel desidera realizzare un sistema informativo per la gestione delle prenotazioni delle proprie camere. Il sistema deve consentire di registrare le informazioni sui **clienti**, sulle **camere** e sulle **prenotazioni** effettuate.
+
+Ogni cliente è identificato da un codice e sono registrati i suoi dati anagrafici e di contatto. Le camere sono identificate da un numero e si distinguono per **tipologia** (singola, doppia o suite) e **prezzo per notte**.
+
+Ogni prenotazione è identificata da un codice univoco e comprende le informazioni sulla **data di inizio**, **data di fine**, **stato della prenotazione** (confermata, annullata, in attesa) e **metodo di pagamento** (contanti, carta, bonifico o online).
+
+Una prenotazione è effettuata da un solo cliente ma può includere **una o più stanze** ed è possibile indicare **il numero di ospiti** che occuperà per ogni stanza.
+
+## Ipotesi aggiuntive
+
+- Come dati del cliente salviamo nome, cognome e indirizzo email per il contatto
+- Ipotizziamo che il numero di camera sia univoco all'interno dell'hotel
+- Un cliente può essere registrato anche se non ha ancora prenotazioni
+
+## Diagramma E/R
+
+![Diagramma E/R: Hotel: prenotazioni delle camere](hotel.png)
+
+## Documentazione
+
+### Documentazione delle entità
+
+| NOME | SINONIMI | DESCRIZIONE | ATTRIBUTO | TIPO DI DATO | VINCOLI |
+|---|---|---|---|---|---|
+| **Cliente** | Utente | Clienti registrati nel sistema | CodCliente | Testo fisso | Chiave primaria, lunghezza 8 |
+|  |  |  | Nome | Testo | lunghezza ≤ 30 |
+|  |  |  | Cognome | Testo | lunghezza ≤ 30 |
+|  |  |  | Email | Testo | — |
+| **Prenotazione** | — | Le prenotazioni delle camere effettuate dai clienti | CodPrenotazione | Testo fisso | Chiave primaria, lunghezza 10 |
+|  |  |  | DataInizio | Data | — |
+|  |  |  | DataFine | Data | ≥ DataInizio |
+|  |  |  | Stato | Elenco | valori ammessi: {Confermata, Annullata, InAttesa} |
+|  |  |  | MetodoPagamento | Elenco | valori ammessi: {Contanti, Carta, Bonifico, Online} |
+| **Camera** | Stanza | Le camere disponibili nell'hotel | NumeroCamera | Intero | Chiave primaria, valore > 0 |
+|  |  |  | Tipo | Elenco | valori ammessi: {Singola, Doppia, Suite} |
+|  |  |  | PrezzoNotte | Decimale | valore > 0 |
+
+### Documentazione delle associazioni
+
+| NOME | DESCRIZIONE | TIPO DI ASSOCIAZIONE | ENTITÀ COLLEGATE | ATTRIBUTO | TIPO DI DATO | VINCOLI |
+|---|---|---|---|---|---|---|
+| **EFFETTUA** | Collega ogni prenotazione al cliente che l'ha effettuata | 1:N | CLIENTE, PRENOTAZIONE | — | — | — |
+| **COMPRENDE** | Collega le prenotazioni alle camere incluse | N:N | PRENOTAZIONE, CAMERA | NumOspiti | Intero | valore ≥ 1 |
+
+### Vincoli non esprimibili
+
+- La stessa camera non può essere prenotata negli stessi giorni all'interno di più prenotazioni
+- Il numero di ospiti di una camera non può superare i posti della sua tipologia (1 per la singola, 2 per la doppia…)
+
+## Schema relazionale
+
+**Clienti**(<u>CodCliente</u>, Nome, Cognome, Email)
+
+**Prenotazioni**(<u>CodPrenotazione</u>, DataInizio, DataFine, Stato, MetodoPagamento, CodCliente*)
+
+**Camere**(<u>NumeroCamera</u>, Tipo, PrezzoNotte)
+
+**Prenotazioni_Camere**(<u>CodPrenotazione</u>*, <u>NumeroCamera</u>*, NumOspiti)
+=== veicoli.er ===
+# Noleggio veicoli
+
+## Diagramma E/R
+
+![Diagramma E/R: Noleggio veicoli](veicoli.png)
+
+## Documentazione
+
+### Documentazione delle entità
+
+| NOME | SINONIMI | DESCRIZIONE | ATTRIBUTO | TIPO DI DATO | VINCOLI |
+|---|---|---|---|---|---|
+| **Veicolo** | — | Generalizzazione di Auto e Moto (totale, esclusiva). | Codice | ? | Chiave primaria |
+|  |  |  | Marca | ? | — |
+|  |  |  | Modello | ? | — |
+|  |  |  | Anno | ? | — |
+| **Compagnia assicurativa** | — | ? | Codice | ? | Chiave primaria |
+|  |  |  | Nome | ? | — |
+| **Auto** | — | Specializzazione di Veicolo. | Num_porte | ? | — |
+|  |  |  | Alimentazione | ? | — |
+| **Moto** | — | Specializzazione di Veicolo. | Cilindrata | ? | — |
+| **Conducente** | — | ? | Cod_f | ? | Chiave primaria |
+|  |  |  | Nome | ? | — |
+|  |  |  | Cognome | ? | — |
+
+### Documentazione delle associazioni
+
+| NOME | DESCRIZIONE | TIPO DI ASSOCIAZIONE | ENTITÀ COLLEGATE | ATTRIBUTO | TIPO DI DATO | VINCOLI |
+|---|---|---|---|---|---|---|
+| **ASSICURATO** | ? | 1:N | VEICOLO, COMPAGNIA ASSICURATIVA | Tariffa | ? | — |
+| **CON** | ? | 1:N | AUTO, CONDUCENTE | — | — | — |
+
+## Schema relazionale
+
+**Veicoli**(<u>Codice</u>, Marca, Modello, Anno, Codice_compagnia*, Tariffa)
+
+**Compagnie_assicurative**(<u>Codice</u>, Nome)
+
+**Auto**(<u>Codice_veicolo</u>*, Num_porte, Alimentazione, Cod_f_conducente*)
+
+**Moto**(<u>Codice_veicolo</u>*, Cilindrata)
+
+**Conducenti**(<u>Cod_f</u>, Nome, Cognome)

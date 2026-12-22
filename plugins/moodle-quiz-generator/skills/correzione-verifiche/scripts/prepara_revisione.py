@@ -20,7 +20,7 @@ Scrive in LAVORO/revisione/:
                           numero di studenti, data, quiz della dashboard, frase sull'IA
 - domande/DNN.json        un documento per domanda (collezione «verifiche/ID/domande»)
 - valutazioni/DNN.json    le righe degli studenti di quella domanda («verifiche/ID/valutazioni»)
-e stampa le voci del batch per ArtifactData.
+e stampa i gruppi di voci da passare a db_write_files (strumenti-dashboard.md, «Scrivere da file»).
 
 --griglia=FILE  la griglia per competenze della verifica, salvata nella dashboard «Bozze dei quiz»: FILE è il
          documento del quiz (db_get di quiz/<id>, con il campo «griglia») o la griglia stessa ({"righe": […]}).
@@ -31,11 +31,11 @@ e stampa le voci del batch per ArtifactData.
 documento della verifica).
 
 --unisci=VERIFICA  la verifica c'è già nella dashboard (creata con «Nuova correzione», forse con gli
-         studenti PDP): VERIFICA è la sua esportazione (ArtifactData list con out_dir di domande e
+         studenti PDP): VERIFICA è la sua esportazione (list su file, con dati_dashboard.py, di domande e
          valutazioni). Il documento della verifica non si tocca. Ogni riga resta com'è (risposta, sigla,
          ordine, variante, pdp, esclusa, importata, inserito) e prende solo punti, commento, esito e auto
          della proposta; le righe escluse non cambiano. Per ogni domanda si aggiornano max, tipo, criteri,
-         breve e titolo. I `set` si fanno con `if_version`: le versioni le dà lo stesso `list`.
+         breve e titolo. Ogni voce porta la versione letta (versioni.json dell'esportazione).
 """
 import datetime
 import glob
@@ -43,6 +43,9 @@ import json
 import os
 import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from dati_dashboard import stampa_gruppi  # noqa: E402
 
 DISCLAIMER = ("Il seguente feedback è stato scritto con l'aiuto di una IA generativa. "
               "La valutazione è stata svolta dal docente.")
@@ -154,9 +157,15 @@ def main():
         print(f"Griglia in {os.path.join(out, 'griglia.json')}: applicala con un update di verifiche/{vid} (con ifVersion).")
     if mancanti:
         print("ATTENZIONE, studenti senza proposta:", ", ".join(mancanti))
-    batch = [{"op": "set", "collection": c, "doc_id": d, "file_path": os.path.abspath(f)} for c, d, f in voci]
-    print(json.dumps(batch, ensure_ascii=False))
-    print(f"\n{len(batch)} documenti in {out}")
+    versioni = {}
+    if esistente:
+        p_versioni = os.path.join(opz["unisci"], "versioni.json")
+        if os.path.exists(p_versioni):
+            versioni = json.load(open(p_versioni, encoding="utf-8"))
+        else:
+            print("ATTENZIONE: nell'esportazione manca versioni.json: aggiungi tu a ogni voce la versione letta (ifVersion).")
+    stampa_gruppi([(f"{c}/{d}", f, versioni.get(f"{c}/{d}"), "set") for c, d, f in voci])
+    print(f"\n{len(voci)} documenti in {out}")
 
 
 if __name__ == "__main__":

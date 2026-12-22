@@ -8,11 +8,11 @@ Sono **indizi da controllare, non prove**. Il controllo non dice chi ha copiato 
 
 ## Come si fa
 
-1. **Esporta la verifica** con `ArtifactData list` di `domande`, `valutazioni` e `somiglianze`, con `out_dir`.
+1. **Esporta la verifica** su file: `list` di `domande`, `valutazioni` e `somiglianze` (`strumenti-dashboard.md`).
 2. **Cerca i candidati**: `python3 scripts/controlla_somiglianze.py CARTELLA --uscita=candidati.json --dashboard=CARTELLA_QUIZ --quiz=ID`. Con `--dashboard` il codice delle soluzioni dell'autore non conta. Con `--salta=D03,D04` si tolgono le domande chiuse (risposta multipla, vero/falso, Cloze), dove una risposta uguale non dimostra nulla.
 3. **Leggi ogni candidato**: le risposte per intero, con le regole qui sotto. Lo script trova anche molti falsi allarmi: è normale, e la decisione è tua.
 4. **Scrivi le voci confermate** in `esito.json` (formato in fondo), anche `[]` se non resta nulla. Poi `python3 scripts/controlla_somiglianze.py CARTELLA --esito=esito.json --uscita=documento.json`.
-5. **Carica** con un `set` di `verifiche/<id>/somiglianze/segnalazioni`, con `file_path` e, se il documento esiste già, `if_version`. Lo script conserva le decisioni già prese dall'utente («Da approfondire», «Scartata»): non si riscrivono, e una voce scartata non torna tra quelle da guardare.
+5. **Carica** con un `set` di `verifiche/<id>/somiglianze/segnalazioni`, da file e, se il documento esiste già, con la versione letta. Lo script conserva le decisioni già prese dall'utente («Da approfondire», «Scartata»): non si riscrivono, e una voce scartata non torna tra quelle da guardare.
 
 ## Risposte simili
 

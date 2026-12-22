@@ -2,6 +2,18 @@
 
 Le novità di ogni versione di «Moodle: quiz generator». Le righe segnate **Dashboard** cambiano la pagina «Bozze dei quiz», quelle segnate **Editor mappe** la pagina «Mappe dei prerequisiti», quelle segnate **Tracce** la pagina «Tracce di progettazione»: Claude propone di aggiornarle, e quiz e mappe salvati restano.
 
+## 0.16.24 — 22/12/2026
+
+Primo blocco della revisione generale: meno passaggi a mano e più controlli prima di ogni rilascio.
+
+- **Niente più «Scarica il quiz» da allegare**: Claude salva da solo su file i dati delle dashboard, anche in chat, e genera il backup o corregge la verifica partendo da lì. Il pulsante resta, ma serve solo nel caso raro in cui il salvataggio non sia possibile.
+- **Correzione delle verifiche**, tre errori corretti: la riesecuzione del codice si fermava se la domanda SQL non indicava il database (quando il quiz ne ha uno solo ora usa quello); un test visibile non superato poteva essere indicato come «test nascosto»; una query con una colonna in meno dava «10 righe invece di 10», ora dice quante colonne mancano o quante righe hanno valori diversi.
+- **Correzione delle verifiche**: gli esercizi HTML e CSS con controllo automatico non vengono più eseguiti per errore come JavaScript: restano da correggere a mano, e Claude lo dice.
+- **Istruzioni**: gli strumenti per leggere e scrivere le dashboard sono spiegati in un posto solo, per tutte le skill; tolto un rimando a una cartella di esempi che non c'era.
+- **Prove**: da 7 a 17 controlli automatici prima di ogni rilascio. Ora coprono anche correzione, copia PDP, importazione, tracce, diagrammi E/R, mappe, database e le quattro pagine aperte in un browser.
+- **Da fare**: niente, le pagine non cambiano.
+- Prove superate.
+
 ## 0.16.23 — 18/12/2026
 
 - **Tipologie di domanda tue**: puoi avere tipologie con il tuo nome, le tue regole e una domanda d'esempio, costruite su una tipologia del plugin (per esempio «Riordina la frase» su «Metti in ordine», «Writing» su «Teoria a risposta aperta»). In Moodle diventano domande come la tipologia di partenza. Per crearne una o cambiarla basta chiederlo a Claude in chat, anche partendo da una domanda già riuscita in un tuo quiz. Compaiono in cima al menù «Tipologia» della scaletta, e Claude le segue quando scrive le tracce.

@@ -3,11 +3,10 @@
 La parte 2 non riceve un file a parte: legge il database della dashboard «Bozze dei quiz». Tutto quello che va in Moodle è scritto nelle righe con le convenzioni qui sotto, e `da_dashboard.py` lo trasforma senza ritrascrizioni:
 
 ```
-ArtifactData get   quiz <id>          out_dir=EXPORT     (quiz)
-ArtifactData list  quiz/<id>/domande  out_dir=EXPORT     (righe)
-ArtifactData list  immagini           out_dir=EXPORT     (solo se le tracce citano immagini: per il confronto con la cartella)
-ArtifactData get   impostazioni depositi  out_dir=EXPORT  (solo se il quiz ha «deposito»)
-ArtifactData get   impostazioni pdp       out_dir=EXPORT  (solo per la copia PDP: genera_quiz.py … --pdp)
+get   quiz/<id>           su file in EXPORT   (quiz)
+list  quiz/<id>/domande   su file in EXPORT   (righe)
+list  impostazioni        su file in EXPORT   (depositi, Safe Exam Browser, note, PDP, aiuti dell'editor, tipologie)
+list  immagini            su file in EXPORT   (solo se le tracce citano immagini: per il confronto con la cartella)
 python3 genera_quiz.py EXPORT <id> USCITA --nome="<nome del file>" [--varianti=a] [--immagini=CARTELLA]
 ```
 

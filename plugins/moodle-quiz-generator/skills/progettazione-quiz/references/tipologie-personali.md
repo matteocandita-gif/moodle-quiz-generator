@@ -53,5 +53,5 @@ Quando il docente chiede una tipologia nuova («crea la tipologia Riordina la fr
 
 - **Scaletta.** Proponi una tipologia del docente quando la riga chiede proprio quello: se il docente ha «Riordina la frase», una domanda di riordino è quella e non «Metti in ordine». Nel campo `tipologia` va il suo `id`. Le tipologie nascoste non proporle.
 - **Tracce.** Scrivi come per la base (stesso tipo Moodle, stesse regole di formato e dei file delle tracce), poi applica le regole del docente e segui la forma dell'esempio.
-- **Generare.** `da_dashboard.py` di `materiali-moodle` tratta ogni riga `mia-…` come la sua base: serve il documento esportato in `EXPORT/impostazioni/tipologie.json` (`get` di `impostazioni` / `tipologie` con `out_dir`); senza, lo script si ferma e lo dice. Il file di «Scarica il quiz» lo contiene già.
+- **Generare.** `da_dashboard.py` di `materiali-moodle` tratta ogni riga `mia-…` come la sua base: serve il documento esportato in `EXPORT/impostazioni/tipologie.json` (`get` di `impostazioni` / `tipologie` su file, `strumenti-dashboard.md`); senza, lo script si ferma e lo dice. Il file di «Scarica il quiz» lo contiene già.
 - **Altre skill** (CodeRunner, correzione delle verifiche): una riga `mia-…` vale come la sua base. Leggi la base dal documento e segui le regole di quella.

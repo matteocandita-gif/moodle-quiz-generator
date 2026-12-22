@@ -27,10 +27,10 @@ FILE.quiz.json  al posto di EXPORT e QUIZ_ID: il file del pulsante «Scarica il 
 --pdp           crea anche la copia PDP (BASE-PDP.mbz) con crea_pdp.py: tolte le posizioni segnate
                 «tolta nella PDP» nella dashboard. Solo se il quiz ha «deposito» (le domande stanno in
                 una banca nota e la copia si aggancia a quelle della verifica); la banca delle descrizioni
-                è EXPORT/impostazioni/pdp.json (ArtifactData get impostazioni pdp con out_dir)
+                è EXPORT/impostazioni/pdp.json (documento impostazioni/pdp, su file)
 
 --banca-note=FILE  banca della domanda «Domanda per note e correzioni» (predefinita
-                EXPORT/impostazioni/note.json, cioè ArtifactData get impostazioni note con out_dir). Nelle
+                EXPORT/impostazioni/note.json, cioè il documento impostazioni/note, su file). Nelle
                 verifiche (impostazione «Domanda per note e correzioni» del quiz, di norma sì nelle verifiche
                 e no negli altri quiz; impaginazione "note") la domanda va in apertura, sulla pagina delle istruzioni, a 0
                 punti: dopo la correzione il docente ci scrive il feedback complessivo e la griglia compilata.

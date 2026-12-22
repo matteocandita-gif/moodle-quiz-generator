@@ -8,11 +8,11 @@ Uso:
 EXPORT    il file scaricato da Moodle (Risultati → Risposte), già anonimizzato dall'utente:
           nelle colonne Cognome e Nome ci sono solo le iniziali.
 VERIFICA/ in alternativa, una verifica creata con «Nuova correzione» nella dashboard delle correzioni:
-          la cartella dell'esportazione (ArtifactData list con out_dir di verifiche/ID/domande e
+          la cartella dell'esportazione (list su file, con dati_dashboard.py, di verifiche/ID/domande e
           verifiche/ID/valutazioni). Sigle e risposte le ha già preparate la pagina, senza nomi.
 USCITA    cartella dove scrivere dati.json e un file di lettura per domanda (D01.txt, D02.txt…).
 --dashboard, --quiz
-          esportazione del database della dashboard (ArtifactData con out_dir: CARTELLA/quiz/ID.json
+          esportazione del database della dashboard (su file, con dati_dashboard.py: CARTELLA/quiz/ID.json
           e CARTELLA/quiz/ID/domande/*.json). Ogni «Domanda N» dell'export viene abbinata alla riga
           con la traccia più simile; l'abbinamento si stampa e va controllato.
 --mappa   abbinamento forzato: N=idRiga vale per tutte le varianti della domanda N, N:V=idRiga solo per

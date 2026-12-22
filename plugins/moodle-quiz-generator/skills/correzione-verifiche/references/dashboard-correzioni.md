@@ -45,11 +45,11 @@ Una domanda è un solo documento, con le righe degli studenti in una mappa: cos�
 2. Altrimenti pubblica `assets/dashboard-correzioni.html` con `capabilities: {"db": {"rules": [{"path": "", "read": "admin", "write": "admin"}]}, "user": {}}`, cioè lettura e scrittura solo per chi può modificare la pagina, e icona `grade`.
 3. Controllo: un `get` di un documento di `verifiche/<id>/valutazioni` con `as_level: "interact"` deve risultare inesistente.
 3b. **Collega le pagine del plugin** seguendo `references/navigazione.md`: scrive in ogni pagina installata gli indirizzi delle altre, per la barra di navigazione in cima.
-4. Per aggiornare la pagina di una versione nuova del plugin: leggila con `Artifact read` e confronta `VERSIONE_PAGINA` con quella di `assets/dashboard-correzioni.html` (una pagina senza `VERSIONE_PAGINA` è precedente alla barra di navigazione: va aggiornata); se è diversa, ripubblica l'asset sullo stesso `url`, poi collega le pagine come al passo 3b. I dati restano.
+4. Per aggiornare la pagina di una versione nuova del plugin: leggila (`strumenti-dashboard.md`) e confronta `VERSIONE_PAGINA` con quella di `assets/dashboard-correzioni.html` (una pagina senza `VERSIONE_PAGINA` è precedente alla barra di navigazione: va aggiornata); se è diversa, ripubblica l'asset sullo stesso `url`, poi collega le pagine come al passo 3b. I dati restano.
 
 ## Caricare una verifica
 
-`ArtifactData batch` di `set` con le voci stampate da `prepara_revisione.py`: il documento della verifica, poi domande e valutazioni. Per una verifica già nella dashboard si usa `--unisci`, con `if_version` su ogni voce: il documento della verifica non si tocca. Nella risposta all'utente: una frase sulla verifica caricata, le scelte da controllare, che cosa resta in attesa.
+Scrivi, un gruppo alla volta, le voci stampate da `prepara_revisione.py` (`strumenti-dashboard.md`, «Scrivere da file»): il documento della verifica, poi domande e valutazioni. Per una verifica già nella dashboard si usa `--unisci`: ogni voce porta la versione letta e il documento della verifica non si tocca. Nella risposta all'utente: una frase sulla verifica caricata, le scelte da controllare, che cosa resta in attesa.
 
 ## Registrare la chat
 
@@ -70,4 +70,4 @@ Se l'utente chiede a te di eliminare una verifica, prima rileggila e consegnagli
 
 ## Rileggere
 
-`ArtifactData list` di `verifiche/<id>/domande` e `verifiche/<id>/valutazioni` con `out_dir`, poi `riepilogo.py` su quella cartella. Il punteggio che trovi è quello deciso dall'utente, che può averlo cambiato: non riscriverlo.
+`list` su file di `verifiche/<id>/domande` e `verifiche/<id>/valutazioni`, poi `riepilogo.py` su quella cartella. Il punteggio che trovi è quello deciso dall'utente, che può averlo cambiato: non riscriverlo.

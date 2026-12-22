@@ -6,7 +6,7 @@ Un controllo da lanciare **prima di ogni rilascio**, dalla radice del repository
 python3 sviluppo/prove/prova_tutto.py
 ```
 
-Dura circa un minuto. Stampa «TUTTO A POSTO» oppure i problemi, ognuno con **che cosa fare**.
+Dura meno di mezzo minuto. Servono Node, PHP, un browser (Chrome o Chromium) e Playwright per Python. Stampa «TUTTO A POSTO» oppure i problemi, ognuno con **che cosa fare**.
 
 ## Che cosa controlla
 
@@ -18,9 +18,23 @@ Dura circa un minuto. Stampa «TUTTO A POSTO» oppure i problemi, ognuno con **c
 6. Le domande generate (testi, risposte, punti, pagine, sezioni) sono quelle di `atteso/*.struttura.txt`.
 7. Gli output dei test CodeRunner sono quelli di `atteso/*.output.txt`. Questi dipendono anche dal computer (versioni di Node, PHP, SQLite): per questo stanno in un controllo a parte.
 
+8. Le cartelle e le sezioni citate nelle skill (`file.md`, «Sezione») esistono.
+9. Il database salvato su file diventa la cartella di esportazione, e si ricarica con le versioni giuste (`dati_dashboard.py`).
+10. Un backup generato, importato di nuovo, dà le stesse righe; la copia PDP ha dichiarazione, note, riduzioni e punti giusti.
+11. Una correzione intera, dalle risposte ai voti, su una classe inventata (`dati/correzione.json`): SQL, PHP, JavaScript, sito con l'editor, somiglianze.
+12. Gli esempi di `diagrammi-er` danno documentazione e schemi di `atteso/diagrammi-er.txt`.
+13. Una traccia dà Word, Word PDP e HTML; la mappa di esempio dà il backup; i database del catalogo si rigenerano identici.
+14. Le quattro pagine si aprono in un browser vero, con un database finto (`db_finto.js`), senza errori e con i dati in tutte le viste.
+
+I controlli 1-7 stanno in `prova_tutto.py`, 8-13 in `controlli_skill.py`, 14 in `controlli_pagine.py`.
+
 ## Che cosa NON controlla
 
-La qualità didattica dei quiz, le quattro pagine nel browser, il ripristino in Moodle.
+La qualità didattica dei quiz, l'aspetto delle pagine, i pulsanti che usano strumenti di claude.ai (avvio delle sessioni, scaricamenti, immagini), l'esecuzione su Jobe e il ripristino in Moodle.
+
+## I dati di prova
+
+In `dati/` è tutto inventato. **Mai** risposte, sigle o nomi di studenti veri, nemmeno per riprodurre un errore: il repository è pubblico. Quando si corregge un errore, si aggiunge a questi dati il caso che lo faceva uscire.
 
 ## I quiz di prova
 

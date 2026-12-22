@@ -6,16 +6,16 @@ Ogni utente ha la sua dashboard: una pagina pubblicata come artifact privato, co
 
 Si fa quando l'utente lo chiede («installa la dashboard dei quiz», comando `installa-dashboard`) o quando serve la dashboard e non c'è.
 
-1. **Controlla che non ci sia già.** `Artifact` con `action: "list"`: cerca un artifact il cui titolo contiene «Bozze dei quiz». Se c'è, non crearne un'altra: passa ad «Aggiornare».
-2. **Pubblica la pagina.** Copia `assets/dashboard.html` nella cartella di lavoro e pubblicala con `Artifact`, con `icon: "checklist"`, una `description` di una riga e queste capacità:
+1. **Controlla che non ci sia già.** Cerca tra le pagine dell'utente (`strumenti-dashboard.md`) un artifact il cui titolo contiene «Bozze dei quiz». Se c'è, non crearne un'altra: passa ad «Aggiornare».
+2. **Pubblica la pagina.** Copia `assets/dashboard.html` nella cartella di lavoro e pubblicala con `icon: "checklist"`, una `description` di una riga e queste capacità:
    ```json
    {"db": {}, "comments": {"composer_only": true}, "downloads": true, "assets": {},
     "mcp": {"servers": [{"server": "Claude Code Remote", "tools": ["fire_trigger"]}]}}
    ```
    L'URL del risultato è la dashboard dell'utente.
 3. **Crea l'attività programmata** che il pulsante «Inizia» avvia. Con lo strumento delle attività programmate (`create_trigger` del connettore Claude Code Remote; cercalo con `ToolSearch` se è differito): nome «Avvia quiz dalla dashboard», nessun orario (né `cron_expression` né `run_once_at`), `initiation: "human_request"`, e come prompt il testo della sezione «Prompt dell'attività» qui sotto con l'URL della dashboard al posto di `{URL}`. Annota l'id (`trig_…`) del risultato. Se lo strumento non c'è, salta questo passo: «Inizia» darà all'utente una frase da incollare in chat, e l'attività si può aggiungere dopo.
-4. **Salva le impostazioni** nel database della pagina: `ArtifactData` `set` su `impostazioni` / `avvio` con `{"trigger": "<id>", "versione": "<VERSIONE_PAGINA della pagina>"}` (senza attività: solo `versione`).
-5. **Verifica**: `ArtifactData` `get` di `impostazioni` / `avvio` e `list` di `quiz` (vuota su una dashboard nuova).
+4. **Salva le impostazioni** nel database della pagina: `set` su `impostazioni` / `avvio` con `{"trigger": "<id>", "versione": "<VERSIONE_PAGINA della pagina>"}` (senza attività: solo `versione`).
+5. **Verifica**: `get` di `impostazioni` / `avvio` e `list` di `quiz` (vuota su una dashboard nuova).
 5b. **Collega le pagine del plugin** seguendo `references/navigazione.md`: scrive in ogni pagina installata gli indirizzi delle altre, per la barra di navigazione in cima.
 5c. **Chiedi che cosa insegna**, se non lo sai già dalla conversazione: materia, se nei suoi quiz ci sono domande di programmazione, in quali classi. Salvalo in `impostazioni` / `profilo`; se non c'è programmazione nascondi anche i tipi ED, V, EP ed ER in `impostazioni` / `preset` (formato in `preset-personali.md`). Se non risponde, lascia perdere: lo può dire dalla pagina, in «Personalizza».
 6. **Di' all'utente**, in poche righe: la pagina è pronta; la prima volta che preme «Inizia» la pagina gli chiede di autorizzare il connettore Claude Code Remote (va accettato); il connettore deve essere attivo nel suo account; le sessioni avviate dall'attività compaiono tra le sue sessioni di Claude; l'id dell'attività si può cambiare dalla pagina, nel riquadro «Impostazioni». Di' anche con che impostazione di approvazione è stata creata l'attività (lo dice il risultato): se le sue esecuzioni chiedono approvazione, nelle impostazioni dell'attività si può attivare l'approvazione automatica.
@@ -31,7 +31,7 @@ Quando l'utente ha già la dashboard ma «Inizia» non avvia la sessione (riquad
 
 Quando una nuova versione del plugin porta una pagina nuova (la costante `VERSIONE_PAGINA` in `assets/dashboard.html` è diversa da quella della pagina pubblicata), o quando l'utente lo chiede.
 
-1. Leggi la pagina pubblicata (`Artifact`, `action: "read"`) e confronta `VERSIONE_PAGINA`. Se è uguale, non serve niente.
+1. Leggi la pagina pubblicata e confronta `VERSIONE_PAGINA`. Se è uguale, non serve niente.
 2. Ripubblica `assets/dashboard.html` sullo **stesso URL**, senza `capabilities` (restano quelle salvate). Se la pagina nuova richiede capacità diverse (lo dice il changelog del plugin), passale tutte: sono quelle del passo 2 di «Installare», e una capacità nuova si dichiara **prima** di pubblicare la pagina che la usa (dalla 0.6.3 serve `downloads`, per «Scarica il quiz»; dalla 0.9.0 serve `assets`, per le immagini dell'anteprima: una pagina con `assets` non si può rendere pubblica, ed è giusto così, perché contiene le risposte). I quiz e le impostazioni restano: stanno nel database, non nella pagina.
 3. Aggiorna `versione` in `impostazioni` / `avvio` (`update` con `if_version`).
 3a. **Collega le pagine del plugin** seguendo `references/navigazione.md`: scrive in ogni pagina installata gli indirizzi delle altre, per la barra di navigazione in cima. Va fatto anche se nessun indirizzo è cambiato: le pagine aggiornate prima della barra non hanno ancora il documento.

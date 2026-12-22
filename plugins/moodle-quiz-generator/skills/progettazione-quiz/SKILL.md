@@ -46,6 +46,7 @@ Stanno in `references/` di questa skill; leggi solo quelli che servono:
 | `references/tipologie-personali.md` | in `impostazioni/tipologie` ci sono tipologie del docente, una riga ha una `tipologia` che comincia con `mia-`, o il docente vuole creare, cambiare o eliminare una tipologia di domanda |
 | `references/catalogo.md` | scrivi la scaletta: tipologie ammesse, tipo Moodle, prefissi, quando usare risposta breve e metti in ordine |
 | `references/dashboard.md` | **sempre** prima di leggere o scrivere il database: campi, fasi, stati, commenti, come creare un quiz |
+| `references/strumenti-dashboard.md` | la prima volta che in una conversazione tocchi una pagina o il suo database: come si chiamano gli strumenti in questa app, come si salvano i dati su file per gli script e come si caricano |
 | `references/installazione.md` | l'utente non ha ancora la dashboard, o chiede di installarla o aggiornarla |
 | `references/tracce-pagine.md` | il quiz ha pagine di spiegazione, di esempio svolto o di preparazione (esercitazioni, quiz liberi), **già per la scaletta**: ogni pagina con la sua domanda, pagine che chiedono di fare qualcosa, esercitazioni autoportanti |
 | `references/tracce-html.md` | il quiz è di HTML e CSS, **già per la scaletta**: sito con l'editor (le verifiche), esercizi con controllo, codice indentato, risultato nel browser, esercizi «dal risultato al codice», figure nella cornice |
@@ -56,7 +57,7 @@ Stanno in `references/` di questa skill; leggi solo quelli che servono:
 | `references/tracce-ia.md` | il quiz insegna a usare un assistente IA, **già per la scaletta** |
 | `references/formato-consegna.md` | scrivi le tracce: le convenzioni generali che la parte 2 trasforma in Moodle (campi di una riga, riquadri, scelte, corrispondenze, campi Cloze, immagini, consegna di un file, varianti per tag). Il formato delle domande CodeRunner (anche di HTML e CSS) è nei file `tracce-….md` del linguaggio |
 
-**La dashboard dell'utente.** Ogni utente ha la sua pagina «Bozze dei quiz», un artifact privato che scrivete solo lui e tu, con il database di tutti i suoi quiz. Cercala con `Artifact` (`action: "list"`, titolo «Bozze dei quiz») e usa il suo URL per `ArtifactData` e `ArtifactComments`; se ne trovi più d'una, chiedi quale. Se non c'è, proponi di installarla (`installazione.md`, pochi minuti) e, se l'utente ne ha già una che non trovi, chiedigli il link. Se la `VERSIONE_PAGINA` della pagina pubblicata è più vecchia di quella in `assets/dashboard.html`, proponi l'aggiornamento (`installazione.md`, «Aggiornare»).
+**La dashboard dell'utente.** Ogni utente ha la sua pagina «Bozze dei quiz», un artifact privato che scrivete solo lui e tu, con il database di tutti i suoi quiz. Cercala per titolo («Bozze dei quiz»); con quali strumenti si cercano le pagine, si leggono e si scrivono il database e i commenti è in `references/strumenti-dashboard.md`. Se ne trovi più d'una, chiedi quale. Se non c'è, proponi di installarla (`installazione.md`, pochi minuti) e, se l'utente ne ha già una che non trovi, chiedigli il link. Se la `VERSIONE_PAGINA` della pagina pubblicata è più vecchia di quella in `assets/dashboard.html`, proponi l'aggiornamento (`installazione.md`, «Aggiornare»).
 
 ## Il processo
 
@@ -73,9 +74,9 @@ Stanno in `references/` di questa skill; leggi solo quelli che servono:
 
 **Registra la chat**: quando scrivi in un quiz, aggiungi questa conversazione al campo `chat` del quiz (`dashboard.md`, «Registrare la chat»), così l'utente la ritrova dalla dashboard.
 
-L'utente lavora nella pagina e poi scrive in chat; la pagina non ti avvisa. Prima di ogni scrittura rileggi le righe che tocchi e scrivi con `if_version`: l'utente può averle già cambiate, e le sue modifiche dicono che cosa voleva.
+L'utente lavora nella pagina e poi scrive in chat; la pagina non ti avvisa. Prima di ogni scrittura rileggi le righe che tocchi e scrivi con la versione letta: l'utente può averle già cambiate, e le sue modifiche dicono che cosa voleva.
 
-**Commenti.** Quando l'utente nomina un commento, leggilo con `ArtifactComments`. Puoi rispondere nel thread e chiuderlo solo se è stato inviato a Claude («Invia a Claude» o @claude); altrimenti fai la modifica, dillo in chat e ricorda che quel thread resta aperto finché non lo chiude lui.
+**Commenti.** Quando l'utente nomina un commento, leggilo. Puoi rispondere nel thread e chiuderlo solo se è stato inviato a Claude («Invia a Claude» o @claude); altrimenti fai la modifica, dillo in chat e ricorda che quel thread resta aperto finché non lo chiude lui.
 
 ## La scaletta
 

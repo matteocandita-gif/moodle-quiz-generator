@@ -60,13 +60,15 @@ def registrate(export, qid):
     cartella = os.path.join(export, "immagini")
     if not os.path.isdir(cartella):
         return None
+    p_versioni = os.path.join(export, "versioni.json")               # le scrive dati_dashboard.py
+    versioni = leggi(p_versioni) if os.path.exists(p_versioni) else {}
     out = {}
     for p in glob.glob(os.path.join(cartella, "*.json")):
         d = leggi(p)
         r = dict(dati(d))
         if r.get("quiz") == qid and r.get("nome"):
-            r["_version"] = d.get("version") if "data" in d else None
             r["_id"] = d.get("id") or os.path.splitext(os.path.basename(p))[0]
+            r["_version"] = d.get("version") if "data" in d else versioni.get("immagini/" + r["_id"])
             out[r["nome"]] = r
     return out
 
@@ -182,7 +184,7 @@ def main():
             if doc:
                 if not doc.get("_version"):
                     raise SystemExit("ERRORE: %s è già nella dashboard ma l'esportazione non ha la versione del "
-                                     "documento: rileggilo con db_get" % n)
+                                     "documento: esporta di nuovo la collezione «immagini» con dati_dashboard.py" % n)
                 op["ifVersion"] = doc["_version"]
             ops.append(op)
         if mancano:
