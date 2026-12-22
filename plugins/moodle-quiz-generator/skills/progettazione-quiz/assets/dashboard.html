@@ -1961,7 +1961,7 @@ function renderHeader(){
   if(S.view==="personalizza")$("#btnPers").setAttribute("aria-current","page");else $("#btnPers").removeAttribute("aria-current");
 }
 /* ------------------------------------------------------------------ vista iniziale e nuovo quiz */
-const VERSIONE_PAGINA="0.14.3";
+const VERSIONE_PAGINA="0.14.4";
 const PERCORSO_IMPOSTAZIONI="impostazioni/avvio";
 /* depositi delle domande (banche qbank dei corsi deposito): li scrive Claude leggendo un backup */
 const PERCORSO_DEPOSITI="impostazioni/depositi";
@@ -2019,7 +2019,7 @@ function faseLabel(f){return label(FASI,f)||"Senza fase";}
    impostazioni/preferenze  {voci: [regola…], chieste: {codice: data}} regole del plugin cambiate dal docente
    impostazioni/profilo     {materia, codice, classi}                  materia, se nei quiz c'è programmazione, classi
    impostazioni/tipologie   {proprie: [tipologia…], nascoste: ["vf"…]}  tipologie di domanda del docente e del plugin nascoste */
-const VERSIONE_PLUGIN="0.16.36"; /* versione del plugin con cui è uscita questa pagina: va nelle preferenze salvate */
+const VERSIONE_PLUGIN="0.16.37"; /* versione del plugin con cui è uscita questa pagina: va nelle preferenze salvate */
 const PERCORSO_TIPOLOGIE="impostazioni/tipologie",PERCORSO_PRESET="impostazioni/preset",PERCORSO_PREFERENZE="impostazioni/preferenze",PERCORSO_PROFILO="impostazioni/profilo";
 const TIPI_PLUGIN=Object.keys(TIPI).filter(function(t){return !TIPI[t].importato;});
 const TIPI_CODICE=["ED","V","EP","ER"];
@@ -2622,9 +2622,11 @@ async function esporta(q){
 }
 /* ---- chat del quiz: le conversazioni con Claude che hanno lavorato su questo quiz. Le scrive Claude nel campo
    chat del quiz ([{url, quando, cosa}]); la pagina le mostra soltanto, dalla più recente */
+/* le sessioni si salvano come claude.ai/code/session_X: lo stesso id sotto /cowork/cse_X si apre tra le chat invece che in Claude Code */
+function indirizzoChat(u){return String(u||"").replace(/^https:\/\/claude\.ai\/code\/(?:session|cse)_([A-Za-z0-9]+)$/,"https://claude.ai/cowork/cse_$1");}
 function chatValide(q){
   return (Array.isArray(q.chat)?q.chat:[]).filter(function(c){return c&&typeof c.url==="string"&&/^https:\/\/claude\.ai\/[A-Za-z0-9_\/-]+$/.test(c.url);})
-    .slice().sort(function(a,b){return String(b.quando||"").localeCompare(String(a.quando||""));});
+    .map(function(c){return Object.assign({},c,{url:indirizzoChat(c.url)});}).sort(function(a,b){return String(b.quando||"").localeCompare(String(a.quando||""));});
 }
 function chatHTML(q){
   const l=chatValide(q);

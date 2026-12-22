@@ -711,8 +711,8 @@ details.somi-scartate summary{cursor:pointer;color:var(--muted);font-size:.9rem;
 /* incluso: griglia.js — fine */
 </script>
 <script>
-const VERSIONE_PAGINA="1.11.0"; /* alzala a ogni modifica della pagina: la skill propone l'aggiornamento */
-const VERSIONE_PLUGIN="0.16.29"; /* versione del plugin con cui è uscita questa pagina: va nelle preferenze salvate */
+const VERSIONE_PAGINA="1.11.1"; /* alzala a ogni modifica della pagina: la skill propone l'aggiornamento */
+const VERSIONE_PLUGIN="0.16.37"; /* versione del plugin con cui è uscita questa pagina: va nelle preferenze salvate */
 const st = { nuova:false, verifiche:{}, vid:null, domande:{}, val:{}, res:{}, resClasse:null, fb:{}, somi:null, pref:{}, profilo:{}, griglie:{}, prefPronte:false, pers:false, vista:"domanda", ordine:1, tab:null, stud:null, soloMoodle:false, nascondiRisp:false, db:null, unsub:[] };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1341,6 +1341,8 @@ function collegaMetro(){
 /* ---------- elenco delle verifiche ---------- */
 /* Le chat con Claude che hanno lavorato sulla verifica: le scrive Claude nel campo chat della verifica
    ([{url, quando, cosa}]); la pagina le mostra soltanto, dalla più recente, sotto il titolo */
+/* le sessioni si salvano come claude.ai/code/session_X: lo stesso id sotto /cowork/cse_X si apre tra le chat invece che in Claude Code */
+function indirizzoChat(u){return String(u||"").replace(/^https:\/\/claude\.ai\/code\/(?:session|cse)_([A-Za-z0-9]+)$/,"https://claude.ai/cowork/cse_$1");}
 function chatVerifica(v){
   const l = (Array.isArray(v?.chat) ? v.chat : []).filter(c => c && typeof c.url === "string" && /^https:\/\/claude\.ai\/[A-Za-z0-9_\/-]+$/.test(c.url))
     .sort((a,b) => String(b.quando||"").localeCompare(String(a.quando||"")));
@@ -1348,7 +1350,7 @@ function chatVerifica(v){
   if (!l.length) { el.hidden = true; el.innerHTML = ""; return; }
   el.innerHTML = (l.length === 1 ? "Chat della correzione: " : "Chat della correzione, dalla più recente: ") + l.map(c => {
     const d = /^\d{4}-\d{2}-\d{2}/.test(String(c.quando||"")) ? String(c.quando).slice(0,10).split("-").reverse().join("/") : "";
-    return `<a href="${esc(c.url)}" target="_blank" rel="noopener" title="Apri la chat in una nuova scheda">${d ? "chat del " + esc(d) : "chat"} ↗</a>${c.cosa ? " (" + esc(String(c.cosa)) + ")" : ""}`;
+    return `<a href="${esc(indirizzoChat(c.url))}" target="_blank" rel="noopener" title="Apri la chat in una nuova scheda">${d ? "chat del " + esc(d) : "chat"} ↗</a>${c.cosa ? " (" + esc(String(c.cosa)) + ")" : ""}`;
   }).join(" · ");
   el.hidden = false;
 }

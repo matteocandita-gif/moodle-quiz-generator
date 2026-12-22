@@ -49,7 +49,7 @@ def seme_quiz():
 def seme_verifica():
     caso, s = leggi(DATI / "correzione.json"), {}
     s["verifiche/v"] = {"titolo": "Verifica finta", "sottotitolo": "Classe inventata", "quiz": "prova", "studenti": len(caso["studenti"]),
-                        "disclaimer": "", "creato": "2026-12-22", "archiviata": False, "avanzamento": {"righe": 0, "fatte": 0, "ins": 0, "insF": 0}}
+                        "disclaimer": "", "creato": "2026-12-22", "chat": [{"url": "https://claude.ai/code/session_prova", "quando": "2026-12-22T10:00:00Z", "cosa": "prova"}], "archiviata": False, "avanzamento": {"righe": 0, "fatte": 0, "ins": 0, "insF": 0}}
     for n, rid in enumerate(caso["righe"], 1):
         r, d = leggi(EXPORT / "quiz" / "prova" / "domande" / (rid + ".json")), "D%02d" % n
         s["verifiche/v/domande/" + d] = {"n": n, "breve": r["pos"], "titolo": r["titolo"], "max": r["punti"], "tipologia": r["tipologia"],
@@ -166,7 +166,7 @@ def attesa_file(p):
     p.locator("#quizSel").select_option("coi-file")
     p.click("#tab-scaletta")
     p.wait_for_timeout(200)
-    if "Claude aspetta i tuoi file" not in testo_visibile(p) or not p.locator('.actrow a[href="https://claude.ai/code/session_prova"]').count():
+    if "Claude aspetta i tuoi file" not in testo_visibile(p) or not p.locator('.actrow a[href="https://claude.ai/cowork/cse_prova"]').count():
         manca.append("un quiz che aspetta i file deve dirlo e dare il link alla chat")
         return manca
     p.click("[data-act=senza-file]")
@@ -268,17 +268,24 @@ def salvataggi_bozze(p):
     return manca
 
 
+def link_visibili(p):
+    return set(p.eval_on_selector_all("a[href]", "l => l.map(a => a.href)"))
+
+
 def percorso_correzioni(p):
-    manca = []
+    manca, visti = [], set()
     p.locator("text=Verifica finta").first.click()
     p.wait_for_timeout(300)
     for vista in p.eval_on_selector_all("#viste button", "b => b.map(x => x.dataset.vista)"):
         p.click('#viste button[data-vista="%s"]' % vista)
         p.wait_for_timeout(250)
+        visti |= link_visibili(p)
         if len(p.inner_text("#vista").strip()) < 40:
             manca.append("la vista «%s» è vuota" % vista)
         if vista == "riep" and p.eval_on_selector("tr[data-apri='AL-IU'] td.voto10", "x => x.textContent") != "9,59,52":
             manca.append("nel riepilogo il voto di AL IU non è 9,5 con accanto quello esatto, 9,52")
+    if "https://claude.ai/cowork/cse_prova" not in visti:
+        manca.append("il link alla chat della correzione deve aprirsi tra le chat, non in Claude Code")
     return manca + prova_importazione(p) + regole_correzioni(p) + salvataggi_correzioni(p)
 
 
@@ -500,7 +507,7 @@ def salvataggi_correzioni(p):
 
 
 def percorso_tracce(p):
-    manca = []
+    manca, visti = [], set()
     p.evaluate("location.hash = 't1'")
     p.wait_for_timeout(300)
     n = p.locator("[data-tab]").count()
@@ -509,6 +516,9 @@ def percorso_tracce(p):
     for i in range(n):
         p.locator("[data-tab]").nth(i).click()
         p.wait_for_timeout(150)
+        visti |= link_visibili(p)
+    if "https://claude.ai/cowork/cse_prova" not in visti:
+        manca.append("il link alla chat della traccia deve aprirsi tra le chat, non in Claude Code")
     if "piattaforma di streaming" not in p.inner_text("#main").lower():
         manca.append("nella scheda non si vede il titolo della traccia")
     manca += ipotesi_soluzione(p)
@@ -631,7 +641,7 @@ PAGINE = [
     ("Bozze dei quiz", "progettazione-quiz/assets/dashboard.html", seme_quiz, percorso_bozze),
     ("Correzione verifiche", "correzione-verifiche/assets/dashboard-correzioni.html", seme_verifica, percorso_correzioni),
     ("Tracce di progettazione", "tracce-progettazione/assets/dashboard-tracce.html",
-     lambda: {"tracce/t1": dict(leggi(DATI / "traccia.json"), id="t1", stato="da-rivedere", creato="2026-12-22T10:00:00",
+     lambda: {"tracce/t1": dict(leggi(DATI / "traccia.json"), id="t1", stato="da-rivedere", sessione="https://claude.ai/code/session_prova", creato="2026-12-22T10:00:00",
                                 aggiornato="2026-12-22T10:00:00", archiviata=False)}, percorso_tracce),
     ("Mappe dei prerequisiti", "mappe-prerequisiti/assets/editor.html",
      lambda: {"gerarchie/html": dict(leggi(SKILL / "mappe-prerequisiti" / "references" / "esempio-html.json"),

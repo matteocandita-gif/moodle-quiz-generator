@@ -1240,7 +1240,7 @@ if (typeof require !== "undefined" && typeof module !== "undefined" && require.m
 <script>
 (function(){
 "use strict";
-var VERSIONE_PAGINA="1.5.2";
+var VERSIONE_PAGINA="1.5.3";
 var CONNETTORE="Claude Code Remote";
 var $=function(s){return document.querySelector(s);};
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});};
@@ -1416,6 +1416,8 @@ function lavoroHTML(t){
     "<strong>La sessione si è interrotta.</strong> Claude aveva cominciato"+(oraDi(t.inLavorazione)?" il "+esc(oraDi(t.inLavorazione)):"")+" e non ha finito. Sblocca la traccia, poi avvia di nuovo quello che serviva.")+
     ' <button class="btn piccolo" data-act="sblocca">Sblocca la traccia</button></div>';
 }
+/* le sessioni si salvano come claude.ai/code/session_X: lo stesso id sotto /cowork/cse_X si apre tra le chat invece che in Claude Code */
+function indirizzoChat(u){return String(u||"").replace(/^https:\/\/claude\.ai\/code\/(?:session|cse)_([A-Za-z0-9]+)$/,"https://claude.ai/cowork/cse_$1");}
 function schedaHTML(){
   var t=traccia();
   if(!t)return'<div class="vuoto">Questa traccia non c\'è più. <button class="btn piccolo" data-act="elenco">Torna all\'elenco</button></div>';
@@ -1427,7 +1429,7 @@ function schedaHTML(){
   if(S.avvio&&S.avvio.id===t.id)h+=avvioHTML();
   h+=lavoroHTML(t);
   if(t.nota)h+='<div class="avviso">'+inline(t.nota)+"</div>";
-  if(/^https:\/\/claude\.ai\//.test(String(t.sessione||"")))h+='<p class="mini muted" style="margin:0">Conversazione in cui Claude ha scritto la traccia: <a href="'+esc(t.sessione)+'" target="_blank" rel="noopener" style="color:var(--accent)">apri la chat</a>. Per continuare a parlarne, anche per chiedere la soluzione, scrivi lì.</p>';
+  if(/^https:\/\/claude\.ai\//.test(String(t.sessione||"")))h+='<p class="mini muted" style="margin:0">Conversazione in cui Claude ha scritto la traccia: <a href="'+esc(indirizzoChat(t.sessione))+'" target="_blank" rel="noopener" style="color:var(--accent)">apri la chat</a>. Per continuare a parlarne, anche per chiedere la soluzione, scrivi lì.</p>';
   if((!t.testo||!t.testo.realta)&&t.stato==="contesto"&&!t.inLavorazione)return h+proposteHTML(t)+eliminaHTML(t);
   if(!t.testo||!t.testo.realta){
     h+='<div class="vuoto"><strong>'+(t.inLavorazione?(t.contesto?"Claude sta scrivendo la traccia.":"Claude sta preparando le proposte di contesto."):"Traccia richiesta, non ancora scritta.")+"</strong><br>Richiesta: "+esc(t.richiesta||"—")+"</div>";
