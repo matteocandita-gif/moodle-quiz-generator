@@ -16,7 +16,8 @@ CARTELLA     l'esportazione della verifica (list su file, con dati_dashboard.py,
              «verifiche/ID/valutazioni» e «verifiche/ID/somiglianze»), con i punteggi già caricati.
 --dashboard  l'esportazione della dashboard dei quiz (come per esegui_risposte.py): le soluzioni
              dell'autore non contano come errori condivisi.
---salta      domande da non confrontare (le chiuse: una risposta uguale non dimostra nulla).
+--salta      altre domande da non confrontare. Le chiuse (Cloze, risposta multipla…) non si confrontano mai: una
+             risposta uguale non dimostra nulla. I loro punteggi servono solo a stimare il resto della verifica.
 --esito      l'elenco JSON delle voci confermate; [] se non c'è nulla da segnalare.
 
 Il documento va scritto con un `set` in «verifiche/ID/somiglianze/segnalazioni»: conserva le decisioni
@@ -34,6 +35,9 @@ import re
 import statistics
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from domande_chiuse import e_chiusa, senza_ordine  # noqa: E402
+
 N_FRAMMENTO = 6            # token consecutivi che formano un frammento
 MIN_FRAMMENTI = 3          # sotto questa soglia il frammento in comune è un caso
 FRAMMENTI_FORTI = 18       # con tanti frammenti basta una domanda sola
@@ -44,6 +48,7 @@ MIN_TOKEN_UGUALI = 30      # lunghezza minima per il confronto tra risposte inte
 QUASI_UGUALI = 0.75
 SCARTO_ALTO = 0.5          # risposta molto migliore del resto della verifica
 FRAZIONE_ALTA = 0.8
+APERTE = ("teoria_aperta", "debug_motivazione", "esercizio_libero")   # risposte a parole: due spiegazioni giuste non si somigliano per forza
 MIN_ALTRE = 4              # domande valutate necessarie per stimare il resto della verifica
 
 TOKEN = re.compile(r'"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'|`[^`]*`|[^\W\d]\w*|\d+(?:[.,]\d+)?|\S')
@@ -128,6 +133,15 @@ def carica(base, salta=()):
     tutte = {d: {"max": float(q.get("max") or 0), "n": int(q.get("n") or 0), "testi": q.get("testi") or [],
                  "righe": val.get(d, {}).get("righe", {})}
              for d, q in domande.items() if not (q.get("note") or q.get("tipo") == "note")}
+    for d, q in tutte.items():
+        q["chiusa"] = e_chiusa(domande[d].get("tipologia"))
+        q["parole"] = domande[d].get("tipologia") in APERTE
+        # con i menù mescolati ogni studente ha la sua traccia: contano come una variante sola
+        chiavi = [senza_ordine(t) for t in q["testi"]]
+        uniche = list(dict.fromkeys(chiavi))
+        q["testi"] = [q["testi"][chiavi.index(c)] for c in uniche]
+        q["righe"] = {k: dict(r, variante=uniche.index(chiavi[r["variante"]])) if isinstance(r.get("variante"), int)
+                      and 0 <= r["variante"] < len(chiavi) else r for k, r in q["righe"].items()}
     siti_come_testo(tutte)            # prima di togliere le domande saltate: il passo prima serve comunque
     return {d: q for d, q in tutte.items() if d not in salta}
 
@@ -172,6 +186,8 @@ def frazione(riga, massimo):
 
 
 def valide(q):
+    if q["chiusa"]:
+        return {}
     return {k: r for k, r in q["righe"].items()
             if not r.get("esclusa") and len(str(r.get("risposta") or "").strip()) >= 20}
 
@@ -232,6 +248,9 @@ def errori_condivisi(dati, testi_buoni):
         df = collections.Counter(g for v in fr.values() for g in v)
         for a, b in itertools.combinations(sorted(righe), 2):
             comuni = {g for g in fr[a] & fr[b] if g not in dettati and df[g] <= MAX_GRUPPO}
+            if q["parole"]:                       # a parole conta anche ciò che uno dei due ha scritto in una risposta a punteggio pieno
+                comuni = {g for g in fr[a] & fr[b] if g not in base and df[g] <= MAX_GRUPPO
+                          and da_pieni[g] <= sum(1 for k in (a, b) if k in pieni)}
             if len(comuni) >= MIN_FRAMMENTI:
                 coppie[(a, b)][d] = {"quanti": len(comuni), "punti": {a: righe[a].get("punti"), b: righe[b].get("punti")},
                                      "frammenti": {a: tratti(tok[a], chiavi[a], comuni), b: tratti(tok[b], chiavi[b], comuni)},
@@ -355,6 +374,8 @@ def fuori_linea(dati):
         if len(v) <= MIN_ALTRE:
             continue
         for d, f in v.items():
+            if dati[d]["chiusa"]:
+                continue
             altre = {u: w for u, w in v.items() if u != d}
             capacita = statistics.mean(w - (media[u] - generale) for u, w in altre.items())
             attesa = min(1, max(0, capacita + media[d] - generale))

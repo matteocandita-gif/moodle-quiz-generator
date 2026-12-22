@@ -23,6 +23,11 @@ in dati.json ogni studente ha «righe» (domanda → riga della sua variante) e 
 Le tracce di una domanda si cercano tra le righe di una sola posizione (lo stesso tag), una riga per traccia.
 Se una traccia resta senza riga sicura lo script si ferma: si risolve con --mappa, dopo averla letta.
 
+I menù mescolati (MULTICHOICE_S) compaiono nell'export in un ordine diverso per ogni studente: due tracce che
+cambiano solo in quell'ordine sono la stessa variante.
+Se la verifica non ha le tracce (creata prima che si salvassero) le domande si abbinano con la posizione scritta
+nella verifica («T1», «E2»), se nella dashboard c'è una riga sola con quella posizione; altrimenti lo script lo dice.
+
 Lo script non stampa mai nomi: identifica gli studenti con la sigla «COGNOME NOME» delle colonne
 dell'export. Se quelle colonne sembrano contenere nomi completi si ferma e chiede di anonimizzare.
 """
@@ -32,6 +37,24 @@ import json
 import os
 import re
 import sys
+
+SKILLS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from domande_chiuse import senza_ordine  # noqa: E402
+
+
+def come_export(traccia):
+    """La traccia della dashboard come la scrive l'export: i campi Cloze diventano {opzione; opzione} o _____, i
+    feedback delle risposte spariscono. Senza questo passaggio una domanda con molti menù somiglia poco a se stessa."""
+    import domande_chiuse as dc
+    import moodle_lib as ml
+
+    def campo(m):
+        if m.group(2).startswith(("MULTI", "MC", "MR")):
+            return "{" + "; ".join(t for _, t in dc.opzioni_campo(m.group(3), ml)) + "}"
+        return "_____"
+    testo = ml.CAMPO_RE.sub(campo, traccia or "")
+    return senza_ordine("\n".join(x for x in testo.split("\n") if not re.match(r"\s*>", x)))
 
 
 def leggi_tabella(percorso):
@@ -46,12 +69,18 @@ def pulisci(testo):
     testo = re.sub(r"(?m)^\s*```.*$", " ", str(testo or ""))
     testo = re.sub(r"(?m)^\s*(\d+\.|[-*•])\s+", " ", testo)
     testo = re.sub(r"(?m)^[\s|:-]+$", " ", testo)
+    testo = re.sub(r"(?m)^\s*[(\[]\s*x?\s*[)\]]\s", " ", testo)        # le caselle delle opzioni
     testo = re.sub(r"[*_`#>|]", " ", testo)
     return re.sub(r"\s+", " ", testo).strip().lower()
 
 
 def simile(a, b):
-    return difflib.SequenceMatcher(None, a, b, autojunk=False).ratio()
+    """a: la traccia dell'export, b: quella della dashboard. Se a continua oltre (una traduzione o un aiuto aggiunti nella
+    copia di uno studente) vale il confronto con il suo inizio."""
+    r = difflib.SequenceMatcher(None, a, b, autojunk=False).ratio()
+    if len(a) > 1.2 * len(b) > 0:
+        r = max(r, difflib.SequenceMatcher(None, a[:len(b)], b, autojunk=False).ratio())
+    return r
 
 
 SICURA = 0.5                                         # sotto questa somiglianza una traccia non ha una riga sicura
@@ -59,8 +88,8 @@ SICURA = 0.5                                         # sotto questa somiglianza 
 
 def abbina_varianti(varianti, righe, forzate_varianti):
     """Le tracce di una domanda → {traccia: (somiglianza, riga)}, tra le righe di una sola posizione, una riga per traccia."""
-    testi = {t: pulisci(t) for t in varianti}
-    puliti = {rid: pulisci(r.get("traccia", "")) for rid, r in righe.items()}
+    testi = {t: pulisci(senza_ordine(t)) for t in varianti}
+    puliti = {rid: pulisci(come_export(r.get("traccia", ""))) for rid, r in righe.items()}
     sim = {t: {rid: simile(testi[t], p) for rid, p in puliti.items()} for t in varianti}
     gruppi = {}
     for rid, r in righe.items():
@@ -90,6 +119,8 @@ def da_dashboard(cartella):
            for f in glob.glob(os.path.join(cartella, "**", "valutazioni", "*.json"), recursive=True)}
     if not dom or not val:
         sys.exit("Nella cartella non trovo domande/ e valutazioni/ di una verifica della dashboard.")
+    note = {str(d["n"]): d.get("risposte") or {} for d in dom.values() if d.get("note") or d.get("tipo") == "note"}
+    posizioni = {str(d["n"]): d.get("breve") or "" for d in dom.values()}
     studenti = {}
     for did, d in val.items():
         n = str(dom[did]["n"])
@@ -97,13 +128,16 @@ def da_dashboard(cartella):
             s = studenti.setdefault(k, {"sigla": r["s"], "chiave": k, "ord": r["ord"], "stato": "", "tempo": "",
                                         "risposte": {}, "testi": {}})
             s["risposte"][n] = r.get("risposta", "")
-            testi = dom[did].get("testi") or [""]
-            s["testi"][n] = testi[r.get("variante", 0)] if r.get("variante", 0) < len(testi) else testi[0]
+            testi, v = dom[did].get("testi") or [""], r.get("variante") or 0
+            s["testi"][n] = testi[v] if 0 <= v < len(testi) else testi[0]
     studenti = sorted(studenti.values(), key=lambda s: s["ord"])
+    num = sorted(int(d["n"]) for d in dom.values())
     for s in studenti:
         s.pop("ord")
-    num = sorted(int(d["n"]) for d in dom.values())
-    return studenti, num
+        for n in map(str, num):                      # la domanda delle note non ha valutazioni, solo le annotazioni
+            s["risposte"].setdefault(n, note.get(n, {}).get(s["chiave"], ""))
+            s["testi"].setdefault(n, "")
+    return studenti, num, {"note": set(note), "posizioni": posizioni}
 
 
 def main():
@@ -113,15 +147,12 @@ def main():
         sys.exit(__doc__)
     export, uscita = arg
     os.makedirs(uscita, exist_ok=True)
-    import pandas as pd
     if os.path.isdir(export):
-        studenti, num = da_dashboard(export)
-        df = None
+        studenti, num, verifica = da_dashboard(export)
     else:
-        df = leggi_tabella(export)
-    if df is not None:
-        studenti, num = da_export(df)
-    abbina_e_scrivi(export, uscita, opz, studenti, num)
+        studenti, num = da_export(leggi_tabella(export))
+        verifica = {"note": set(), "posizioni": {}}
+    abbina_e_scrivi(export, uscita, opz, studenti, num, verifica)
 
 
 def da_export(df):
@@ -156,23 +187,34 @@ def da_export(df):
     return studenti, num
 
 
-def abbina_e_scrivi(export, uscita, opz, studenti, num):
+def abbina_e_scrivi(export, uscita, opz, studenti, num, verifica):
 
     righe = {}
     if opz.get("dashboard") and opz.get("quiz"):
+        sys.path.insert(0, os.path.join(SKILLS, "materiali-moodle", "scripts"))
+        import da_dashboard as dd
         for f in glob.glob(os.path.join(opz["dashboard"], "quiz", opz["quiz"], "domande", "*.json")):
             r = json.load(open(f, encoding="utf-8"))
+            r["id"] = os.path.basename(f)[:-5]
+            dd.risolvi_tipologie(opz["dashboard"], [r])   # una tipologia del docente («mia-…») vale come la sua base
             if r.get("tipologia") not in ("istruzioni", "descrizione") and r.get("punti", 0):
                 righe[os.path.basename(f)[:-5]] = r
+        if not righe:
+            sys.exit(f"In {opz['dashboard']} non trovo le domande del quiz «{opz['quiz']}»: controlla --quiz e l'esportazione.")
     forzate = dict(x.split("=") for x in opz.get("mappa", "").split(",") if "=" in x)
-    dubbi = []
+    dubbi, sole = [], []
     domande = {}
     for k in num:
         testi = [s["testi"][str(k)] for s in studenti if s["testi"][str(k)]]
-        varianti = sorted(set(testi), key=testi.index)
+        prima = {}                                       # due tracce con gli stessi menù mescolati sono una variante sola
+        for t in testi:
+            prima.setdefault(senza_ordine(t), t)
+        for s in studenti:
+            s["testi"][str(k)] = prima.get(senza_ordine(s["testi"][str(k)]), "")
+        varianti = list(prima.values())
         # la domanda delle note (materiali-moodle, «Domanda delle note»): non si corregge, nel suo commento va il
         # feedback complessivo con la griglia (vista «Feedback» della dashboard)
-        if varianti and all("non fa parte della verifica" in t for t in varianti):
+        if str(k) in verifica["note"] or (varianti and all("non fa parte della verifica" in t for t in varianti)):
             for s in studenti:
                 s.setdefault("righe", {})[str(k)] = None
             domande[str(k)] = {"n": k, "riga": None, "righe": [], "pos": "Note", "titolo": "Domanda per note e correzioni",
@@ -180,7 +222,7 @@ def abbina_e_scrivi(export, uscita, opz, studenti, num):
             print(f"D{k:02d} → domanda delle note (0 punti, non si corregge: ci va il feedback complessivo)")
             continue
         per_testo = {}                                   # con le domande casuali ogni variante ha la sua riga
-        if forzate.get(str(k)):
+        if forzate.get(str(k)) and varianti:
             per_testo = {t: (None, forzate[str(k)]) for t in varianti}
         elif righe and varianti:
             f_var = {int(c.split(":")[1]): v for c, v in forzate.items() if c.startswith(f"{k}:")}
@@ -189,6 +231,13 @@ def abbina_e_scrivi(export, uscita, opz, studenti, num):
                 sim, rid = per_testo[t]
                 if sim is not None and sim < SICURA:
                     dubbi.append(f"D{k:02d} variante {i} ({sim:.2f}, proposta {rid}): {pulisci(t)[:80]}…")
+        if righe and not varianti:                       # verifica senza tracce: resta la posizione, se è di una riga sola
+            stessa = [rid for rid, r in righe.items() if re.sub(r"[a-z]$", "", r.get("pos") or "") == re.sub(r"[a-z]$", "", verifica["posizioni"].get(str(k), "?"))]
+            rid = forzate.get(str(k)) or (stessa[0] if len(stessa) == 1 else None)
+            if rid:
+                varianti, per_testo = [""], {"": (None, rid)}
+            else:
+                sole.append(f"D{k:02d}" + (f" ({len(stessa)} varianti per {verifica['posizioni'].get(str(k))})" if stessa else ""))
         for s in studenti:
             s.setdefault("righe", {})[str(k)] = per_testo.get(s["testi"][str(k)], (None, None))[1]
         usate = []
@@ -211,9 +260,13 @@ def abbina_e_scrivi(export, uscita, opz, studenti, num):
               f"varianti: {len(varianti)}){'  ← somiglianza bassa: ' + ', '.join(basse) if basse else ''}")
         if len(usate) < len(varianti):
             print(f"   ATTENZIONE: {len(varianti)} varianti nell'export ma {len(usate)} righe diverse nella dashboard: "
-                  "è normale solo se la copia PDP ha le tracce riscritte")
+                  "è normale solo se una copia (PDP, traduzione) ha le tracce riscritte o ampliate")
     if dubbi:
         sys.exit("Tracce senza una riga sicura: leggile e abbinale con --mappa=N:V=idRiga.\n" + "\n".join(dubbi))
+    if sole:
+        print("\nATTENZIONE: la verifica non ha le tracce delle domande, quindi non so quale riga del quiz ha avuto ogni studente: "
+              + ", ".join(sole) + ".\nPer queste il codice non si può rieseguire e i punti massimi restano quelli della verifica. "
+              "Se tutti hanno avuto la stessa domanda: --mappa=N=idRiga.")
     for s in studenti:
         s.pop("testi")
     json.dump({"export": os.path.basename(export), "domande": domande, "studenti": studenti},

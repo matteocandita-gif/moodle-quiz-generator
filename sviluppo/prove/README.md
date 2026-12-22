@@ -21,10 +21,10 @@ Dura meno di mezzo minuto. Servono Node, PHP, un browser (Chrome o Chromium) e P
 8. Le cartelle e le sezioni citate nelle skill (`file.md`, «Sezione») esistono.
 9. Il database salvato su file diventa la cartella di esportazione, e si ricarica con le versioni giuste (`dati_dashboard.py`).
 10. Un backup generato, importato di nuovo, dà le stesse righe; la copia PDP ha dichiarazione, note, riduzioni e punti giusti.
-11. Una correzione intera, dalle risposte ai voti, su una classe inventata (`dati/correzione.json`): SQL, PHP, JavaScript, sito con l'editor, somiglianze.
+11. Una correzione intera, dalle risposte ai voti, su una classe inventata (`dati/correzione.json`): SQL, PHP, JavaScript, sito con l'editor, controllo CSS, domande chiuse con i menù mescolati, domanda delle note, righe già decise dal docente, regole dei punti, somiglianze.
 12. Gli esempi di `diagrammi-er` danno documentazione e schemi di `atteso/diagrammi-er.txt`.
 13. Una traccia dà Word, Word PDP e HTML; la mappa di esempio dà il backup; i database del catalogo si rigenerano identici.
-14. Le quattro pagine si aprono in un browser vero, con un database finto (`db_finto.js`), senza errori e con i dati in tutte le viste.
+14. Le quattro pagine si aprono in un browser vero, con un database finto (`db_finto.js`), senza errori e con i dati in tutte le viste. In «Correzione verifiche» si incolla anche la tabella della copia PDP.
 
 I controlli 1-7 stanno in `prova_tutto.py`, 8-13 in `controlli_skill.py`, 14 in `controlli_pagine.py`.
 

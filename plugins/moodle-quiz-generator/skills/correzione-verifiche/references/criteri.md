@@ -17,6 +17,35 @@ Si applica a ogni domanda di scrittura di codice, dentro la griglia specifica de
 - **Le alternative corrette non sono errori**: `BETWEEN` o `>=` e `<=`, `LIKE '2025%'` per un anno, `COUNT(*)` o `COUNT(campo)`, la concatenazione PHP al posto dell'interpolazione, `GROUP BY c.Nome, c.Livello` dove la coppia è unica. Le convenzioni dei linguaggi della skill valgono per il codice che scriviamo noi, non per gli studenti (`verifiche-programmazione`).
 - **Risultato giusto per caso**: righe giuste ma con una JOIN inutile, che in altri dati darebbe righe ripetute o perse, oppure un `GROUP BY` che funziona solo con quei dati. Si toglie un punto o un punto e mezzo su 6, spiegando il caso in cui sbaglierebbe.
 - **Una sola causa, un solo errore**: se lo stesso errore si ripete in più domande (la data scritta senza apici), si toglie in ognuna, ma il commento lo spiega per intero solo la prima volta e poi lo richiama in breve.
+- **Foglio di stile non collegato**, o nella cartella sbagliata o con un altro nome: è un errore solo, e si paga una volta, sui punti del collegamento. Le regole CSS si valutano leggendo il foglio dov'è, anche se i controlli automatici le danno tutte per mancanti: la proposta può quindi essere molto più alta del punteggio automatico, e nei criteri si scrive perché.
+
+## Formattazione del codice
+
+Vale in tutte le verifiche: ordine, rientri e a capo si valutano **solo se il resto dell'esercizio arriva all'80% del punteggio**. Sotto la soglia non tolgono punti (nel commento si può scrivere «**Formattazione:** … (non toglie punti)»), e la detrazione non porta mai l'esercizio sotto l'80%.
+
+Quanto togliere lo dice la griglia della domanda. Negli esercizi di scrittura di HTML e CSS, se la griglia non lo dice, la formattazione vale 2 punti su 15, in proporzione sugli altri massimi:
+
+| Codice | Si toglie |
+|---|---|
+| ogni elemento su una riga sua, elementi dello stesso livello allineati, liste e tabelle rientrate; nel CSS una dichiarazione per riga | niente |
+| rientri irregolari, tabella non rientrata, molte righe vuote in mezzo | metà |
+| nessun rientro | tutto |
+
+Non contano le forme che vengono dalla ricostruzione dell'export (testo a capo dopo il tag di apertura, chiusura e apertura sulla stessa riga): se il codice ricostruito è spostato o incerto, la formattazione non si valuta e lo si scrive nei criteri.
+
+## Verifiche di recupero
+
+In un recupero conta di più la logica. Gli errori di sintassi non fanno scendere di fascia nella griglia generale: si **sommano** e si tolgono dal punteggio della logica a partire dall'alto, per intero finché si è sopra l'80% del massimo, a metà tra l'80% e il 60%, per un quarto sotto il 60%. Così pesano poco su un esercizio svolto male e restano importanti per arrivare al massimo. Il peso di ogni errore è quello dei controlli o dei punti che fa perdere. Poi si applica la regola della formattazione.
+
+Sono errori di sintassi: un `>` o un tag di chiusura dimenticato, un `=` mancante, un nome scritto male (`scr`, `heref`). Sono errori di logica: il foglio di stile non collegato, un percorso sbagliato, tag HTML dentro un file CSS, una regola senza selettore.
+
+## Studenti PDP: errori di sintassi
+
+Per gli studenti PDP gli errori di sintassi pesano **la metà**, in ogni verifica: con la logica corretta ed errori di sintassi si arriva fino al 90% (invece che all'80%), e nei recuperi la somma degli errori si dimezza prima di toglierla. Gli errori di logica e le parti mancanti contano come per gli altri. Nel commento l'errore si spiega lo stesso, senza nominare il PDP; la scelta si scrive nei criteri della scheda.
+
+## I conti li fa lo script
+
+Per queste regole non fare i conti a mano: nel file dei voti scrivi le parti e il punteggio lo calcola `prepara_revisione.py` (`{"base": 18, "sintassi": 4, "formattazione": 2, "commento": "…"}`, con `"recupero": true` accanto a `criteri` se è un recupero). `sintassi` si scrive solo nei recuperi e per gli studenti PDP (la metà la calcola lo script); per gli altri è già nella `base`, con la griglia generale.
 
 ## Casi già decisi dall'utente
 
@@ -33,7 +62,8 @@ Riprendili tali e quali se si ripresentano. Se una verifica nuova li contraddice
 - **Manca solo il caso del valore sentinella subito** (il primo 0): si toglie un punto.
 - **Pagina PHP**: si valutano le fasi (lettura dei dati del form, connessione, query, esecuzione, chiusura, elaborazione con il controllo delle righe e il ciclo). Ripartizione usata su 18 punti: dati 2, connessione 3, query 6, esecuzione 2, elaborazione 5. Poi si applica la griglia generale. I tag HTML dentro le `echo` non si vedono nell'export e non si valutano.
 - **Pagina HTML, `lang="it"`**: non è richiesto. Se c'è va bene, anche scritto male; se manca non è un errore.
-- **Pagina HTML, formattazione** (esercizi di scrittura delle verifiche di HTML): vale 2 punti su 15, in proporzione sugli altri massimi (1,5 su un esercizio più breve). Niente in meno se ogni elemento è su una riga sua, gli elementi dello stesso livello sono allineati e liste e tabelle sono rientrate; metà in meno se i rientri sono irregolari, la tabella non è rientrata o ci sono molte righe vuote in mezzo al codice; tutto in meno se non ci sono rientri. Un codice corretto ma senza formattazione vale quindi 13 su 15. Nel commento una riga «Formattazione:». Non contano le forme che vengono dalla ricostruzione dell'export (testo a capo dopo il tag di apertura, chiusura e apertura sulla stessa riga): se il codice ricostruito è spostato o incerto, la formattazione non si valuta e lo si scrive nei criteri.
+- **Pagina HTML, formattazione**: un codice corretto ma senza rientri vale 13 su 15 (sopra, «Formattazione del codice»). Nel commento una riga «Formattazione:».
+- **Prompt per l'IA scritto dallo studente**: si valuta come un buon **primo messaggio** per avviare la conversazione, non come un prompt con tutti i requisiti. Toglie punti ciò che contraddice le informazioni della traccia o inventa dati, il contesto essenziale che manca, la richiesta non esplicita («mi servirebbe un sito» invece di «crea le pagine», «crea una bozza», «discutiamo di che cosa fare»). Le regole per il codice o la forma della risposta, se la traccia non le chiede, non si pretendono.
 - **Sito con l'editor** (`sito_html`, `sito_php`): la risposta è il sito intero, e nei `DNN.txt` si legge file per file, con l'elenco dei controlli non superati in testa. Si valuta il codice dei file come una pagina HTML (le stesse regole di `lang="it"` e formattazione). Con il sito il codice arriva con a capo e rientri veri, quindi la formattazione si valuta sempre, salvo che l'import da Moodle non sia riuscito a rimetterli (lo si scrive nei criteri).
 - **Passi dello stesso sito** (esercizi a passi con «Copia sito» e «Incolla sito»): ogni domanda si valuta **solo sulla parte nuova** del suo passo, cioè i file nuovi e le righe aggiunte o cambiate rispetto allo stesso studente nella domanda prima (nei `DNN.txt` i file uguali sono segnati «uguale a DNN», nella dashboard restano chiusi). Anche la formattazione si valuta solo sulla parte nuova. Un errore si conta **solo nel passo in cui compare la prima volta**: se resta nei passi dopo non si toglie di nuovo, e se lo studente lo corregge in un passo dopo il punteggio del passo prima non cambia. Se lo studente non ha incollato il passo prima e ha riscritto il sito, si valuta comunque solo ciò che chiede il passo. Se nel passo dopo manca un file del passo prima («tolto»), non si toglie niente per quel file: si valuta ciò che chiede il passo.
 - **Teoria aperta**: punti per richiesta, come nella griglia della riga. Una risposta che risponde ad altro vale 0 su quella richiesta, anche se ciò che dice è giusto.
@@ -42,7 +72,7 @@ Riprendili tali e quali se si ripresentano. Se una verifica nuova li contraddice
 
 L'utente lo incolla in Moodle per lo studente, che lo legge alla restituzione.
 
-- **Solo se il punteggio non è pieno.** Con il punteggio pieno il campo resta vuoto.
+- **Solo se il punteggio non è pieno.** Con il punteggio pieno il campo resta vuoto, salvo che l'utente chieda per quella domanda un commento positivo anche lì.
 - **Breve e fattuale**: due o quattro frasi. Prima che cosa è giusto, in poche parole, poi ciò che manca o è sbagliato e **la forma corretta**, cioè la condizione, la clausola o il passaggio giusto, scritto in chiaro. Niente lodi generiche, niente «ottimo lavoro ma».
 - **Prima l'errore commesso, poi la forma corretta.** La forma corretta da sola non basta: per molti studenti va detto in modo esplicito che cosa hanno sbagliato nel loro codice, altrimenti non sanno dove guardare.
   - **Nominare l'errore**: una frase breve dice che cosa è sbagliato in quel codice («hai usato male le parentesi»); se serve, si cita tra apici inversi il pezzo scritto dallo studente.

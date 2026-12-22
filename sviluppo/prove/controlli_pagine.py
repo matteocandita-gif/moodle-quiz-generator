@@ -3,7 +3,9 @@
 Per ogni pagina: si apre senza errori JavaScript, mostra i dati di prova, passa per tutte le sue viste e salva
 una modifica. Non controlla l'aspetto: per quello servono gli occhi.
 """
+import html
 import json
+import re
 import shutil
 
 from controlli_skill import DATI, EXPORT, PROVE, SKILL, leggi
@@ -34,8 +36,49 @@ def seme_verifica():
             auto, esito = caso["esiti"].get(str(n), {}).get(k, [None, ""])
             righe[k] = {"s": k.replace("-", " "), "ord": o, "risposta": risposte[n - 1], "variante": 0, "esito": esito, "auto": auto,
                         "punti": auto if auto is not None else 2, "commento": "Commento con `codice`", "inserito": False}
+        # uno studente PDP, con le risposte senza tag come le lascia l'Excel
+        righe["FI-RO"] = {"s": "FI RO", "ord": 90, "risposta": SENZA_TAG.sub("", caso["studenti"]["AL-IU"][n - 1]), "variante": 0, "esito": "in attesa",
+                          "auto": None, "punti": None, "commento": "", "inserito": False, "pdp": True, "esclusa": n == 2}
         s["verifiche/v/valutazioni/" + d] = {"righe": righe}
     return s
+
+
+SENZA_TAG = re.compile(r"</?[a-zA-Z][^>]*>")
+
+
+def tabella_pdp():
+    """La tabella «Risposte» della copia PDP copiata dal browser: una domanda in più all'inizio e i tag al loro posto."""
+    risposte = ["Dichiaro di aver usato la mappa."] + leggi(DATI / "correzione.json")["studenti"]["AL-IU"]
+    cella = lambda t: "<td>%s</td>" % html.escape(re.sub(r"\s+", " ", t))
+    return "<table><tr><th>Cognome Nome</th>%s</tr><tr><td>Fiume Rosa</td>%s</tr></table>" % (
+        "".join("<th>Risposta data %d</th>" % (i + 1) for i in range(len(risposte))), "".join(map(cella, risposte)))
+
+
+def prova_importazione(p):
+    """La tabella della copia PDP incollata: ogni risposta va nella sua domanda, con i tag, e le escluse non si toccano."""
+    p.click('#viste button[data-vista="importa"]')
+    p.evaluate("""t => { const d = new DataTransfer(); d.setData("text/html", t);
+        document.querySelector("#incolla").dispatchEvent(new ClipboardEvent("paste", {clipboardData: d, bubbles: true, cancelable: true})); }""", tabella_pdp())
+    p.wait_for_timeout(200)
+    p.click("#imp-salva")
+    p.wait_for_timeout(400)
+    giuste, manca = leggi(DATI / "correzione.json")["studenti"]["AL-IU"], []
+    salvate = p.evaluate("Object.fromEntries(Object.entries(window.__db).filter(([k]) => k.includes('/valutazioni/')).map(([k, d]) => [k.slice(-2), d.righe['FI-RO']]))")
+    nudo = lambda t: re.sub(r"\s+", "", t)
+    for d, v in salvate.items():
+        attesa = giuste[int(d) - 1]
+        if v["esclusa"]:
+            attesa = SENZA_TAG.sub("", attesa)
+        if nudo(v["risposta"]) != nudo(attesa):
+            manca.append("importando la tabella della copia PDP la risposta della D%s non è la sua: %s" % (d, v["risposta"][:60]))
+    if "\\n    <ul>" not in salvate["06"]["risposta"]:
+        manca.append("importando la tabella il codice del sito perde a capo e rientri")
+    aperto = p.evaluate("fondi('\\n    Nome \\n    Ora\\n', '<p>Nome <input id=\"nome\" name=\"nome\"</p> <p>Ora</p>')")
+    if '<input id="nome" name="nome"</p>' not in aperto:
+        manca.append("fondi() mette gli spazi dell'export dentro un tag senza il > finale: %r" % aperto)
+    if p.evaluate("indiceTraccia(['Il tag è {a; b; c}.'], 'Il tag è {c; a; b}.')") != 0:
+        manca.append("due tracce con gli stessi menù mescolati contano come varianti diverse")
+    return manca
 
 
 def testo_visibile(p):
@@ -67,9 +110,9 @@ def percorso_correzioni(p):
         p.wait_for_timeout(250)
         if len(p.inner_text("#vista").strip()) < 40:
             manca.append("la vista «%s» è vuota" % vista)
-        if vista == "riep" and "9,59" not in p.inner_text("#vista"):
-            manca.append("nel riepilogo manca il voto 9,59 di AL IU")
-    return manca
+        if vista == "riep" and "9,52" not in p.inner_text("#vista"):
+            manca.append("nel riepilogo manca il voto 9,52 di AL IU")
+    return manca + prova_importazione(p)
 
 
 def percorso_tracce(p):

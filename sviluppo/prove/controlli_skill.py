@@ -160,19 +160,37 @@ def _slot(mbz):
 
 
 # ------------------------------------------------------------------ correzione delle verifiche
+def _mescola(testo, giro):
+    """I menù {a; b; c} di una traccia dell'export, girati di qualche posto: ogni studente li vede in un ordine diverso."""
+    def gira(m):
+        o = m.group(1).split("; ")
+        return "{%s}" % "; ".join(o[giro % len(o):] + o[:giro % len(o)])
+    return re.sub(r"\{([^{}\n]*;[^{}\n]*)\}", gira, testo)
+
+
 def _verifica_finta():
-    """La verifica come la salva «Nuova correzione»: domande con le tracce, valutazioni con le risposte."""
+    """La verifica come la salva «Nuova correzione»: domande con le tracce, valutazioni con le risposte. Le tracce sono
+    scritte come nell'export: con i menù mescolati ogni studente ha le opzioni in un ordine suo. In fondo c'è la
+    domanda delle note, che non ha valutazioni."""
+    sys.path.insert(0, str(SKILL / "correzione-verifiche" / "scripts"))
+    from leggi_export import come_export
     caso = leggi(DATI / "correzione.json")
     righe = {p.stem: leggi(p) for p in EXPORT.glob("quiz/prova/domande/*.json")}
     d = nuova_cartella("correzione")
     for n, rid in enumerate(caso["righe"], 1):
         did = "D%02d" % n
+        testo = come_export(righe[rid]["traccia"])
+        giri = [_mescola(testo, i) for i in range(len(caso["studenti"]))]
+        testi = list(dict.fromkeys(giri))
         scrivi(d / "verifiche/v/domande" / (did + ".json"), {"n": n, "breve": did, "titolo": did, "max": None, "tipo": "manuale",
-                                                              "criteri": "", "testi": [righe[rid]["traccia"]]})
+                                                              "criteri": "", "testi": testi})
         scrivi(d / "verifiche/v/valutazioni" / (did + ".json"), {"righe": {
-            k: {"s": k.replace("-", " "), "ord": o, "risposta": r[n - 1], "variante": 0, "esito": "in attesa", "auto": None,
+            k: {"s": k.replace("-", " "), "ord": o, "risposta": r[n - 1], "variante": testi.index(giri[o]), "esito": "in attesa", "auto": None,
                 "punti": None, "commento": "", "inserito": False} for o, (k, r) in enumerate(caso["studenti"].items())}})
-    scrivi(d / "versioni.json", {"verifiche/v/%s/D%02d" % (c, n): 3 for c in ("domande", "valutazioni") for n in range(1, len(caso["righe"]) + 1)})
+    ultima = len(caso["righe"]) + 1
+    scrivi(d / "verifiche/v/domande" / ("D%02d.json" % ultima), {"n": ultima, "breve": "Note", "titolo": "Domanda per note e correzioni", "max": 0,
+                                                              "tipo": "note", "note": True, "criteri": "", "risposte": caso["annotazioni"]})
+    scrivi(d / "versioni.json", {"verifiche/v/%s/D%02d" % (c, n): 3 for c in ("domande", "valutazioni") for n in range(1, ultima + 1)})
     return caso, d
 
 
@@ -185,7 +203,7 @@ def controllo_correzione():
     if not ok:
         return [fallito("leggi_export.py", msg)]
     problemi = []
-    abbinate = [x["riga"] for _, x in sorted(leggi(lav / "dati.json")["domande"].items(), key=lambda x: int(x[0]))]
+    abbinate = [x["riga"] for _, x in sorted(leggi(lav / "dati.json")["domande"].items(), key=lambda x: int(x[0])) if not x.get("note")]
     if abbinate != caso["righe"]:
         problemi.append("leggi_export.py abbina le domande a righe sbagliate: %s invece di %s.\n%s" % (abbinate, caso["righe"], CORREGGI))
     ok, msg = lancia("correzione-verifiche", "esegui_risposte.py", lav, *quiz)
@@ -196,21 +214,33 @@ def controllo_correzione():
         diversi = ["D%s %s: %s invece di %s" % (k, s, esiti.get(k, {}).get(s), v) for k, e in caso["esiti"].items()
                    for s, v in e.items() if esiti.get(k, {}).get(s) != v]
         problemi.append("esegui_risposte.py dà esiti diversi da quelli attesi:\n      %s\n%s" % ("\n      ".join(diversi[:10]) or "domande in più", CORREGGI))
-    for n in range(1, len(caso["righe"]) + 1):       # proposte finte: il punteggio automatico, o metà dei punti
+    for n in range(1, len(caso["righe"]) + 1):       # proposte finte: il punteggio automatico (0 se non si calcola), o metà dei punti
         k = str(n)
+        if leggi(lav / "esiti.json").get(k, {}).get("chiusa"):
+            continue                                 # domande chiuse: la proposta la mette prepara_revisione.py
         punti = float(leggi(lav / "dati.json")["domande"][k]["punti"])
-        voti = {s: [esiti[k][s][0] if k in esiti else punti / 2, "commento"] for s in caso["studenti"]}
+        voti = {s: [(esiti[k][s][0] or 0) if k in esiti else punti / 2, "commento"] for s in caso["studenti"]}
         scrivi(lav / "voti" / ("D%02d.json" % n), {"criteri": "criteri", "voti": voti})
     ok, msg = lancia("correzione-verifiche", "prepara_revisione.py", lav, "--id=v", "--unisci=%s" % ver)
     if not ok:
         return problemi + [fallito("prepara_revisione.py", msg)]
     voci = [v for r in msg.splitlines() if r.startswith("[") for v in json.loads(r)]
-    if len(voci) != 2 * len(caso["righe"]) or any(v.get("ifVersion") != 3 for v in voci):
+    if len(voci) != 2 * len(caso["righe"]) + 1 or any(v.get("ifVersion") != 3 for v in voci):
         problemi.append("prepara_revisione.py --unisci non stampa tutte le voci con la versione letta.\n" + CORREGGI)
+    note = leggi(lav / "revisione" / "domande" / ("D%02d.json" % (len(caso["righe"]) + 1)))
+    if note.get("risposte") != caso["annotazioni"]:
+        problemi.append("prepara_revisione.py perde le annotazioni della domanda delle note.\n" + CORREGGI)
+    problemi += _riga_del_docente(caso, ver, lav) + _regole_dei_punti()
+    f = lav / "revisione" / "valutazioni" / "D02.json"           # una sigla rinominata solo in parte non raddoppia lo studente
+    rin = leggi(f)
+    rin["righe"]["BA-RI"]["s"] = "BA RIC"
+    scrivi(f, rin)
     ok, msg = lancia("correzione-verifiche", "riepilogo.py", lav / "revisione")
     if not ok:
         return problemi + [fallito("riepilogo.py", msg)]
-    totali = {r.split()[0] + "-" + r.split()[1]: r.split()[-2:] for r in msg.splitlines()[1:1 + len(caso["studenti"])]}
+    totali = {r.split()[0] + "-" + r.split()[1]: r.split()[-2:] for r in msg.split("Voto\n")[1].splitlines()[:len(caso["studenti"])]}
+    if "/%d\n" % len(caso["studenti"]) not in msg:
+        problemi.append("riepilogo.py conta due volte uno studente con due sigle.\n" + CORREGGI)
     if totali != caso["totali"]:
         problemi.append("riepilogo.py dà totali e voti diversi: %s invece di %s.\n%s" % (totali, caso["totali"], CORREGGI))
     ok, msg = lancia("correzione-verifiche", "controlla_somiglianze.py", lav / "revisione", "--uscita=%s" % (lav / "cand.json"), *quiz)
@@ -219,6 +249,41 @@ def controllo_correzione():
     elif not all(s in json.dumps(leggi(lav / "cand.json")) for s in caso["somiglianti"]):
         problemi.append("controlla_somiglianze.py non trova più le due risposte con lo stesso errore raro.\n" + CORREGGI)
     return problemi
+
+
+def _regole_dei_punti():
+    """La soglia dell'80% per la formattazione e, nei recuperi, gli errori di sintassi a scaglioni (criteri.md)."""
+    from prepara_revisione import punti_da_parti
+    pdp = [({"base": 20, "sintassi": 4}, False, 18), ({"base": 18, "sintassi": 4}, True, 16)]          # la sintassi pesa la metà
+    sbagliati = ["prepara_revisione.py: %s su 20 per uno studente PDP non dà %s.\n%s" % (v, atteso, CORREGGI)
+                 for v, r, atteso in pdp if punti_da_parti(v, 20, r, True) != atteso]
+    casi = [({"base": 20, "formattazione": 2.5}, False, 17.5), ({"base": 17, "formattazione": 2.5}, False, 16), ({"base": 15.5, "formattazione": 2.5}, False, 15.5),
+            ({"base": 18, "sintassi": 4}, True, 15), ({"base": 14, "sintassi": 6}, True, 11.5), ({"base": 20, "sintassi": 2, "formattazione": 3}, True, 16)]
+    return sbagliati + ["prepara_revisione.py: %s su 20 dà %s invece di %s.\n%s" % (v, punti_da_parti(v, 20, r), atteso, CORREGGI)
+            for v, r, atteso in casi if punti_da_parti(v, 20, r) != atteso]
+
+
+def _riga_del_docente(caso, ver, lav):
+    """Una riga già inserita in Moodle e una senza proposta nuova restano com'erano, anche rilanciando lo script."""
+    copia, chi = nuova_cartella("docente"), list(caso["studenti"])
+    for f in ver.rglob("*.json"):
+        scrivi(copia / f.relative_to(ver), leggi(f))
+    val = copia / "verifiche/v/valutazioni"
+    d1, d8 = leggi(val / "D01.json"), leggi(val / "D08.json")
+    d1["righe"][chi[0]].update({"punti": 1, "commento": "del docente", "inserito": True})
+    d8["righe"][chi[1]].update({"punti": 2.5, "commento": "del docente"})
+    scrivi(val / "D01.json", d1)
+    scrivi(val / "D08.json", d8)
+    lav2 = nuova_cartella("lavoro2")
+    for f in ("dati.json", "esiti.json", "voti/D01.json"):
+        scrivi(lav2 / f, leggi(lav / f))
+    ok, msg = lancia("correzione-verifiche", "prepara_revisione.py", lav2, "--id=v", "--unisci=%s" % copia, "--solo=D01,D08")
+    if not ok:
+        return [fallito("prepara_revisione.py su una verifica già corretta", msg)]
+    dopo = [leggi(lav2 / "revisione/valutazioni" / f)["righe"][k] for f, k in (("D01.json", chi[0]), ("D08.json", chi[1]))]
+    if dopo != [d1["righe"][chi[0]], d8["righe"][chi[1]]]:
+        return ["prepara_revisione.py cambia una riga decisa dal docente.\n" + CORREGGI]
+    return []
 
 
 # ------------------------------------------------------------------ diagrammi, tracce, mappe, database

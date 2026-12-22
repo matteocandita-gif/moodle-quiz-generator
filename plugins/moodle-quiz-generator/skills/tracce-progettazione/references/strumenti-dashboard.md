@@ -28,7 +28,7 @@ Non ricopiare mai a mano le righe del database: si perdono pezzi e si consuma la
    ```
    python3 scripts/dati_dashboard.py EXPORT quiz/<id>=FILE1 quiz/<id>/domande=FILE2 impostazioni=FILE3
    ```
-   `dati_dashboard.py` sta in `scripts/` di `materiali-moodle`, `correzione-verifiche` e `tracce-progettazione`. A sinistra dell'uguale c'è il percorso chiesto allo strumento. Controlla che i numeri stampati siano i `count` delle risposte. Se `nextCursor` non è vuoto, leggi anche le pagine dopo e dai tutti i file nello stesso comando.
+   `dati_dashboard.py` sta in `scripts/` di `materiali-moodle`, `correzione-verifiche` e `tracce-progettazione`. A sinistra dell'uguale c'è il percorso chiesto allo strumento. Controlla che i numeri stampati siano i `count` delle risposte. Non lanciare più di quattro letture insieme: oltre, alcune sono rifiutate («rate limit»), e vanno ripetute dopo qualche secondo. Se `nextCursor` non è vuoto, leggi anche le pagine dopo e dai tutti i file nello stesso comando.
 3. Passa EXPORT agli script.
 
 `impostazioni` si legge tutta in una volta: contiene depositi, Safe Exam Browser, note, PDP, aiuti dell'editor e preferenze, e gli script prendono ciò che serve.

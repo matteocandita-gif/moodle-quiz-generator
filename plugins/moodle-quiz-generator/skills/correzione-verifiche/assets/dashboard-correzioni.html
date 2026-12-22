@@ -594,7 +594,7 @@ details.somi-scartate summary{cursor:pointer;color:var(--muted);font-size:.9rem;
 /* incluso: griglia.js — fine */
 </script>
 <script>
-const VERSIONE_PAGINA="1.8.3"; /* alzala a ogni modifica della pagina: la skill propone l'aggiornamento */
+const VERSIONE_PAGINA="1.8.4"; /* alzala a ogni modifica della pagina: la skill propone l'aggiornamento */
 const DISCLAIMER_STD = "Il seguente feedback è stato scritto con l'aiuto di una IA generativa. La valutazione è stata svolta dal docente.";
 const st = { nuova:false, verifiche:{}, vid:null, domande:{}, val:{}, res:{}, resClasse:null, fb:{}, fbEsiste:false, somi:null, vista:"domanda", ordine:1, tab:null, stud:null, soloMoodle:false, nascondiRisp:false, db:null, unsub:[] };
 const $ = s => document.querySelector(s);
@@ -627,7 +627,7 @@ function posiz(k){
 function rigaDi(d, k){ return st.val[d + "__" + k]; }
 // Un commento da riportare in Moodle: non vuoto e diverso da «Risposta non svolta.»
 function commentoDaInserire(v){ const c = (v.commento || "").trim(); return !!c && !/^risposta non svolta\.?$/i.test(c); }
-function cambiaPunti(v){ return Number(v.punti) !== Number(v.auto); }
+function cambiaPunti(v){ return v.auto == null || Number(v.punti) !== Number(v.auto); }   // automatico non calcolato: il punteggio va guardato in Moodle
 // Versione PDP: le righe degli studenti PDP hanno pdp: true; una domanda tolta per il PDP ha esclusa: true
 // e non conta né nei punti né nel massimo di quello studente.
 const esclusa = v => !!v?.esclusa;
@@ -1030,7 +1030,7 @@ function cardHtml(v, dom, modo){
   }
   const m = daMoodle(v);
   const chip = v.esito ? `<span class="chip ${v.esito.startsWith('OK')?'ok':(/^(vuota|in attesa)/.test(v.esito)?'muted':'bad')}">${esc(v.esito)}</span>` : "";
-  const autoTxt = dom.tipo === "auto" ? `Automatico in Moodle (stimato rieseguendo i test): ${fmt(v.auto)}` : "";
+  const autoTxt = dom.tipo === "auto" ? (v.auto == null ? "Automatico in Moodle: non calcolato, guardalo in Moodle" : `Automatico in Moodle (stimato rieseguendo i test): ${fmt(v.auto)}`) : "";
   const perc = (v.punti!=null && dom.max) ? Math.round(v.punti/dom.max*100)+"%" : "";
   const testa = modo === "domanda"
     ? `<span class="sigla">${esc(v.s)}</span><span class="n">${posiz(v.k)}${varianti(dom) ? " · " + esc(titoloDi(v, dom)) : ""}</span>`
@@ -1315,8 +1315,10 @@ function renderSomiglianze(){
 
 /* La tabella copiata dal browser ha i tag ma comprime spazi e a capo; l'export ha a capo e rientri
    ma toglie i tag. fondi() rimette i tag di I (importata) dentro gli spazi di E (export):
-   ogni spazio di I corrisponde a un tratto di spazi dell'originale. */
-const TAG_RE = /<[^<>]*>/y;
+   ogni spazio di I corrisponde a un tratto di spazi dell'originale.
+   Un tag comincia con < e una lettera e finisce al primo >, come per Moodle: se allo studente manca il > finale
+   (<input name="nome"</p>) è tutto un tag solo, e gli spazi dell'export non ci finiscono dentro. */
+const TAG_RE = /<(?:\/?[a-zA-Z][^>]*|[^<>]*)>/y;
 function tagA(I, i){ TAG_RE.lastIndex = i; const m = TAG_RE.exec(I); return m ? m[0] : null; }
 const sp = ch => /\s/.test(ch || "");
 function fondi(E, I){
@@ -1352,11 +1354,13 @@ function fondi(E, I){
   return out.join("").replace(/\s+$/, "");
 }
 // Nel sito con l'editor la risposta è un JSON: se la fusione non si legge più come sito, resta la versione copiata
-// Nel sito con l'editor la risposta è un JSON: se la fusione non si legge più come sito, resta la versione copiata
 function fondiRisposta(E, I){ const f = fondi(E, I); return sitoDi(I) && !sitoDi(f) ? String(I || "") : f; }
 /* ---------- importazione dalla tabella «Risposte» di Moodle ----------
    I nomi degli studenti restano in questa pagina, nel browser: si salvano solo sigla e risposta. */
 const imp = { righe: null, colonne: [], assegna: {}, scelte: new Set() };
+// I menù mescolati (MULTICHOICE_S) arrivano in un ordine diverso per ogni studente: {b; a} e {a; b} sono la stessa traccia
+const chiaveTraccia = t => String(t || "").replace(/\{([^{}]*;[^{}]*)\}/g, (_, m) => "{" + m.trim().split(/\s*;\s*/).sort().join("; ") + "}");
+const indiceTraccia = (testi, t) => { const c = chiaveTraccia(t); return testi.findIndex(x => x === t || chiaveTraccia(x) === c); };
 const piano = s => String(s||"").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
 const compatto = t => String(t ?? "").replace(/[^\p{L}\p{N}]+/gu, "").toUpperCase();
 // Una sigla può avere più lettere (GI MAT) o un numero finale (GI MA2, nelle verifiche già caricate):
@@ -1413,11 +1417,27 @@ function abbina(){                                   // si abbina solo quando la
       const c = candidati[i].filter(s => libere.has(s.k));
       if (c.length === 1) { imp.assegna[i] = c[0].k; libere.delete(c[0].k); ancora = true; } }); }
 }
+// La copia PDP ha una domanda in più all'inizio (la dichiarazione): la colonna N della sua tabella è la domanda N-1 della verifica.
+// Lo spostamento si ricava dalle risposte già salvate: vince quello in cui ne tornano di più (senza contare i tag), a parità nessuno.
+// Senza questo passaggio il codice di una domanda finisce in quella dopo.
+function riallinea(){
+  imp.righe.forEach(r => { r.lette = r.lette || r.risposte; }); imp.lette = imp.lette || imp.colonne;
+  const doms = domOrd(); let best = {o: 0, sc: 0};
+  for (const o of [0, 1, -1, 2, -2, 3, -3]) { let sc = 0;
+    imp.righe.forEach((r, i) => { const k = imp.assegna[i]; if (!k || k === "__salta") return;
+      doms.forEach(d => { const v = rigaDi(d.id, k); if (!v || esclusa(v)) return;
+        const a = senzaTag(v.risposta), b = senzaTag(r.lette[d.n + o]); if (a.length > 3 && a === b) sc++; }); });
+    if (sc > best.sc && (!o || sc > 1)) best = {o, sc}; }   // una risposta uguale sola può essere un caso
+  imp.sposta = best.o; imp.incerto = !best.sc;
+  imp.colonne = imp.lette.map(c => ({...c, n: c.n - best.o}));
+  imp.righe.forEach(r => { r.risposte = Object.fromEntries(Object.entries(r.lette).map(([n, t]) => [Number(n) - best.o, t])); });
+}
 // proposte: le domande in cui la tabella ha codice con i tag diverso da quello salvato (l'export li aveva tolti)
 const norm = t => String(t || "").replace(/\s+/g, " ").trim();   // spazi e a capo non contano nel confronto
 function scelteProposte(){
+  riallinea();
   imp.scelte = new Set(imp.colonne.map(c => c.n).filter(n => { const d = domOrd().find(x => x.n === n);
-    return d && imp.righe.some((rr, i) => { const k = imp.assegna[i]; if (!k || k === "__salta") return false;
+    return d && imp.righe.some((rr, i) => { const k = imp.assegna[i]; if (!k || k === "__salta" || esclusa(rigaDi(d.id, k))) return false;
       const nuova = rr.risposte[n] || ""; return norm(nuova) !== norm(rigaDi(d.id, k)?.risposta) && /<[a-z!?]/i.test(nuova); }); }));
 }
 function renderImporta(){
@@ -1438,6 +1458,8 @@ I nomi degli studenti restano in questa pagina, nel tuo browser: vengono trasfor
     const senza = studenti().filter(s => !Object.values(imp.assegna).includes(s.k));
     if (senza.length) h += `<p class="n" style="color:var(--warn)">Nessun tentativo abbinato per: ${senza.map(s => esc(s.s)).join(", ")}. Le loro risposte restano quelle dell'export: controlla di aver copiato tutta la tabella, con tutti i tentativi su una pagina, o abbina a mano la riga qui sopra.</p>`;
     if (nonAbb.length) h += `<p class="n" style="color:var(--warn)">${nonAbb.length === 1 ? "Un tentativo non abbinato non verrà salvato." : nonAbb.length + " tentativi non abbinati non verranno salvati."}</p>`;
+    if (imp.sposta) h += `<p class="n">In questa tabella la «Risposta data ${1 + Math.max(0, imp.sposta)}» è la D${1 + Math.max(0, -imp.sposta)} della verifica (la copia PDP ha di solito una domanda in più all'inizio): ne tengo conto.</p>`;
+    else if (imp.incerto) h += `<p class="n" style="color:var(--warn)">Nessuna risposta della tabella è uguale a quelle già salvate: controlla che sia la tabella di questa verifica prima di salvare.</p>`;
     h += `<p class="n">Domande da aggiornare (tra parentesi le risposte diverse da quelle dell'export; di norma quelle con codice HTML):</p><div class="imp-q">` +
       imp.colonne.map(c => { const d = doms.find(x => x.n === c.n); const nd = diverse(c.n);
         return d ? `<label><input type="checkbox" data-q="${c.n}" ${imp.scelte.has(c.n)?'checked':''}> D${c.n} · ${esc(d.breve)} (${nd})</label>` : ""; }).join("") + `</div>
@@ -1452,11 +1474,11 @@ I nomi degli studenti restano in questa pagina, nel tuo browser: vengono trasfor
     const html = e.clipboardData?.getData("text/html") || "";
     if (!html) { imp.errore = "Negli appunti c'è solo testo: copia la tabella dalla pagina di Moodle nel browser, non da un file."; imp.righe = null; renderImporta(); return; }
     const r = leggiTabella(html);
-    imp.errore = r.errore || null; imp.righe = r.righe || null; imp.colonne = r.colonne || [];
+    imp.errore = r.errore || null; imp.righe = r.righe || null; imp.colonne = r.colonne || []; imp.lette = null;
     if (imp.righe) { abbina(); imp.toccate = false; scelteProposte(); }
     renderImporta();
   });
-  document.querySelectorAll("select.assegna[data-riga]").forEach(s => s.onchange = () => { if (s.value) { imp.assegna[s.dataset.riga] = s.value; if (!imp.toccate) scelteProposte(); renderImporta(); } });
+  document.querySelectorAll("select.assegna[data-riga]").forEach(s => s.onchange = () => { if (s.value) { imp.assegna[s.dataset.riga] = s.value; if (!imp.toccate) scelteProposte(); else riallinea(); renderImporta(); } });
   document.querySelectorAll("[data-q]").forEach(c => c.onchange = () => { imp.toccate = true; const n = Number(c.dataset.q); c.checked ? imp.scelte.add(n) : imp.scelte.delete(n); $("#imp-salva").disabled = !imp.scelte.size; });
   $("#imp-annulla")?.addEventListener("click", () => { imp.righe = null; imp.errore = null; renderImporta(); });
   $("#imp-salva")?.addEventListener("click", async () => {
@@ -1465,7 +1487,7 @@ I nomi degli studenti restano in questa pagina, nel tuo browser: vengono trasfor
       for (const q of imp.scelte) {
         const d = domOrd().find(x => x.n === q); if (!d) continue;
         const righeDoc = {};
-        imp.righe.forEach((r, i) => { const k = imp.assegna[i]; const v = k && k !== "__salta" ? rigaDi(d.id, k) : null; if (!v) return;
+        imp.righe.forEach((r, i) => { const k = imp.assegna[i]; const v = k && k !== "__salta" ? rigaDi(d.id, k) : null; if (!v || esclusa(v)) return;
           // dall'export (non ancora importata) si recuperano a capo e rientri; se fondi() perdesse qualcosa, resta la versione copiata
           const nuova = r.risposte[q] || "";
           if (norm(nuova).replace(/ /g, "") === norm(v.risposta).replace(/ /g, "")) return;   // uguale: non si tocca (resta con i suoi a capo)
@@ -1630,7 +1652,7 @@ async function salvaRecupero(){
       const testi = [...(d.testi || [])], righeDoc = {};
       nuovi.forEach(x => {
         const t = x.testi[d.n] || ""; let variante = null;
-        if (t) { variante = testi.indexOf(t);
+        if (t) { variante = indiceTraccia(testi, t);
           if (variante < 0) { const b = miglioreVariante(d, parole(t)); variante = b.sc >= 0.9 ? b.vi : (testi.push(t), testi.length - 1); } }
         righeDoc[x.k] = {s: x.s, ord: ordini[x.k], risposta: x.risposte[d.n] || "", esito: "in attesa", auto: null, punti: null, commento: "",
           inserito: false, aggiunto: oggi, ...(variante != null && testi.length > 1 ? {variante} : {})};
@@ -1701,9 +1723,11 @@ function leggiPesi(righe){
   if (!Object.keys(pesi).length) throw new Error("non trovo le colonne «D. N /punti»: scarica il report Valutazioni della copia PDP.");
   return pesi;
 }
-function proponiEscluse(){                          // con i pesi: le domande a 0 punti nella copia; senza: quelle che nessuno ha svolto. In più quelle che nella copia non ci sono
+function proponiEscluse(){                          // con i pesi: le domande a 0 punti nella copia; senza: quelle già escluse per gli altri studenti PDP della verifica o, se sono i primi, quelle che nessuno ha svolto. In più quelle che nella copia non ci sono
   if (!agg.studenti) return;
+  const pdp = studenti().filter(s => isPdp(s.k)); agg.daAltri = !agg.pesi && pdp.length > 0;
   agg.escluse = new Set(domOrd().filter(d => { const n = colonnaDi(d.id); if (n == null) return true;
+    if (agg.daAltri) return pdp.filter(s => esclusa(rigaDi(d.id, s.k))).length * 2 > pdp.length;
     return agg.pesi && agg.pesi[n] != null ? agg.pesi[n] === 0 : agg.studenti.every(s => !String(s.risposte[n] || "").trim()); }).map(d => d.id));
 }
 // pesi della copia diversi da quelli della verifica (in proporzione): il voto di Moodle non tornerebbe con quello della pagina
@@ -1719,7 +1743,7 @@ function pesiDiversi(){
 function aggiungiHtml(){
   const a = agg, doms = domOrd();
   let h = `<section class="riquadro" aria-labelledby="t-agg"><h3 id="t-agg">Aggiungi studenti da un altro export (versione PDP)</h3>
-    <p class="n">Per la copia della verifica con riduzione dei contenuti: scarica da Moodle l'Excel «Risposte» della copia e trascinalo qui, anche con i nomi (restano nel browser, si salvano solo le sigle). La pagina abbina le domande per somiglianza del testo, scarta quelle in più (la dichiarazione iniziale, le descrizioni) e prende le domande escluse dall'export «Valutazioni» della copia (quelle a 0 punti); senza quel file propone quelle non svolte da nessuno. Se reimporti, gli studenti PDP con la stessa sigla vengono sostituiti. Controlla l'anteprima prima di salvare.</p>
+    <p class="n">Per la copia della verifica con riduzione dei contenuti: scarica da Moodle l'Excel «Risposte» della copia e trascinalo qui, anche con i nomi (restano nel browser, si salvano solo le sigle). La pagina abbina le domande per somiglianza del testo, scarta quelle in più (la dichiarazione iniziale, le descrizioni) e prende le domande escluse dall'export «Valutazioni» della copia (quelle a 0 punti); senza quel file propone quelle già escluse per gli altri studenti PDP o, se sono i primi, quelle non svolte da nessuno. Se reimporti, gli studenti PDP con la stessa sigla vengono sostituiti. Controlla l'anteprima prima di salvare.</p>
     <label class="incolla" id="agg-zona" for="agg-file">${a.studenti ? `Letto: ${a.studenti.length} studenti, ${a.colonne.length} colonne. Trascina un altro file per sostituirlo.` : "Trascina qui il file, o fai clic per sceglierlo (.xlsx o .csv)"}</label>
     <input type="file" id="agg-file" accept=".xlsx,.csv" hidden>
     ${a.errore ? `<p class="leg" style="color:var(--bad)">${esc(a.errore)}</p>` : ""}
@@ -1742,7 +1766,7 @@ function aggiungiHtml(){
           <td>${Math.round((a.punteggi[n] || 0) * 100)}%</td></tr>`; }).join("")}
       </tbody></table></div>
       ${doppie.length ? `<p class="n" style="color:var(--bad)">Due colonne sono abbinate alla stessa domanda (${[...new Set(doppie)].map(id => "D" + st.domande[id].n).join(", ")}): correggi prima di salvare.</p>` : ""}
-      <p class="n">Domande escluse per questi studenti (non contano nei punti né nel massimo):</p>
+      <p class="n">Domande escluse per questi studenti (non contano nei punti né nel massimo)${a.daAltri ? ": ho ripreso quelle degli studenti PDP già nella verifica, controllale" : ""}:</p>
       <div class="imp-q">${doms.map(d => { const n = colonnaDi(d.id); const vuote = n == null ? null : a.studenti.filter(s => !String(s.risposte[n] || "").trim()).length;
         const peso = n != null && a.pesi && a.pesi[n] != null ? (a.pesi[n] === 0 ? "0 punti nella copia, " : "") : "";
         return `<label><input type="checkbox" data-agg-e="${d.id}" ${a.escluse.has(d.id) ? "checked" : ""} ${n == null ? "disabled" : ""}> D${d.n} <span class="n">${n == null ? "(non c'è nella copia)" : `(${peso}vuota per ${vuote} su ${a.studenti.length})`}</span></label>`; }).join("")}</div>
@@ -1806,7 +1830,7 @@ async function salvaAggiunta(){
       nuovi.forEach((s, i) => {
         const testo = n == null ? "" : s.testi[n] || "";
         let variante = null;
-        if (testo) { variante = testi.indexOf(testo); if (variante < 0) { testi.push(testo); variante = testi.length - 1; } }
+        if (testo) { variante = indiceTraccia(testi, testo); if (variante < 0) { testi.push(testo); variante = testi.length - 1; } }
         righeDoc[s.k] = {s: s.s, ord: s.ord, risposta: n == null ? "" : s.risposte[n] || "", esito: escl ? "esclusa" : "in attesa", auto: null,
           punti: null, commento: "", inserito: false, pdp: true, esclusa: escl, ...(variante != null ? {variante} : {})};
       });
@@ -2061,7 +2085,7 @@ function preparaDaTabella(righe){
       risposte: Object.fromEntries(num.map(n => [n, pulisci(r[qR[n]])])), testi: Object.fromEntries(num.map(n => [n, String(r[qD[n]] ?? "")])), pulisci});
   });
   if (!studenti.length) throw new Error("nel file non trovo righe di studenti");
-  const domande = num.map(n => { const testi = [...new Set(studenti.map(s => s.testi[n]).filter(Boolean))];
+  const domande = num.map(n => { const testi = []; studenti.forEach(s => { const t = s.testi[n]; if (t && indiceTraccia(testi, t) < 0) testi.push(t); });
     return {n, testi}; });
   return {studenti, domande};
 }
@@ -2136,7 +2160,7 @@ function renderNuova(){
           continue;
         }
         nuova.studenti.forEach((s, i) => { righe[s.k] = {s: s.s, ord: i, risposta: s.risposte[d.n] || "", esito: "in attesa", auto: null,
-          punti: null, commento: "", inserito: false, ...(d.testi.length > 1 ? {variante: d.testi.indexOf(s.testi[d.n])} : {})}; });
+          punti: null, commento: "", inserito: false, ...(d.testi.length > 1 ? {variante: indiceTraccia(d.testi, s.testi[d.n])} : {})}; });
         await st.db.collection(base + "/domande").doc(id).set({n: d.n, breve: "D" + d.n, titolo: (d.testi[0] || "").replace(/\s+/g, " ").slice(0, 70),
           max: null, tipo: "manuale", criteri: "In attesa delle proposte di Claude.", testi: d.testi});
         await st.db.collection(base + "/valutazioni").doc(id).set({righe});

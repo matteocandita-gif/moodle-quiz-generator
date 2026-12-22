@@ -11,8 +11,9 @@ LAVORO       la cartella di leggi_export.py (dati.json). Scrive esiti.json e agg
 
 Linguaggio della riga deciso come nella generazione del quiz (linguaggio_cr di da_dashboard.py, materiali-moodle);
 il database è quello di `database:` nelle opzioni o, se manca, l'unico database del quiz:
-- SQL. Ogni test esegue la query sul database
-  del quiz più le righe di `=== extra`, in SQLite (Python, versione vicina a quella di Jobe).
+- SQL. Come il prototipo sql_salvemini: a ogni test una copia pulita del database, poi `=== extra`, la risposta e
+  il codice del test (la SELECT che fa vedere l'effetto di INSERT, UPDATE, DELETE o CREATE TABLE), con
+  emula_sqlite.py di domande-coderunner-sql. Contano anche i nomi delle colonne, come in Moodle.
 - PHP (prototipo php_mysqli_sqlite). Ogni test esegue la pagina
   con il template della skill domande-php-mysqli-mock e il database del quiz; spazi e a capo non
   contano. Serve `php`; il client sqlite3 lo sostituisce sqlite3_cli.py di materiali-moodle.
@@ -25,13 +26,18 @@ il database è quello di `database:` nelle opzioni o, se manca, l'unico database
   pagine non hanno tag, l'esito lo dice e le risposte vanno importate da Moodle (SKILL.md, passo 4).
 - Consegna PHP (.zip, tipologia consegna_php): lo .zip non è nell'export delle risposte, quindi non si
   riesegue: resta alla correzione manuale.
-Le righe senza test (teoria, HTML libero) e quelle di HTML e CSS con controllo automatico o con consegna di
-file restano alla correzione manuale.
+- HTML e CSS con controllo automatico (tipologia esercizio_controllo): gli stessi controlli, sul codice della casella.
+- Domande chiuse (Cloze, risposta multipla, trova l'errore, vero/falso, risposta breve, corrispondenza): il
+  punteggio si calcola dalle risposte scritte nella traccia (domande_chiuse.py). In esiti.json hanno «chiusa»: per
+  queste prepara_revisione.py propone da solo il punteggio automatico, senza un file voti.
+Le tipologie del docente («mia-…») valgono come la loro base. Le righe senza test (teoria, HTML libero) e quelle con
+consegna di file restano alla correzione manuale.
 
 Il punteggio automatico è stimato: tutto o niente, salvo `allornothing: 0` nelle opzioni (frazione
 dei test superati); il sito con l'editor dà i punti in proporzione ai pesi dei controlli superati.
 Se Moodle dice altro, vale Moodle.
 """
+import concurrent.futures
 import glob
 import json
 import os
@@ -44,6 +50,7 @@ import tempfile
 
 QUI = pathlib.Path(__file__).resolve().parent
 SKILLS = QUI.parent.parent
+SENZA_TAG = "le pagine non hanno tag: l'export Excel li ha tolti, importa le risposte da Moodle"
 
 
 def sezioni(campo):
@@ -82,68 +89,104 @@ def sezioni(campo):
     return opz, answer, code, tests
 
 
-def db_base(quiz, nome):
-    for d in quiz.get("database", []) or []:
-        if d.get("nome") == nome:
-            con = sqlite3.connect(":memory:")
-            con.executescript(d["sql"])
-            return con
-    sys.exit(f"Il database «{nome}» non è nel campo database del quiz.")
+def sql_della_skill():
+    """crea_xml.py ed emula_sqlite.py di domande-coderunner-sql: gli stessi che calcolano gli output attesi."""
+    import importlib.util
+    cartella = SKILLS / "domande-coderunner-sql" / "scripts"
+    sys.path.insert(0, str(cartella))
+    spec = importlib.util.spec_from_file_location("crea_xml_sql", cartella / "crea_xml.py")
+    modulo = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modulo)
+    return modulo
 
 
-def copia(con):
-    nuovo = sqlite3.connect(":memory:")
-    con.backup(nuovo)
-    return nuovo
+def prepara_sql(script, nome, answer, opz, cartella):
+    """Il file del database come lo allega la domanda: pieno, solo struttura (INSERT) o vuoto (CREATE TABLE)."""
+    cx = sql_della_skill()
+    dati = opz.get("dati") or cx.deduci_dati(answer)
+    percorso = os.path.join(cartella, "%s_%s.sqlite" % (nome, dati))
+    if not os.path.exists(percorso):
+        cx.costruisci_db(script, dati, percorso)
+    return cx, percorso, opz.get("foreign_keys", "1") != "0", opz.get("grader", "") == "NearEqualityGrader"
 
 
-def esegui_sql(con, q):
-    try:
-        return [tuple(r) for r in con.execute(q).fetchall()], None
-    except Exception as e:
-        return None, str(e)
+def risultati_sql(em, percorso, codice, chiavi_esterne):
+    """Le tabelle stampate, una per istruzione con righe: [(intestazione, righe)]. Serve a spiegare la differenza."""
+    con = sqlite3.connect(":memory:", isolation_level=None)
+    with sqlite3.connect(percorso) as origine:
+        origine.backup(con)
+    if chiavi_esterne:
+        con.execute("PRAGMA foreign_keys = ON")
+    out, buffer = [], ""
+    for riga in codice.split("\n"):
+        if em._solo_commenti(buffer) and riga.lstrip().startswith("."):
+            continue
+        buffer += riga + "\n"
+        if sqlite3.complete_statement(buffer):
+            try:
+                cur = con.execute(buffer)
+                righe = cur.fetchall() if cur.description else []
+                if righe:
+                    out.append(([d[0] for d in cur.description], [tuple(r) for r in righe]))
+            except sqlite3.Error:
+                pass
+            buffer = ""
+    con.close()
+    return out
 
 
-def differenza_sql(ottenuto, atteso):
-    """Che cosa non torna nel risultato di una query, in poche parole."""
-    if len(ottenuto) != len(atteso):
-        return f"{len(ottenuto)} righe invece di {len(atteso)}"
-    if ottenuto and len(ottenuto[0]) != len(atteso[0]):
-        return f"colonne: {len(ottenuto[0])} invece di {len(atteso[0])}"
-    if all(sorted(map(repr, x)) == sorted(map(repr, y)) for x, y in zip(ottenuto, atteso)):
-        return "colonne in ordine diverso"
-    return f"{sum(x != y for x, y in zip(ottenuto, atteso))} righe su {len(atteso)} con valori diversi"
+def differenza_sql(ottenute, attese):
+    """Che cosa non torna nel risultato, in poche parole."""
+    if len(ottenute) != len(attese):
+        return "nessuna riga nel risultato" if not ottenute else "%d risultati invece di %d" % (len(ottenute), len(attese))
+    for (nomi_o, ottenuto), (nomi_a, atteso) in zip(ottenute, attese):
+        if nomi_o == nomi_a and ottenuto == atteso:
+            continue
+        if len(ottenuto) != len(atteso):
+            return f"{len(ottenuto)} rig{'a' if len(ottenuto) == 1 else 'he'} invece di {len(atteso)}"
+        if len(ottenuto[0]) != len(atteso[0]):
+            return f"colonne: {len(ottenuto[0])} invece di {len(atteso[0])}"
+        if ottenuto == atteso:
+            return "valori giusti, cambiano i nomi delle colonne: %s invece di %s" % (", ".join(nomi_o), ", ".join(nomi_a))
+        if sorted(map(repr, ottenuto)) == sorted(map(repr, atteso)):
+            return "stesse righe, ordine diverso"
+        if all(sorted(map(repr, x)) == sorted(map(repr, y)) for x, y in zip(ottenuto, atteso)):
+            return "colonne in ordine diverso"
+        return f"{sum(x != y for x, y in zip(ottenuto, atteso))} righe su {len(atteso)} con valori diversi"
+    return "output diverso"
 
 
-def esito_sql(base, answer, tests, risposta):
-    esiti = []
+def esito_sql(ctx, answer, tests, risposta):
+    cx, percorso, chiavi_esterne, tollerante = ctx
+    em, esiti = cx.em, []
+    norma = (lambda t: re.sub(r"\s+", "", t).lower()) if tollerante else str.rstrip
     for t in tests:
-        c = copia(base)
-        if t["extra"]:
-            c.executescript(t["extra"])
-        atteso, _ = esegui_sql(c, answer)
-        ottenuto, err = esegui_sql(c, risposta)
-        if err:
-            esiti.append(("errore", err))
-        elif ottenuto == atteso:
+        verifica = cx.STRUTTURA_RE.sub(cx.macro_struttura, t["codice"])
+        codice = {k: "\n".join([t["extra"], em.chiudi_risposta(x), verifica]) for k, x in (("a", answer), ("s", risposta))}
+        try:
+            uscite = {k: em.esegui(percorso, c, chiavi_esterne) for k, c in codice.items()}
+        except ValueError as e:                      # comando del client sqlite3 non emulato
+            esiti.append(("errore", str(e)))
+            continue
+        if norma(em.formatta_test(*uscite["s"])) == norma(em.formatta_test(*uscite["a"])):
             esiti.append(("ok", ""))
-        elif sorted(map(repr, ottenuto)) == sorted(map(repr, atteso)):
-            esiti.append(("ordine", "stesse righe, ordine diverso"))
+            continue
+        errori = [e for e in uscite["s"][1] if e not in uscite["a"][1]]
+        if errori:
+            esiti.append(("errore", errori[0]))
         else:
-            esiti.append(("diverso", differenza_sql(ottenuto, atteso)))
+            esiti.append(("diverso", differenza_sql(*(risultati_sql(em, percorso, codice[k], chiavi_esterne) for k in "sa"))))
     return esiti
 
 
-def prepara_php(quiz, nome, cartella):
+def prepara_php(script, nome, cartella):
     tpl = SKILLS / "domande-php-mysqli-mock" / "assets" / "prototipo-sqlite-template.php"
     if not tpl.exists():
         sys.exit("Non trovo il template del prototipo php_mysqli_sqlite (skill domande-php-mysqli-mock).")
     dbfile = os.path.join(cartella, nome + ".db")
     if not os.path.exists(dbfile):
         con = sqlite3.connect(dbfile)
-        for d in quiz.get("database", []):
-            if d.get("nome") == nome:
-                con.executescript(d["sql"])
+        con.executescript(script)
         con.commit()
         con.close()
     sqlite = "sqlite3"
@@ -176,11 +219,16 @@ def esito_php(ctx, answer, tests, risposta):
     norm = lambda s: re.sub(r"\s+", "", s)
     esiti = []
     for t in tests:
-        atteso = esegui_php(tpl, dbfile, sqlite, t, answer, nome)
+        if "atteso" not in t:                        # una volta per domanda, non per studente
+            t["atteso"] = esegui_php(tpl, dbfile, sqlite, t, answer, nome)
+        atteso = t["atteso"]
         ottenuto = esegui_php(tpl, dbfile, sqlite, t, risposta, nome)
         if norm(ottenuto) == norm(atteso):
             esiti.append(("ok", ""))
         else:
+            if ottenuto == "##TIMEOUT##":
+                esiti.append(("errore", "ciclo infinito o troppo lento"))
+                continue
             m = re.search(r"(Parse error|Fatal error|Warning)[^\n]*", ottenuto)
             esiti.append(("errore" if m else "diverso",
                           re.sub(r" in /\S+ on line \d+", "", m.group(0))[:120] if m else "output diverso"))
@@ -192,11 +240,12 @@ def esito_js(answer, tests, risposta, opz):
     import esegui_js as ej
     esiti = []
     for t in tests:
-        a = ej.esegui(ej.programma_prompt(answer, t["codice"], t["stdin"], t["extra"]))
+        if "atteso" not in t:                        # una volta per domanda, non per studente
+            t["atteso"] = ej.esegui(ej.programma_prompt(answer, t["codice"], t["stdin"], t["extra"]))["output"]
         o = ej.esegui(ej.programma_prompt(risposta, t["codice"], t["stdin"], t["extra"]))
         if o["errore"] or o["timeout"]:
             esiti.append(("errore", "ciclo infinito o troppo lento" if o["timeout"] else o["errore"][:120]))
-        elif o["output"].rstrip() == a["output"].rstrip():
+        elif o["output"].rstrip() == t["atteso"].rstrip():
             esiti.append(("ok", ""))
         else:
             esiti.append(("diverso", "output diverso"))
@@ -260,10 +309,31 @@ def esito_sito(ctx, tests, risposta):
         return [("errore", "risposta non leggibile come sito dell'editor")] * len(tests)
     html = [v for p, v in o["files"].items() if p.lower().endswith((".html", ".htm"))]
     # L'Excel lascia solo <!DOCTYPE html>: contano i tag veri (<html, <p, </p…)
-    if html and not any(re.search(r"<[a-zA-Z/]", str(v)) for v in html):
-        return [("errore", "le pagine non hanno tag: l'export Excel li ha tolti, importa le risposte da Moodle")] * len(tests)
+    if any(str(v).strip() for v in html) and not any(re.search(r"<[a-zA-Z/]", str(v)) for v in html):
+        return [("errore", SENZA_TAG)] * len(tests)
     try:
         uscite = esegui(template, [t["codice"] for t in tests], json.dumps(o, ensure_ascii=False), pagina, soluzione, php, lasco, database)
+    except Exception as e:
+        return [("errore", str(e)[:120])] * len(tests)
+    return [("ok", "") if u.strip() == "OK" else ("diverso", t["extra"].rstrip(".") + ": " + u.strip().replace("\n", " | "))
+            for t, u in zip(tests, uscite)]
+
+
+def prepara_controllo(riga):
+    """Template, pagina, soluzione e controlli di un esercizio HTML o CSS con controllo automatico (da_dashboard.py)."""
+    import xml.etree.ElementTree as ET
+    import da_dashboard as dd
+    _, pagina, test, answer, _ = dd.specifica_controllo(riga)
+    template = ET.parse(dd.PROTOTIPO_CONTROLLO).getroot().find("question/template").text or ""
+    return (dd.esegui_controlli, template, pagina, answer), test
+
+
+def esito_controllo(ctx, tests, risposta):
+    esegui, template, pagina, answer = ctx
+    if pagina.endswith(".html") and not re.search(r"<[a-zA-Z/]", risposta):
+        return [("errore", SENZA_TAG)] * len(tests)
+    try:
+        uscite = esegui(template, [t["codice"] for t in tests], risposta, pagina, answer)
     except Exception as e:
         return [("errore", str(e)[:120])] * len(tests)
     return [("ok", "") if u.strip() == "OK" else ("diverso", t["extra"].rstrip(".") + ": " + u.strip().replace("\n", " | "))
@@ -284,7 +354,9 @@ def main():
 
     sys.path.insert(0, str(SKILLS / "materiali-moodle" / "scripts"))
     import da_dashboard as dd
-    nomi_db = list(dd.databases_quiz(quiz))
+    import domande_chiuse as dc
+    basi = dd.databases_quiz(quiz)
+    nomi_db = list(basi)
 
     def prepara(rid):
         """Riga della dashboard → (lingua, contesto, answer, tests, punti, tutto) oppure None."""
@@ -292,11 +364,20 @@ def main():
             return cache[rid]
         riga = json.load(open(os.path.join(opz["dashboard"], "quiz", opz["quiz"], "domande", rid + ".json"),
                               encoding="utf-8"))
+        riga["id"] = rid
+        dd.risolvi_tipologie(opz["dashboard"], [riga])   # le tipologie del docente valgono come la loro base
         o, answer, code, tests = sezioni(riga.get("coderunner", ""))
         out = None
+        if dc.e_chiusa(riga.get("tipologia")):
+            out = ("chiusa", riga, None, [], float(riga.get("punti") or 0), False, o)
+            cache[rid] = out
+            return out
         if riga.get("tipologia") in ("sito_html", "sito_php"):
             ctx, tests = prepara_sito(quiz, riga)
             out = ("sito", ctx, None, tests, float(riga.get("punti") or 0), False, o)
+        elif riga.get("tipologia") in dd.CR_CONTROLLO:
+            ctx, tests = prepara_controllo(riga)
+            out = ("controllo", ctx, None, tests, float(riga.get("punti") or 0), False, o)
         elif tests and answer:
             punti = float(riga.get("punti") or 0)
             tutto = o.get("allornothing", "1").strip() != "0"
@@ -304,12 +385,14 @@ def main():
             db = o.get("database") or (nomi_db[0] if len(nomi_db) == 1 else None)
             if lingua in ("sql", "php") and not db:
                 sys.exit(f"{rid}: domanda {lingua.upper()} senza database: il quiz ne ha {len(nomi_db)} e la riga non dice quale.")
+            if lingua in ("sql", "php") and db not in basi:
+                sys.exit(f"{rid}: il database «{db}» non è tra quelli del quiz ({', '.join(basi) or 'nessuno'}).")
             if lingua == "php":
-                out = ("php", prepara_php(quiz, db, tmp) + (db,), answer, tests, punti, tutto, o)
+                out = ("php", prepara_php(basi[db], db, tmp) + (db,), answer, tests, punti, tutto, o)
             elif lingua == "sql":
-                out = ("sql", db_base(quiz, db), answer, tests, punti, tutto, o)
-            elif lingua in ("consegna", "controllo"):
-                print(f"{rid}: controlli di HTML e CSS, non rieseguiti: si corregge a mano")
+                out = ("sql", prepara_sql(basi[db], db, answer, o, tmp), answer, tests, punti, tutto, o)
+            elif lingua == "consegna":
+                print(f"{rid}: consegna di file, non rieseguita: si corregge a mano")
             elif code is None:
                 out = ("js", None, answer, tests, punti, tutto, o)
             else:
@@ -317,54 +400,70 @@ def main():
         cache[rid] = out
         return out
 
+    def valuta(s, k, rid, p):
+        """L'esito di uno studente in una domanda."""
+        lingua, ctx, answer, tests, punti, tutto, o = p
+        r = s["risposte"][k].strip()
+        if (not r or r == "-") and lingua != "chiusa":
+            return {"esito": "vuota", "auto": 0, "riga": rid}
+        if lingua == "chiusa":
+            frazione, testo = dc.valuta(ctx, r, quiz)
+            return {"esito": testo, "auto": None if frazione is None else round(punti * frazione, 2), "riga": rid}
+        if lingua == "sql":
+            e = esito_sql(ctx, answer, tests, r)
+        elif lingua == "php":
+            e = esito_php(ctx, answer, tests, r)
+        elif lingua == "sito":
+            e = esito_sito(ctx, tests, r)
+        elif lingua == "controllo":
+            e = esito_controllo(ctx, tests, r)
+        else:
+            e = esito_js(answer, tests, r, o)
+        passati = sum(1 for x in e if x[0] == "ok")
+        if lingua in ("sito", "controllo"):
+            pesi = [t["peso"] for t in tests]
+            # senza i tag il codice non si può giudicare: il punteggio resta da vedere in Moodle, non è 0
+            auto = None if e and e[0][1] == SENZA_TAG else round(punti * sum(p for p, x in zip(pesi, e) if x[0] == "ok") / sum(pesi), 2)
+        else:
+            auto = punti if passati == len(tests) else (0 if tutto else round(punti * passati / len(tests), 2))
+        if passati == len(tests):
+            testo = "OK, test superati"
+        elif auto is None:
+            testo = "ERRORE: " + SENZA_TAG
+        elif lingua in ("sito", "controllo") and e[0][0] != "errore":
+            # tutti i controlli che mancano: nella pagina il primo, nei DNN.txt l'elenco
+            mancano = [x[1] for x in e if x[0] != "ok"]
+            testo = f"{passati}/{len(tests)} controlli · " + mancano[0] + (f" (e altri {len(mancano) - 1})" if len(mancano) > 1 else "")
+        else:
+            i = next(i for i, x in enumerate(e) if x[0] != "ok")
+            primo = e[i]                          # il primo test non superato: può non averlo visto lo studente
+            quale = "test nascosto: " if tests[i].get("nascosto") else ""
+            testo = (f"{passati}/{len(tests)} test · " if not tutto else "") + quale + (
+                primo[1] if primo[0] != "errore" else "ERRORE: " + primo[1])
+        return {"esito": testo[:160 if lingua in ("sito", "controllo") else 110], "auto": auto, "riga": rid,
+                                  "dettaglio": [list(x) for x in e]}
+
+    gruppo = concurrent.futures.ThreadPoolExecutor(max_workers=6)
     for k, dom in dati["domande"].items():
         if not dom.get("riga"):
             continue
-        risultati = {}
+        lavori = []
         for s in dati["studenti"]:
             rid = s.get("righe", {}).get(k) or dom["riga"]
             p = prepara(rid) if rid else None
-            if not p:
-                continue
-            lingua, ctx, answer, tests, punti, tutto, o = p
-            r = s["risposte"][k].strip()
-            if not r or r == "-":
-                risultati[s["chiave"]] = {"esito": "vuota", "auto": 0, "riga": rid}
-                continue
-            if lingua == "sql":
-                e = esito_sql(ctx, answer, tests, r)
-            elif lingua == "php":
-                e = esito_php(ctx, answer, tests, r)
-            elif lingua == "sito":
-                e = esito_sito(ctx, tests, r)
-            else:
-                e = esito_js(answer, tests, r, o)
-            passati = sum(1 for x in e if x[0] == "ok")
-            if lingua == "sito":
-                pesi = [t["peso"] for t in tests]
-                auto = round(punti * sum(p for p, x in zip(pesi, e) if x[0] == "ok") / sum(pesi), 2)
-            else:
-                auto = punti if passati == len(tests) else (0 if tutto else round(punti * passati / len(tests), 2))
-            if passati == len(tests):
-                testo = "OK, test superati"
-            elif lingua == "sito" and e[0][0] != "errore":
-                # tutti i controlli che mancano: nella pagina il primo, nei DNN.txt l'elenco
-                mancano = [x[1] for x in e if x[0] != "ok"]
-                testo = f"{passati}/{len(tests)} controlli · " + mancano[0] + (f" (e altri {len(mancano) - 1})" if len(mancano) > 1 else "")
-            else:
-                i = next(i for i, x in enumerate(e) if x[0] != "ok")
-                primo = e[i]                          # il primo test non superato: può non averlo visto lo studente
-                quale = "test nascosto: " if tests[i].get("nascosto") else ""
-                testo = (f"{passati}/{len(tests)} test · " if not tutto else "") + quale + (
-                    primo[1] if primo[0] != "errore" else "ERRORE: " + primo[1])
-            risultati[s["chiave"]] = {"esito": testo[:160 if lingua == "sito" else 110], "auto": auto, "riga": rid,
-                                      "dettaglio": [list(x) for x in e]}
+            if p:
+                lavori.append((s, k, rid, p))
+        # più studenti insieme: chi ha scritto un ciclo infinito non fa aspettare tutti gli altri
+        risultati = dict(zip([x[0]["chiave"] for x in lavori], gruppo.map(lambda x: valuta(*x), lavori)))
         if not risultati:
             continue
         lingue = {cache[r][0] for r in dom.get("righe", [dom["riga"]]) if cache.get(r)}
-        esiti[k] = {"lingua": "/".join(sorted(lingue)), "studenti": risultati}
+        esiti[k] = {"lingua": "/".join(sorted(lingue)), "studenti": risultati, **({"chiusa": True} if lingue == {"chiusa"} else {})}
         pieni = sum(1 for c, v in risultati.items() if v["esito"].startswith("OK"))
         print(f"D{int(k):02d} {'/'.join(sorted(lingue)).upper()}: {pieni}/{len(dati['studenti'])} con il punteggio pieno in automatico")
+        incerti = [s["sigla"] for s in dati["studenti"] if risultati.get(s["chiave"], {}).get("auto", 0) is None]
+        if incerti:
+            print(f"   ATTENZIONE: punteggio non calcolato per {', '.join(incerti)}: guardalo in Moodle ({risultati[next(c for c, v in risultati.items() if v['auto'] is None)]['esito']})")
     json.dump(esiti, open(os.path.join(lavoro, "esiti.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     posizioni = {os.path.basename(f)[:-5]: json.load(open(f, encoding="utf-8")).get("pos", "")
                  for f in glob.glob(os.path.join(opz["dashboard"], "quiz", opz["quiz"], "domande", "*.json"))}

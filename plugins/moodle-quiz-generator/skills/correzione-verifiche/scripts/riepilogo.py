@@ -12,6 +12,7 @@ il massimo e moltiplicato per 10; per gli studenti PDP il massimo è senza le do
 segnate «×»), le righe ancora senza punteggio
 e quelle da inserire in Moodle non ancora segnate «inserito». Le somme le fa lo script, mai a mano.
 """
+import collections
 import csv
 import glob
 import json
@@ -35,7 +36,14 @@ def main():
     domande = {d: q for d, q in domande.items() if not (q.get("note") or q.get("tipo") == "note")}   # la domanda delle note non conta
     ids = sorted(domande, key=lambda d: domande[d]["n"])
     massimo = sum(float(domande[d]["max"]) for d in ids)
-    studenti = sorted({(r["ord"], c, r["s"]) for d in val for c, r in val[d]["righe"].items()})
+    viste = {}                                         # uno studente è la sua chiave: la sigla può essere diversa in qualche domanda
+    for d in val:
+        for c, r in val[d]["righe"].items():
+            viste.setdefault(c, []).append((r["ord"], r["s"]))
+    studenti = sorted((max(o for o, _ in v), c, collections.Counter(s for _, s in v).most_common(1)[0][0]) for c, v in viste.items())
+    diverse = [f"{'/'.join(sorted({s for _, s in v}))}" for v in viste.values() if len({s for _, s in v}) > 1]
+    if diverse:
+        print("ATTENZIONE: stesso studente con sigle diverse nelle domande:", ", ".join(diverse), "\n")
     senza, da_moodle, tabella = [], [], []
     for _, c, sigla in studenti:
         riga, tot, mass = [sigla], 0.0, massimo
@@ -53,7 +61,8 @@ def main():
             tot += p
             riga.append(f"{p:g}".replace(".", ","))
             manuale = domande[d]["tipo"] == "manuale"
-            if (manuale or p != float(r.get("auto") or 0)) and not r.get("inserito"):
+            auto = r.get("auto")                     # automatico non calcolato: il punteggio va controllato in Moodle
+            if (manuale or auto is None or abs(p - float(auto)) > 0.005) and not r.get("inserito"):
                 da_moodle.append(f"{d} {sigla}")
         if mass != massimo:
             riga[0] += " (PDP)"

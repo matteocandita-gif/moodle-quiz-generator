@@ -1,6 +1,23 @@
 # Changelog
 
-Le novità di ogni versione di «Moodle: quiz generator». Le righe segnate **Dashboard** cambiano la pagina «Bozze dei quiz», quelle segnate **Editor mappe** la pagina «Mappe dei prerequisiti», quelle segnate **Tracce** la pagina «Tracce di progettazione»: Claude propone di aggiornarle, e quiz e mappe salvati restano.
+Le novità di ogni versione di «Moodle: quiz generator». Le righe segnate **Dashboard** cambiano la pagina «Bozze dei quiz», quelle segnate **Editor mappe** la pagina «Mappe dei prerequisiti», quelle segnate **Tracce** la pagina «Tracce di progettazione», quelle segnate **Correzione verifiche** la pagina con lo stesso nome: Claude propone di aggiornarle, e quiz e mappe salvati restano.
+
+## 0.16.25 — 22/12/2026
+
+Secondo blocco della revisione generale: la correzione delle verifiche.
+
+- **Domande chiuse calcolate da sole**: per Cloze, risposta multipla, trova l'errore, vero/falso, risposta breve e corrispondenza Claude ricalcola il punteggio di Moodle dalle risposte e lo propone senza passaggi a mano. Se una risposta non si riconosce non mette 0: dice di guardarla in Moodle.
+- **SQL**: `INSERT`, `UPDATE`, `DELETE` e `CREATE TABLE` risultavano sempre corretti se la sintassi era giusta, anche con dati sbagliati. Ora si esegue anche il controllo della domanda, come in Moodle, e contano i nomi delle colonne.
+- **HTML e CSS**: anche gli esercizi con controllo automatico nella casella vengono rieseguiti.
+- **«Domanda per note e correzioni»**: la lettura della verifica non si ferma più, e le annotazioni degli studenti restano.
+- **Menù mescolati**: non risultano più tante varianti quanti sono gli studenti, quindi l'abbinamento alle domande non va più corretto a mano.
+- **Le tue righe sono protette**: rilanciando la preparazione delle proposte, le righe già inserite in Moodle o cambiate da te restano come sono.
+- **Tabella finale**: uno studente con la sigla diversa in alcune domande veniva contato due volte nella media.
+- **Regole**: la formattazione del codice si valuta solo se il resto dell'esercizio arriva all'80%, e non porta mai sotto; nei recuperi gli errori di sintassi si sommano e pesano per intero sopra l'80%, a metà tra il 60% e l'80%, un quarto sotto. I conti li fa lo script. Per gli studenti PDP gli errori di sintassi pesano la metà. Un foglio di stile non collegato si paga una volta sola, sul collegamento, e le sue regole si valutano lo stesso. Aggiunto come si valuta un prompt per l'IA scritto dagli studenti.
+- **Somiglianze**: le domande chiuse non si confrontano più (davano decine di falsi allarmi), e nelle risposte a parole si trovano anche le coppie in cui una delle due ha il punteggio pieno.
+- **Correzione verifiche** (pagina 1.8.4): importando la tabella della copia PDP il codice di un esercizio finiva nella domanda dopo, ora va nella sua; un tag senza `>` finale non riempie più il codice di spazi; per un nuovo studente PDP la pagina riprende le domande escluse degli altri; un punteggio automatico non calcolato risulta da controllare in Moodle.
+- **Da fare**: aggiornare la pagina «Correzione verifiche».
+- Prove superate.
 
 ## 0.16.24 — 22/12/2026
 
