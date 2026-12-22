@@ -2,6 +2,25 @@
 
 Le novità di ogni versione di «Moodle: quiz generator». Le righe segnate **Dashboard** cambiano la pagina «Bozze dei quiz», quelle segnate **Editor mappe** la pagina «Mappe dei prerequisiti», quelle segnate **Tracce** la pagina «Tracce di progettazione», quelle segnate **Correzione verifiche** la pagina con lo stesso nome: Claude propone di aggiornarle, e quiz e mappe salvati restano.
 
+## 0.16.30 — 22/12/2026
+
+La produzione dei quiz: errori trovati rigenerando 37 quiz veri. Le domande già in Moodle non cambiano da sole.
+
+- **Elenchi numerati**: un elenco interrotto da un codice, un titolo o un paragrafo ripartiva da 1. Ora riprende dal numero scritto nella traccia, in Moodle e nell'anteprima.
+- **Domande PHP**: la correzione scritta nella dashboard non arrivava in Moodle. Ora è nel feedback generale, come nelle altre domande.
+- **Domande JavaScript e SQL**: un blocco di codice nella correzione compariva con i segni `[[codice]]` invece che formattato.
+- **Menù a tendina**: `&note=` diventava `¬e=`, e un'opzione con un tag, come `<p>`, restava vuota.
+- **Tabelle e riquadri**: `a || b` dentro una cella divideva la cella in due; il codice nel titolo di un riquadro restava con gli apici inversi.
+- **Debug**: Claude segnala un codice di partenza che supera già tutti i test, e dice in quale test si ferma lo studente e che cosa vede. Una pagina PHP con un ciclo infinito non blocca più la generazione.
+- **SQL**: segnalate le query con il risultato in un ordine non unico, che possono far sbagliare una risposta giusta.
+- **Confronto con Moodle**: segnalava come diverse circa metà delle domande di un backup appena generato. Ora mostra solo le differenze vere, e l'aggiornamento della dashboard cambia solo le righe modificate in Moodle.
+- **Importare un backup**: tornano le immagini, i file da scaricare, i link, i codici «da leggere» con le lettere vere, i numeri degli elenchi, le righe della casella di risposta e il nome delle pagine «Ripasso: …».
+- **Messaggi più chiari**: due righe con la stessa posizione fermano la generazione; per le tipologie tolte (esercizi HTML e CSS liberi) si dice che cosa usare; un avviso solo quando la verifica ha la sola variante a.
+- **Istruzioni PHP**: tolti i resti del vecchio prototipo con le query simulate; un solo testo per il riquadro «N.B. questa è una simulazione».
+- **Prove**: da 19 a 21 controlli automatici.
+- **Da fare**: aggiornare la pagina «Bozze dei quiz» (0.14.1). I quiz salvati restano.
+- Prove superate.
+
 ## 0.16.29 — 22/12/2026
 
 La correzione delle verifiche personalizzabile, seconda parte: la griglia di valutazione del docente. Chi non ne crea una continua con quella del plugin, che non cambia.

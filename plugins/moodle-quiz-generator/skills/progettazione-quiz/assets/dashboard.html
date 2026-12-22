@@ -1250,7 +1250,8 @@ function mdBlocchi(L){
   const inl=function(t){t=t.replace(IMG_MD,function(m,alt,nome){immMD.push({nome:nome,alt:alt});return "\u0004"+(immMD.length-1)+"\u0004";}).replace(/\*\*(?=\S)([^\n]+?)\*\*/g,function(m,c){return c.indexOf("`")>=0&&!/\s$/.test(c)?"\u0002"+c+"\u0003":m;});
     let res="",last=0;t.replace(/`([^`\n]+)`/g,function(m,c,idx){res+=fmt(esc(t.slice(last,idx)))+"<code>"+esc(c)+"</code>";last=idx+m.length;return m;});
     return (res+fmt(esc(t.slice(last)))).replace(/\u0002/g,"<strong>").replace(/\u0003/g,"</strong>");};
-  const cells=function(l){return l.trim().replace(/^\|/,"").replace(/\|$/,"").split("|").map(function(c){return c.trim();});};
+  /* una barra dentro un codice in linea (`a || b`) non separa le celle */
+  const cells=function(l){const cod=[];return l.replace(/`[^`\n]+`/g,function(m){cod.push(m);return "\u0005"+(cod.length-1)+"\u0005";}).trim().replace(/^\|/,"").replace(/\|$/,"").split("|").map(function(c){return c.trim().replace(/\u0005(\d+)\u0005/g,function(m,k){return cod[Number(k)];});});};
   const stop=function(l){return !l.trim()||FN.test(l)||HD.test(l)||LI.test(l)||TB.test(l)||BX.test(l)||l.trim()===":::"||OPZ_RE.test(l)||isCop(l);};
   while(i<L.length){
     const ln=L[i];let m;
@@ -1296,9 +1297,10 @@ function mdBlocchi(L){
       out.push('<ul class="opts" aria-label="'+(multi?"Scelte, anche più di una":"Scelte, una sola")+'">'+items.join("")+"</ul>");continue;
     }
     if(LI.test(ln)){
-      const ordered=/^\d/.test(ln.trim()),items=[];
-      while(i<L.length&&LI.test(L[i])){items.push("<li>"+inl(L[i].replace(/^\s*(?:[-*]|\d+[.)])\s+/,""))+"</li>");i++;}
-      out.push(ordered?"<ol>"+items.join("")+"</ol>":"<ul>"+items.join("")+"</ul>");continue;
+      /* come in Moodle: un elenco finisce dove cambia il segno, e uno numerato comincia dal numero scritto */
+      const ordered=/^\d/.test(ln.trim()),items=[],n0=ordered?parseInt(ln.trim(),10):1;
+      while(i<L.length&&LI.test(L[i])&&/^\d/.test(L[i].trim())===ordered){items.push("<li>"+inl(L[i].replace(/^\s*(?:[-*]|\d+[.)])\s+/,""))+"</li>");i++;}
+      out.push(ordered?"<ol"+(n0===1?"":' start="'+n0+'"')+">"+items.join("")+"</ol>":"<ul>"+items.join("")+"</ul>");continue;
     }
     const buf=[ln];i++;
     while(i<L.length&&!stop(L[i])){buf.push(L[i]);i++;}
@@ -1959,7 +1961,7 @@ function renderHeader(){
   if(S.view==="personalizza")$("#btnPers").setAttribute("aria-current","page");else $("#btnPers").removeAttribute("aria-current");
 }
 /* ------------------------------------------------------------------ vista iniziale e nuovo quiz */
-const VERSIONE_PAGINA="0.14.0";
+const VERSIONE_PAGINA="0.14.1";
 const PERCORSO_IMPOSTAZIONI="impostazioni/avvio";
 /* depositi delle domande (banche qbank dei corsi deposito): li scrive Claude leggendo un backup */
 const PERCORSO_DEPOSITI="impostazioni/depositi";
@@ -2017,7 +2019,7 @@ function faseLabel(f){return label(FASI,f)||"Senza fase";}
    impostazioni/preferenze  {voci: [regola…], chieste: {codice: data}} regole del plugin cambiate dal docente
    impostazioni/profilo     {materia, codice, classi}                  materia, se nei quiz c'è programmazione, classi
    impostazioni/tipologie   {proprie: [tipologia…], nascoste: ["vf"…]}  tipologie di domanda del docente e del plugin nascoste */
-const VERSIONE_PLUGIN="0.16.29"; /* versione del plugin con cui è uscita questa pagina: va nelle preferenze salvate */
+const VERSIONE_PLUGIN="0.16.30"; /* versione del plugin con cui è uscita questa pagina: va nelle preferenze salvate */
 const PERCORSO_TIPOLOGIE="impostazioni/tipologie",PERCORSO_PRESET="impostazioni/preset",PERCORSO_PREFERENZE="impostazioni/preferenze",PERCORSO_PROFILO="impostazioni/profilo";
 const TIPI_PLUGIN=Object.keys(TIPI).filter(function(t){return !TIPI[t].importato;});
 const TIPI_CODICE=["ED","V","EP","ER"];

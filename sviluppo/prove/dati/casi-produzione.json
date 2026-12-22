@@ -1,0 +1,97 @@
+{
+ "quiz": {
+  "titolo": "Casi difficili",
+  "nomeQuiz": "Casi difficili",
+  "tipoQuiz": "EP",
+  "lezione": "CASI",
+  "argomento": "prove",
+  "tempo": 60,
+  "titoliSezioni": {},
+  "database": [
+   {
+    "nome": "biblio",
+    "sql": "CREATE TABLE Libri (Id INTEGER PRIMARY KEY, Titolo TEXT, Anno INT);\nINSERT INTO Libri VALUES (1,'Uno',2000),(2,'Due',2000),(3,'Tre',1999);"
+   }
+  ]
+ },
+ "righe": [
+  {
+   "ordine": 10,
+   "sezione": "Blocco A",
+   "pag": 1,
+   "punti": 0,
+   "stato": "approvata",
+   "correzione": "",
+   "coderunner": "",
+   "pos": "A0",
+   "tipologia": "paginablocco",
+   "titolo": "Ripasso: i passi",
+   "traccia": "# I passi\n\n1. Aprite il file.\n2. Scrivete il titolo:\n\n```html\n<h1>Ciao</h1>\n```\n\n3. Salvate.\n4. Aprite la pagina nel browser.\n\n:::giallo Il tag `<h1>` e il titolo\nGuardate la figura: ![Una pagina con un titolo](figura.png)\n:::\n\n| Operatore | Quando è vero |\n|---|---|\n| `a || b` | almeno uno è vero |\n| `a && b` | sono veri tutti e due |\n\nIl sito del corso è [questo](https://esempio.it/corso)."
+  },
+  {
+   "ordine": 20,
+   "sezione": "Blocco A",
+   "pag": 1,
+   "punti": 5,
+   "stato": "approvata",
+   "correzione": "Il nome del campo è `note`.",
+   "coderunner": "",
+   "pos": "A1",
+   "tipologia": "cloze_testo",
+   "titolo": "La barra degli indirizzi",
+   "traccia": "Dopo l'invio l'indirizzo finisce con {1:MULTICHOICE_S:=?eta=7&note=ok#Corretto.~?eta=7#No: mancano le note.} e il testo sta nel tag {1:MULTICHOICE_S:=&lt;p&gt;#Corretto.~&lt;ul&gt;#No: è un elenco.}. Il confronto è {1:SHORTANSWER:=>=#Corretto: maggiore o uguale.}."
+  },
+  {
+   "ordine": 30,
+   "sezione": "Blocco A",
+   "pag": 3,
+   "punti": 5,
+   "stato": "approvata",
+   "correzione": "",
+   "coderunner": "",
+   "pos": "A2",
+   "tipologia": "tracciamento",
+   "titolo": "Che cosa stampa",
+   "traccia": "Leggere il codice:\n\n```js\nlet n = 3;\nif (n > 2) {\n    console.log(\"alto\");\n}\n```\n\nStampa {1:MULTICHOICE_S:=alto#Corretto.~niente#No: 3 è maggiore di 2.}.\n\n```js esempio\nlet copiabile = 1;\n```"
+  },
+  {
+   "ordine": 40,
+   "sezione": "Blocco B",
+   "pag": 4,
+   "punti": 5,
+   "stato": "approvata",
+   "correzione": "Una soluzione:\n\n```js\nlet doppio = 2 * n;\n```",
+   "coderunner": "=== preload\nlet n = 3;\nconsole.log(n * 2);\n=== answer\nlet n = 3;\nconsole.log(2 * n);\n=== test\n// il doppio di 3",
+   "pos": "B1",
+   "tipologia": "debug_msg",
+   "titolo": "Il doppio",
+   "traccia": "Correggere il programma."
+  },
+  {
+   "ordine": 50,
+   "sezione": "Blocco B",
+   "pag": 5,
+   "punti": 5,
+   "stato": "approvata",
+   "correzione": "Una soluzione:\n\n```sql\nSELECT Titolo, Anno FROM Libri ORDER BY Anno;\n```",
+   "coderunner": "=== answer\nSELECT Titolo, Anno FROM Libri ORDER BY Anno;\n=== test\n-- il risultato della tua query",
+   "pos": "B2",
+   "tipologia": "query",
+   "titolo": "I libri per anno",
+   "traccia": "Elencare titolo e anno dei libri, dal più vecchio."
+  },
+  {
+   "ordine": 60,
+   "sezione": "Blocco B",
+   "pag": 6,
+   "punti": 5,
+   "stato": "approvata",
+   "correzione": "Una soluzione:\n\n```php\nwhile ($riga = mysqli_fetch_array($risultato)) { … }\n```",
+   "coderunner": "=== preload\n<?php\nmysqli_report(MYSQLI_REPORT_OFF);\n$connessione = mysqli_connect('127.0.0.1','root','','biblio') or die('no');\n$query = \"SELECT Titolo FROM Libri ORDER BY Id\";\n$risultato = mysqli_query($connessione, $query) or die(mysqli_error($connessione));\n$riga = mysqli_fetch_array($risultato);\nwhile ($riga) {\n    $n = 1;\n}\n?>\n=== answer\n<?php\nmysqli_report(MYSQLI_REPORT_OFF);\n$connessione = mysqli_connect('127.0.0.1','root','','biblio') or die('no');\n$query = \"SELECT Titolo FROM Libri ORDER BY Id\";\n$risultato = mysqli_query($connessione, $query) or die(mysqli_error($connessione));\necho \"<ul>\\n\";\nwhile ($riga = mysqli_fetch_array($risultato)) {\n    echo \"<li>$riga[Titolo]</li>\\n\";\n}\necho \"</ul>\\n\";\n?>\n=== test\n=== descrizione\nTutti i libri",
+   "pos": "B3",
+   "tipologia": "debug_msg",
+   "titolo": "L'elenco dei libri",
+   "traccia": "Correggere la pagina."
+  }
+ ]
+}

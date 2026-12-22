@@ -1,3 +1,4 @@
+<!-- COPIA di materiali-moodle/references/stile-html.md: non modificarla qui. Si rigenera con sviluppo/strumenti/allinea_copie.py dalla radice del repository. -->
 # Stile HTML
 
 Tutto l'HTML è un **frammento** da incollare nell'editor di Moodle in modalità sorgente: niente `<html>`, `<head>`, `<body>`, `<style>`, `<script>` (Moodle blocca gli script). Gli stili sono tutti inline. Niente emoji.
@@ -131,21 +132,4 @@ Ai siti dimostrativi dell'utente, sempre in una nuova scheda:
 
 ## Registro
 
-Tecnico e semplice, frasi brevi, seconda persona plurale nelle pagine («guardate», «rileggiamo») e nelle domande brevi («completate», «scegliete»), forma impersonale nelle tracce degli esercizi («Definire una funzione…»). Resta com'è la formula «Seleziona tutte le risposte corrette». Ogni termine nuovo si definisce prima di usarlo. Niente aggettivi enfatici e niente formule tipiche dei testi generati («davvero», «fondamentale», «non solo… ma anche»).
-
-## Disclaimer della simulazione (domande PHP con database)
-
-_Le sezioni sopra sono una copia del file della skill `materiali-moodle`, che decide lo stile: se divergono, vale quello._
-
-Ogni domanda di questa skill ha il disclaimer come **ultimo elemento** del testo, copiato senza modifiche. Lo script controlla che ci sia il titolo «N.B. questa è una simulazione».
-
-### Prototipo php_mysqli_sqlite
-
-```html
-<div style="background-color: #f9cb9c; border-left: 5px solid #e69138; padding: 12px 16px; border-radius: 4px; margin: 0 0 16px;">
-<p style="margin: 0 0 6px; color: #783f04;"><strong>N.B. questa è una simulazione</strong></p>
-<p style="margin: 0 0 6px;">Il tuo codice PHP viene eseguito davvero, e anche le query: ma il database non è MySQL, è <strong>SQLite</strong>, un DBMS più semplice che usa quasi lo stesso SQL. Per questo i messaggi di errore sono quelli di SQLite, in inglese e diversi da quelli che vedresti con XAMPP (per esempio <span style="font-family: monospace;">no such table: Libro</span> invece di <span style="font-family: monospace;">Table 'dblibreria.Libro' doesn't exist</span>).</p>
-<p style="margin: 0;">Anche qualche risultato è diverso: i prezzi compaiono come 12 e 9.5 invece di 12.00 e 9.50, e i testi confrontati con = distinguono le maiuscole. Il codice corretto funziona allo stesso modo anche con XAMPP.</p>
-</div>
-```
-
+Tecnico e semplice, frasi brevi, seconda persona plurale nelle pagine («guardate», «rileggiamo») e nelle domande brevi («completate», «scegliete»), forma impersonale nelle tracce degli esercizi («Definire una funzione…», `regole-comuni.md`). Resta com'è la formula «Seleziona tutte le risposte corrette». Ogni termine nuovo si definisce prima di usarlo. Niente aggettivi enfatici e niente formule tipiche dei testi generati («davvero», «fondamentale», «non solo… ma anche»).

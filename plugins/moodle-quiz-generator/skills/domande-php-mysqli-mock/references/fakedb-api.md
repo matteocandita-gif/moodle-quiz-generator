@@ -1,6 +1,6 @@
 # La facciata FakeDB: mappa delle query, formati, funzioni
 
-_Il prototipo `php_mysqli_sqlite` è descritto in `prototipo-sqlite.md` (database allegato, `FakeDB::configure`, test, messaggi). Qui: la mappa `queries` per i risultati forzati (sezioni 1 e 2), gli errori di connessione, le funzioni per lo studente e per i test, gli schemi del form e dell'output normalizzato. Il vecchio prototipo `php_mysqli_mock`, che rispondeva solo con la mappa, è stato tolto nella 0.15.0._
+_Il prototipo `php_mysqli_sqlite` è descritto in `prototipo-sqlite.md` (database allegato, `FakeDB::configure`, test, messaggi). Qui: la mappa `queries` per i risultati forzati (sezioni 1 e 2), gli errori di connessione, le funzioni per lo studente e per i test, gli schemi del form e dell'output normalizzato. La mappa serve di rado: `prototipo-sqlite.md`, sezione 8._
 
 ## Indice
 1. Normalizzazione e chiavi della mappa
@@ -71,7 +71,7 @@ Altri errori PHP riprodotti fedelmente grazie ai type hint: `mysqli_fetch_array(
 
 ## 4. Funzioni disponibili allo studente
 
-Procedurali: `mysqli_connect`, `mysqli_connect_error`, `mysqli_connect_errno`, `mysqli_query`, `mysqli_error`, `mysqli_errno`, `mysqli_select_db`, `mysqli_set_charset`, `mysqli_real_escape_string` (equivale ad `addslashes`), `mysqli_affected_rows`, `mysqli_insert_id`, `mysqli_close`, `mysqli_fetch_assoc`, `mysqli_fetch_row`, `mysqli_fetch_array` (predefinito `MYSQLI_BOTH`), `mysqli_fetch_object`, `mysqli_fetch_all` (predefinito `MYSQLI_NUM`), `mysqli_num_rows`, `mysqli_num_fields`, `mysqli_data_seek`, `mysqli_free_result`, `mysqli_report`.
+Procedurali: `mysqli_connect`, `mysqli_connect_error`, `mysqli_connect_errno`, `mysqli_query`, `mysqli_error`, `mysqli_errno`, `mysqli_select_db`, `mysqli_set_charset`, `mysqli_real_escape_string` (raddoppia l'apice), `mysqli_affected_rows`, `mysqli_insert_id`, `mysqli_close`, `mysqli_fetch_assoc`, `mysqli_fetch_row`, `mysqli_fetch_array` (predefinito `MYSQLI_BOTH`), `mysqli_fetch_object`, `mysqli_fetch_all` (predefinito `MYSQLI_NUM`), `mysqli_num_rows`, `mysqli_num_fields`, `mysqli_data_seek`, `mysqli_free_result`, `mysqli_report`.
 
 A oggetti: `new mysqli(...)` con `connect_error`, `connect_errno`, `error`, `errno`, `affected_rows`, `insert_id`, `query`, `select_db`, `set_charset`, `real_escape_string`, `close`; `mysqli_result` con `num_rows`, `field_count`, `fetch_*`, `data_seek`, `free` e `foreach` sul risultato.
 

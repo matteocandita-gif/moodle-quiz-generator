@@ -28,7 +28,7 @@ Lo script `crea_xml.py` le controlla tutte; `controlla_xml.py` le controlla su f
 4. **Campi dentro un blocco di codice: solo `<pre>`, mai `<pre><code>`.** Il `<code>` fa intervenire l'evidenziatore di sintassi, che toglie i campi. Se i campi stanno fuori dal codice, il blocco può avere `<code>`; il blocco `[[codice]]` della skill gestisce tutto da solo.
 5. **Niente entità HTML nelle risposte dei campi a risposta breve e numerici.** Moodle confronta il testo del campo con quello digitato: `&lt;=` non coinciderà mai con `<=`. Nei feedback le entità vanno bene.
 6. **Nessun tag nelle risposte.** Una risposta come `<form>` verrebbe letta come HTML. Metti il campo sul solo nome: `&lt;{1:SHORTANSWER:=form} action="…"&gt;`.
-7. **Nei menù, l'apostrofo si scrive `'`** così com'è: `&#39;` o `&amp;#39;` arrivano allo studente come codice. Se un'opzione deve mostrare `<`, lì sì si scrive `&lt;`.
+7. **Nei menù, l'apostrofo si scrive `'`** così com'è: `&#39;` o `&amp;#39;` arrivano allo studente come codice. Se un'opzione deve mostrare `<`, lì sì si scrive `&lt;`. Un tag intero (`&lt;p&gt;`) si vede solo ripristinando il backup `.mbz`: importando l'XML, o salvando di nuovo la domanda in Moodle, l'opzione resta vuota. Se si può, scrivi il nome del tag senza parentesi angolari («p»).
 
 ## Le famiglie
 

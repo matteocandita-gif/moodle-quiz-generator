@@ -3,7 +3,9 @@
 Ogni funzione controllo_… restituisce una lista di messaggi; lista vuota = controllo superato.
 I dati di prova stanno in dati/ e sono inventati: nessuna risposta di studenti veri.
 """
+import base64
 import copy
+import io
 import json
 import pathlib
 import re
@@ -161,6 +163,160 @@ def controllo_importazione():
             diverse = [str(x) for x in dopo if x not in prima][:6] + ["manca " + str(x) for x in prima if x not in dopo][:6]
             problemi.append("Importando il backup di «%s» le righe cambiano:\n      %s\n%s" % (q, "\n      ".join(diverse), CORREGGI))
     return problemi
+
+
+# ------------------------------------------------------------------ casi difficili della produzione (dati/casi-produzione.json)
+PIXEL = ("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==")
+
+
+def _casi(cambia=None):
+    """Scrive il quiz dei casi difficili come esportazione, con la sua immagine. Restituisce la cartella."""
+    d, casi = nuova_cartella("casi"), leggi(DATI / "casi-produzione.json")
+    if cambia:
+        cambia(casi["righe"])
+    scrivi(d / "quiz" / "casi.json", casi["quiz"])
+    for i, r in enumerate(casi["righe"], 1):
+        scrivi(d / "quiz" / "casi" / "domande" / ("r%02d.json" % i), r)
+    (d / "immagini-quiz").mkdir()
+    (d / "immagini-quiz" / "figura.png").write_bytes(base64.b64decode(PIXEL))
+    return d
+
+
+def _produci(d, uscita, *opzioni):
+    return lancia("materiali-moodle", "genera_quiz.py", d, "casi", uscita, "--nome=casi", "--immagini=%s" % (d / "immagini-quiz"), *opzioni)
+
+
+def _domande_xml(percorso):
+    """{nome: XML della domanda}, senza il contenuto dei file allegati."""
+    t = pathlib.Path(percorso).read_text(encoding="utf-8")
+    return {re.search(r"<name>\s*<text>(.*?)</text>", b, re.S).group(1): re.sub(r"(<file [^>]*>)[^<]*", r"\1", b)
+            for b in re.findall(r'<question type="(?!category).*?</question>', t, re.S)}
+
+
+def _membro(mbz, nome):
+    with tarfile.open(mbz) as t:
+        return t.extractfile(nome).read()
+
+
+def controllo_produzione():
+    """Gli errori già corretti nella produzione: elenchi interrotti, codice nei titoli e nelle tabelle, menù con & e tag,
+    correzione delle domande CodeRunner, codici di partenza sbagliati, ordine non unico, posizioni ripetute."""
+    d = _casi()
+    ok, msg = _produci(d, d / "uscita")
+    if not ok:
+        return [fallito("Generazione dei casi difficili", msg)]
+    dom = {n.split(" - ")[1]: x for n, x in _domande_xml(d / "uscita" / "casi.xml").items()}
+    manca = []
+
+    def serve(vero, che_cosa):
+        if not vero:
+            manca.append(che_cosa)
+    serve('<ol start="3"' in dom["A0"], "un elenco numerato interrotto da un codice deve riprendere dal suo numero")
+    serve('&lt;h1&gt;</span> e il titolo</strong>' in dom["A0"], "il codice nel titolo di un riquadro deve essere formattato")
+    serve(">a || b</span></td>" in dom["A0"], "la barra di `a || b` non deve dividere la cella della tabella")
+    for pos, pezzo in (("B1", "doppio = "), ("B2", "ORDER"), ("B3", "$riga")):
+        fb = re.search(r"<generalfeedback.*?</generalfeedback>", dom[pos], re.S).group(0)
+        serve("<pre" in fb and pezzo in fb and "[[codice" not in fb, "la correzione di %s deve arrivare nel feedback generale, con il codice formattato" % pos)
+    opzioni = [a.text for a in ET.fromstring(_membro(d / "uscita" / "casi.mbz", "questions.xml")).iter("answertext")]
+    serve("?eta=7&amp;note=ok" in opzioni and "&lt;p&gt;" in opzioni, "le opzioni dei menù con & o con un tag si vedrebbero male: %s" % opzioni[:4])
+    serve(re.search(r"B1 .*supera già tutti i test", msg), "un debug già giusto in partenza (B1) deve essere segnalato")
+    serve(re.search(r"ordine non unico.*: B2\.", msg), "una query con pari merito (B2) deve essere segnalata")
+    serve(re.search(r"B3 .*non termina", msg), "un ciclo infinito nel codice di partenza (B3) deve essere detto, non far fallire lo script")
+
+    def ripeti(righe):
+        righe[2]["pos"] = righe[1]["pos"]
+    ok, msg = _produci(*(lambda c: (c, c / "uscita"))(_casi(ripeti)))
+    serve(not ok and "posizione A1 usata da 2 righe" in msg, "due righe con la stessa posizione devono fermare la generazione")
+
+    def vecchia(righe):
+        righe[2]["tipologia"] = "libero_html"
+    ok, msg = _produci(*(lambda c: (c, c / "uscita"))(_casi(vecchia)))
+    serve(not ok and "tolta dal plugin" in msg, "una tipologia tolta dal plugin deve dire che cosa usare al suo posto")
+    sys.path.insert(0, str(SKILL / "materiali-moodle" / "scripts"))
+    from da_dashboard import DISCLAIMER_PHP
+    for f in ("SKILL.md", "references/esempio-sqlite.md"):
+        serve(DISCLAIMER_PHP in (SKILL / "domande-php-mysqli-mock" / f).read_text(encoding="utf-8"),
+              "il riquadro «N.B. questa è una simulazione» in %s deve essere quello di da_dashboard.py" % f)
+    return ["Produzione, casi difficili: %s.\n%s" % (m, CORREGGI) for m in manca]
+
+
+def _modifica_in_moodle(mbz, nuovo, cambi):
+    """Una copia del backup in cui alcune domande hanno una versione 2, come dopo una modifica in Moodle.
+    cambi: [(posizione, elemento, testo, testo nuovo)]."""
+    with tarfile.open(mbz) as t:
+        membri = [(m, t.extractfile(m).read() if m.isfile() else None) for m in t.getmembers()]
+    radice, toccate = None, set()
+    for m, dati in membri:
+        if m.name == "questions.xml":
+            radice = ET.fromstring(dati)
+    for voce in radice.iter("question_bank_entry"):
+        contenitore = voce.find("question_version")
+        prima = contenitore.find("question_versions")
+        q = prima.find("questions/question")
+        for pos, elemento, a, b in cambi:
+            if q.findtext("parent") != "0" or " - %s - " % pos not in q.findtext("name"):
+                continue
+            if q.get("id") not in toccate:
+                toccate.add(q.get("id"))
+                v2 = copy.deepcopy(prima)
+                v2.set("id", "777" + prima.get("id"))
+                v2.find("version").text = "2"
+                v2.find("questions/question").set("id", "777" + q.get("id"))
+                contenitore.append(v2)
+            x = next(e for e in contenitore.findall("question_versions")[1].iter(elemento) if a in (e.text or ""))
+            x.text = x.text.replace(a, b, 1)
+    with tarfile.open(nuovo, "w:gz") as t:
+        for m, dati in membri:
+            if m.name == "questions.xml":
+                dati = ET.tostring(radice, encoding="utf-8", xml_declaration=True)
+            elif m.name == "files.xml":              # i file allegati valgono anche per la versione nuova
+                r = ET.fromstring(dati)
+                for f in list(r):
+                    if f.findtext("itemid") in toccate:
+                        g = copy.deepcopy(f)
+                        g.set("id", "777" + f.get("id"))
+                        g.find("itemid").text = "777" + f.findtext("itemid")
+                        r.append(g)
+                dati = ET.tostring(r, encoding="utf-8", xml_declaration=True)
+            m.size = len(dati or b"")
+            t.addfile(m, io.BytesIO(dati) if dati is not None else None)
+
+
+def controllo_giro_completo():
+    """Un backup importato e rigenerato dà le stesse domande; il confronto con la dashboard non segnala differenze che non
+    ci sono e, dopo una modifica in Moodle, propone di cambiare solo le righe modificate."""
+    d, manca = _casi(), []
+    ok, msg = _produci(d, d / "uscita")
+    if not ok:
+        return [fallito("Generazione dei casi difficili", msg)]
+    mbz = d / "uscita" / "casi.mbz"
+    ok, msg = lancia("materiali-moodle", "importa_mbz.py", mbz, d / "imp", "--id=casi")
+    if not ok:
+        return [fallito("Importazione dei casi difficili", msg)]
+    ok, msg = lancia("materiali-moodle", "genera_quiz.py", d / "imp", "casi", d / "di-nuovo", "--nome=casi", "--immagini=%s" % (d / "imp" / "immagini"))
+    if not ok:
+        return [fallito("Rigenerazione dei casi difficili importati", msg)]
+    prima, dopo = _domande_xml(d / "uscita" / "casi.xml"), _domande_xml(d / "di-nuovo" / "casi.xml")
+    diverse = [n for n in prima if prima[n] != dopo.get(n)]
+    if diverse:
+        n = diverse[0]
+        righe = [(a, b) for a, b in zip(prima[n].split("\n"), dopo.get(n, "").split("\n")) if a != b][:1] or [("", "domanda mancante")]
+        manca.append("importando e rigenerando cambiano: %s. Prima differenza:\n      %s\n      %s" % (", ".join(diverse), righe[0][0][:300], righe[0][1][:300]))
+    ok, msg = lancia("materiali-moodle", "importa_mbz.py", mbz, d / "conf", "--confronta=%s" % d, "--id=casi")
+    if not ok or "6 uguali, modificate in Moodle: nessuna; diverse: nessuna" not in msg:
+        manca.append("il confronto con un backup appena generato deve dire tutto uguale: %s" % msg.strip()[-300:])
+    _modifica_in_moodle(mbz, d / "cambiato.mbz", [("A0", "questiontext", "Salvate.", "Salvate con Ctrl+S."), ("B2", "answer", "ORDER BY Anno", "ORDER BY Anno, Titolo")])
+    ok, msg = lancia("materiali-moodle", "importa_mbz.py", d / "cambiato.mbz", d / "conf2", "--confronta=%s" % d, "--id=casi")
+    if not ok or "modificate in Moodle: A0, B2; diverse: nessuna" not in msg:
+        manca.append("il confronto deve trovare le due domande modificate in Moodle: %s" % msg.strip()[-300:])
+    else:
+        r = leggi(DATI / "casi-produzione.json")["righe"]
+        attesi = {"r01": {"traccia": r[0]["traccia"].replace("Salvate.", "Salvate con Ctrl+S.")},
+                  "r05": {"coderunner": r[4]["coderunner"].replace("ORDER BY Anno", "ORDER BY Anno, Titolo")}}
+        avuti = {f.stem: leggi(f)["campi"] for f in (d / "conf2" / "aggiornamenti").glob("*.json")}
+        if avuti != attesi:
+            manca.append("gli aggiornamenti dopo una modifica in Moodle devono toccare solo le righe cambiate: %s" % json.dumps(avuti, ensure_ascii=False)[:600])
+    return ["Giro completo: %s\n%s" % (m, CORREGGI) for m in manca]
 
 
 def controllo_pdp():

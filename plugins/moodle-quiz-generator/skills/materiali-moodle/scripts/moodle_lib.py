@@ -254,6 +254,15 @@ _KW_LETTURA = {
             "TABLE", "AND", "OR", "LIKE", "BETWEEN", "LIMIT", "DISTINCT", "LEFT", "INNER"},
 }
 _OPERATORI = "=+-*/<>,!&|%"
+_LETTERA_DI = {v: k for k, v in SOSIA.items()}
+
+
+def togli_sosia(testo):
+    """Il contrario di rendi_non_eseguibile: rimette le lettere vere e toglie gli spazi a larghezza zero. Si usa solo sul
+    testo di un blocco di codice (importazione di un backup)."""
+    return "".join(_LETTERA_DI.get(c, c) for c in testo.replace(SPAZIO_ZERO, ""))
+
+
 # colori degli span in cui non si tocca niente (stringhe, commenti, numeri, variabili PHP)
 _COLORI_INTOCCABILI = {COLORI["string"], COLORI["comment"], COLORI["number"], COLORI["var"]}
 
@@ -548,6 +557,10 @@ def controlla_cloze(html):
         if e_menu and re.search(r"<[A-Za-z/!]", risposte):
             errori.append("%s: '<' seguito da una lettera in un'opzione: verrebbe letto "
                           "come un tag. Nei menù scrivi &lt;" % etichetta)
+        elif e_menu and re.search(r"&lt;[A-Za-z/!]", risposte):
+            avvisi.append("%s: un tag in un'opzione di menù: dal backup .mbz si vede, ma importando l'XML, o salvando di "
+                          "nuovo la domanda in Moodle, l'opzione resta vuota. Se si può, scrivi il nome del tag senza < >"
+                          % etichetta)
         elif not e_menu and re.search(r"<[A-Za-z/!]", risposte):
             errori.append("%s: risposta che contiene un tag: l'editor la leggerebbe come "
                           "HTML. Metti il campo sul solo nome (es. &lt;{1:SHORTANSWER:=form}&gt;)"
@@ -614,6 +627,29 @@ def controlla_html(html, tipo):
     if tipo != "cloze" and "\\/" in html:
         avvisi.append("barra rovesciata davanti a /: probabilmente un residuo di escaping")
     return errori, avvisi
+
+
+# ------------------------------------------------- codice di partenza delle domande CodeRunner
+
+PARTENZA_GIUSTA = ("ATTENZIONE  %s: il codice di partenza supera già tutti i test: lo studente non ha niente da correggere. "
+                   "Controlla gli errori del codice, o scegli dati che li facciano vedere.")
+
+
+def prima_differenza(ottenuto, atteso, tollerante=False):
+    """Che cosa vede lo studente eseguendo il codice di partenza: la prima riga diversa da quella attesa, None se
+    l'output è già quello giusto. tollerante: ignora maiuscole e spazi (NearEqualityGrader)."""
+    pari = (lambda r: re.sub(r"\s+", " ", r).strip().lower()) if tollerante else str.rstrip
+    a, b = (ottenuto or "").strip().split("\n"), (atteso or "").strip().split("\n")
+    for n in range(max(len(a), len(b))):
+        x = a[n] if n < len(a) else None
+        y = b[n] if n < len(b) else None
+        if x is None:
+            return "l'output si ferma dopo %d righe: manca «%s»" % (n, y) if a != [""] else "nessun output"
+        if y is None:
+            return "una riga in più: «%s»" % x
+        if pari(x) != pari(y):
+            return "«%s»" % x if n == 0 else "riga %d: «%s» invece di «%s»" % (n + 1, x, y)
+    return None
 
 
 # ------------------------------------------------------------- scrittura XML

@@ -184,6 +184,10 @@ def main():
         errori += ["%s: %s" % (nome, x) for x in e]
         for x in a:
             avvisa(x)
+        if d.campi.get("generalfeedback"):
+            d.campi["generalfeedback"] = ml.espandi_codice(d.campi["generalfeedback"])
+            errori += ["%s: feedback generale: %s" % (nome, x)
+                       for x in ml.controlla_html(d.campi["generalfeedback"], "description")[0]]
         if d.tipo == "gapfiller":
             d.risposte = d.campi["answer"].split("\n")
             if d.opzioni["test_prima"] == "1":
@@ -241,10 +245,18 @@ def main():
             avvisa("tutti i test hanno lo stesso output: non distinguono una soluzione giusta da una "
                    "che stampa sempre la stessa cosa")
         if d.tipo == "prompt" and d.campi.get("preload", "").strip():
-            r = esegui_test(d, d.test[0], codice_risposta=d.campi["preload"])
-            primo = (r["errore"] or ("non termina" if r["timeout"] else None)
-                     or (r["output"].strip().splitlines() or ["(nessun output)"])[0])
-            print("PRELOAD %s: con il codice di partenza e il primo test lo studente vede: %s" % (nome, primo))
+            primo = None
+            for n, t in enumerate(d.test, 1):       # il primo test che il codice di partenza non supera
+                if t["atteso"] is None:
+                    continue
+                r = esegui_test(d, t, codice_risposta=d.campi["preload"])
+                primo = (r["errore"] or ("non termina" if r["timeout"] else None)
+                         or ml.prima_differenza(r["output"], t["atteso"], tollerante=True))
+                if primo:
+                    print("PRELOAD %s: con il codice di partenza, nel test %d, lo studente vede: %s" % (nome, n, primo))
+                    break
+            if primo is None and uscite:
+                print(ml.PARTENZA_GIUSTA % nome)
         if d.categoria != cat:
             if d.categoria:
                 pezzi.append(ml.xml_categoria(d.categoria))

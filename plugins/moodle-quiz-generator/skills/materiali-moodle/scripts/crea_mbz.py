@@ -7,7 +7,7 @@ Uso:
 DOMANDE.xml        Moodle XML prodotto da crea_xml.py (le domande con il loro contenuto)
 IMPAGINAZIONE.json impostazioni del quiz e distribuzione di domande su sezioni e pagine
 
-Il formato dell'impaginazione è in references/formato-impaginazione.md. In breve:
+L'impaginazione la scrive da_dashboard.py. Formato:
 
 {
   "nome": "Prova quiz",
@@ -127,6 +127,13 @@ def f7(x):
 
 def x(testo):
     return escape(testo or "")
+
+
+def testo_menu(t):
+    """Il testo di un'opzione di un menù Cloze come va salvato. Moodle lo mette così com'è dentro <option>: un tag scritto
+    con < e > veri sparirebbe e «&note=» diventerebbe «¬e=». Quindi: entità sciolte (solo quelle con il punto e virgola,
+    come fa Moodle), poi < > & di nuovo scritti come entità."""
+    return html.escape(re.sub(r"&(?:#\d+|#x[0-9a-fA-F]+|\w+);", lambda m: html.unescape(m.group(0)), t), quote=False)
 
 
 def testo_di(el, tag):
@@ -584,8 +591,7 @@ class Banca:
 """)
             qtype = "numerical"
         elif tipo in mc:
-            # Moodle decodifica le entità nelle opzioni dei menù (verificato sul backup «Quiz 2»)
-            risp = "".join(self._risposta(html.unescape(t), fr, fb, 1)[1] for fr, t, fb in opzioni)
+            risp = "".join(self._risposta(testo_menu(t), fr, fb, 1)[1] for fr, t, fb in opzioni)
             layout = 1 if tipo in ("MULTICHOICE_V", "MCV", "MULTICHOICE_VS", "MCVS") else (
                 2 if tipo in ("MULTICHOICE_H", "MCH", "MULTICHOICE_HS", "MCHS") else 0)
             shuffle = tipo.endswith("S")
@@ -761,6 +767,11 @@ def main():
     # deposito, i quiz successivi con la stessa categoria la ritrovano lì (impaginazione: "banca")
     stamp_cat = (B.get("categoria_stamp") or L.get("categoria_stamp")
                  or "generato.mbz+c+" + hashlib.sha1(categoria.encode("utf-8")).hexdigest()[:20])
+    # il quiz ritrova le domande per nome: con due nomi uguali una delle due non comparirebbe
+    visti = [testo_di(q, "name") for _, q in domande]
+    doppi = sorted({n for n in visti if visti.count(n) > 1})
+    if doppi:
+        raise SystemExit("ERRORE: nome di domanda ripetuto nell'XML: %s" % ", ".join("«%s»" % n for n in doppi))
     for tipo, q in domande:
         banca.aggiungi(tipo, q)
 

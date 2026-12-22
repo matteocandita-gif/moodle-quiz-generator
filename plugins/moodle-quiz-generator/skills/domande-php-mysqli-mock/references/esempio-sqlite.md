@@ -1,4 +1,4 @@
-# Esempio completo con il prototipo sqlite: scrittura completa (SELECT con form)
+# Esempio completo: scrittura completa (SELECT con form)
 
 La domanda «L5 - C8 - Scrivere: le presentazioni» nella versione per `php_mysqli_sqlite`: database dichiarato nella specifica e allegato, campo Test corto (output normalizzato, dati del form, `configure`), una descrizione per ogni test, output attesi calcolati con `prova_query.py`. È il modello per le domande nuove.
 
@@ -37,7 +37,7 @@ L5 - C8 - Scrivere: le presentazioni
 === options
 answerboxlines: 30
 === note
-Scrittura completa, prototipo php_mysqli_sqlite: la query dello studente viene eseguita sul database allegato
+Scrittura completa: la query dello studente viene eseguita sul database allegato
 dblibreria.db (tabella Presentazioni, 12 righe), quindi qualsiasi query equivalente funziona. Output normalizzato.
 Tutti i test usano lo stesso database e cambiano solo i dati del form. Con > invece di >= mancano le presentazioni
 con i posti uguali al minimo (decisivo nel test 4, nascosto); senza ORDER BY le righe escono nell'ordine di inserimento.
@@ -68,8 +68,8 @@ con i posti uguali al minimo (decisivo nel test 4, nascosto); senza ORDER BY le 
 <p>Il correttore confronta l'output della tua pagina con quello atteso: tag e testi devono essere <strong>esattamente</strong> questi (anche <span style="font-family: monospace;">&lt;table&gt;</span> senza attributi), mentre spazi e a capo non contano. Se compare un errore della query, stampala con <span style="font-family: monospace;">echo $query;</span> e controllala.</p>
 <div style="background-color: #f9cb9c; border-left: 5px solid #e69138; padding: 12px 16px; border-radius: 4px; margin: 0 0 16px;">
 <p style="margin: 0 0 6px; color: #783f04;"><strong>N.B. questa è una simulazione</strong></p>
-<p style="margin: 0 0 6px;">Il tuo codice PHP viene eseguito davvero, e anche le query: ma il database non è MySQL, è <strong>SQLite</strong>, un DBMS più semplice che usa quasi lo stesso SQL. Per questo i messaggi di errore sono quelli di SQLite, in inglese e diversi da quelli che vedresti con XAMPP (per esempio <span style="font-family: monospace;">no such table: Libro</span> invece di <span style="font-family: monospace;">Table 'dblibreria.Libro' doesn't exist</span>).</p>
-<p style="margin: 0;">Anche qualche risultato è diverso: i prezzi compaiono come 12 e 9.5 invece di 12.00 e 9.50, e i testi confrontati con = distinguono le maiuscole. Il codice corretto funziona allo stesso modo anche con XAMPP.</p>
+<p style="margin: 0 0 6px;">Il tuo codice PHP viene eseguito davvero, ma dietro non c'è un database MySQL permanente: c'è un database di prova, che non conserva le modifiche. A ogni prova riparte sempre dagli stessi dati. Il comportamento e i messaggi d'errore possono essere diversi da quelli di un vero database MySQL.</p>
+<p style="margin: 0;">Per realizzare davvero le pagine occorre usare XAMPP con un vero database MySQL.</p>
 </div>
 === answer
 <?php

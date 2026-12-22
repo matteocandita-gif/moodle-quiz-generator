@@ -7,11 +7,7 @@ description: "Crea domande CodeRunner PHP con database simulato per gli esercizi
 
 **Lingua.** Rispondi all'utente sempre in italiano, anche quando il messaggio che avvia la skill o il comando è in inglese: quando si sceglie un comando o una skill dal menù senza scrivere nulla, l'app aggiunge da sola una frase in inglese.
 
-Il prototipo `php_mysqli_sqlite`, installato nel Moodle dell'utente, esegue il PHP dello studente su Jobe con una **facciata di mysqli**: funzioni, classi, controllo di server, utente, password e nome del database.
-
-| Prototipo | Le query | Quando |
-|---|---|---|
-| `php_mysqli_sqlite` | **eseguite davvero** su SQLite (il client `sqlite3` di Jobe, lo stesso delle domande SQL), sul database allegato alla domanda; errori di SQLite così come escono | **tutte le domande nuove**, salvo richiesta diversa |
+Il prototipo `php_mysqli_sqlite`, installato nel Moodle dell'utente, esegue il PHP dello studente su Jobe con una **facciata di mysqli**: funzioni, classi, controllo di server, utente, password e nome del database. Le query sono **eseguite davvero** su SQLite (il client `sqlite3` di Jobe, lo stesso delle domande SQL), sul database allegato alla domanda, e gli errori sono quelli di SQLite così come escono.
 
 L'XML non si scrive a mano: si scrive un file di specifica in testo semplice, con il codice leggibile, e `scripts/crea_xml.py` lo trasforma nell'XML con la stessa struttura che Moodle esporta, costruendo e allegando i database.
 
@@ -34,15 +30,15 @@ Leggili quando servono:
 
 | File | Leggilo quando |
 |---|---|
-| `references/prototipo-sqlite.md` | **sempre** per il prototipo sqlite: database allegato, `configure`, che cosa vede lo studente, messaggi di errore verificati, test, calcolo degli output |
-| `references/compatibilita.md` | **sempre** prima di scrivere il database, le consegne e le soluzioni sqlite: differenze tra MySQL e SQLite, AUTO_INCREMENT |
+| `references/prototipo-sqlite.md` | **sempre**: database allegato, `configure`, che cosa vede lo studente, messaggi di errore verificati, test, calcolo degli output |
+| `references/compatibilita.md` | **sempre** prima di scrivere il database, le consegne e le soluzioni: differenze tra MySQL e SQLite, AUTO_INCREMENT |
 | `references/formato-xml.md` | **sempre** prima di scrivere la specifica: sezioni, opzioni, script |
-| `references/stile-html.md` | per il testo della domanda: stile di materiali-moodle (il disclaimer da usare è quello della sezione «Il disclaimer della simulazione» qui sotto) |
-| `references/esempio-sqlite.md` | modello di domanda nuova (scrittura completa, prototipo sqlite); il disclaimer da usare però è quello di questa pagina |
+| `references/stile-html.md` | per il testo della domanda: copia dello stile di `materiali-moodle` |
+| `references/esempio-sqlite.md` | modello di domanda nuova (scrittura completa) |
 | `references/fakedb-api.md` | la facciata FakeDB: mappa delle query `queries` (chiavi regex, formati dei risultati), funzioni per lo studente e per i test, e lo schema dell'**output normalizzato** |
 | `references/errori-mariadb.md` | debugging in cui serve un messaggio di MySQL forzato con la mappa `queries`: i messaggi da far comparire |
 
-In `assets/` ci sono il template del prototipo e il suo XML da importare (`PROTOTYPE_php_mysqli_sqlite.xml`). Il vecchio prototipo `php_mysqli_mock` (mappa delle query) è stato tolto dal plugin nella 0.15.0: le domande che lo usano restano in Moodle, ma non si generano più. La versione installata su Moodle potrebbe essere stata modificata dall'utente: se il comportamento descritto diverge, vale il suo.
+In `assets/` ci sono il template del prototipo e il suo XML da importare (`PROTOTYPE_php_mysqli_sqlite.xml`). La versione installata su Moodle potrebbe essere stata modificata dall'utente: se il comportamento descritto diverge, vale il suo.
 
 ## Prima di scrivere
 
@@ -72,32 +68,32 @@ Il codice che lo studente vede deve somigliare a quello delle lezioni. Salvo ind
 - stile procedurale con le **cinque fasi commentate**: `// 1. Connessione`, `// 2. Scrittura della query`, `// 3. Esecuzione`, `// 4. Chiusura`, `// 5. Elaborazione`;
 - `or die` con i messaggi `"Connessione non riuscita: " . mysqli_connect_error()`, `"Errore nella query: " . mysqli_error($connessione)`, `"Errore nell'inserimento: " . mysqli_error($connessione)`;
 - `while ($riga = mysqli_fetch_array($risultato))` e controllo `mysqli_num_rows($risultato) == 0`;
-- **variabili sempre integrate nelle stringhe** tra virgolette doppie, mai concatenate con il punto, nelle query come negli `echo`: `$query = "SELECT Titolo FROM Libri WHERE Genere = '$genere' ORDER BY Titolo";`, `"VALUES ($matricola, '$nome', '$cognome')"`, `echo "<li>$riga[Titolo] ($riga[AnnoPubblicazione])</li>\n";` (dentro la stringa la chiave dell'array va senza apici); apici intorno ai testi nelle query, numeri senza. Il punto resta solo dove c'è una chiamata di funzione, come nei messaggi di `or die`. Gli esempi dei file in `references/` usano ancora la concatenazione: vale questa regola. È la regola del codice che scriviamo noi (soluzioni, codice di partenza, esempi, testi), non una regola per lo studente: la concatenazione con il punto è corretta, quindi nella sua risposta non è mai un errore, non è un errore da inserire nei debug né un distrattore, e la traccia non la vieta;
+- **variabili sempre integrate nelle stringhe** tra virgolette doppie, mai concatenate con il punto, nelle query come negli `echo`: `$query = "SELECT Titolo FROM Libri WHERE Genere = '$genere' ORDER BY Titolo";`, `"VALUES ($matricola, '$nome', '$cognome')"`, `echo "<li>$riga[Titolo] ($riga[AnnoPubblicazione])</li>\n";` (dentro la stringa la chiave dell'array va senza apici); apici intorno ai testi nelle query, numeri senza. Il punto resta solo dove c'è una chiamata di funzione, come nei messaggi di `or die`. È la regola del codice che scriviamo noi (soluzioni, codice di partenza, esempi, testi), non una regola per lo studente: la concatenazione con il punto è corretta, quindi nella sua risposta non è mai un errore, non è un errore da inserire nei debug né un distrattore, e la traccia non la vieta;
 - `mysqli_insert_id` dopo `mysqli_query` e prima di `mysqli_close`;
 - ogni `echo` che produce una riga termina con `"\n"` nel codice dato allo studente.
 
-## Il database (prototipo sqlite)
+## Il database
 
-- Dichiaralo nella specifica con `=== database dblibreria`, in SQL che SQLite accetta (`compatibilita.md`): lo script costruisce `dblibreria.db` e lo allega a ogni domanda sqlite. Lo stesso database può servire più domande della stessa lezione.
+- Dichiaralo nella specifica con `=== database dblibreria`, in SQL che SQLite accetta (`compatibilita.md`): lo script costruisce `dblibreria.db` e lo allega alle domande che lo usano. Lo stesso database può servire più domande della stessa lezione.
 - Rendilo **abbastanza ricco** perché i test diano risultati diversi variando solo i dati del form, e perché gli errori silenziosi si vedano: valori esattamente sulla soglia, righe inserite in un ordine diverso da quello richiesto.
 - Chiavi automatiche: `Id INTEGER PRIMARY KEY AUTOINCREMENT`; per far partire gli Id da un numero, inserisci una riga con quell'Id.
 - Dati diversi per un singolo test: `'schema' => "DELETE …; INSERT …;"` nel `configure`, eseguito dopo la copia del file.
 
 ## Il disclaimer della simulazione
 
-Ogni domanda ha il disclaimer come **ultimo elemento** del testo, copiato senza modifiche (`crea_xml.py` controlla che ci sia il titolo «N.B. questa è una simulazione»). Per il prototipo `php_mysqli_sqlite` vale questo, che sostituisce quello di `references/stile-html.md` e di `references/esempio-sqlite.md` (lo stesso testo lo aggiunge `da_dashboard.py` di `materiali-moodle` alle domande della dashboard):
+Ogni domanda ha il disclaimer come **ultimo elemento** del testo, copiato senza modifiche (`crea_xml.py` controlla che ci sia il titolo «N.B. questa è una simulazione»). Alle domande della dashboard lo aggiunge `da_dashboard.py` di `materiali-moodle`:
 
 ```html
 <div style="background-color: #f9cb9c; border-left: 5px solid #e69138; padding: 12px 16px; border-radius: 4px; margin: 0 0 16px;">
 <p style="margin: 0 0 6px; color: #783f04;"><strong>N.B. questa è una simulazione</strong></p>
-<p style="margin: 0 0 6px;">Il tuo codice PHP viene eseguito, ma dietro non c'è un database MySQL permanente: c'è un database di prova, che non conserva le modifiche. A ogni prova riparte sempre dagli stessi dati. Il comportamento e i messaggi d'errore possono essere diversi da quelli di un vero database MySQL.</p>
+<p style="margin: 0 0 6px;">Il tuo codice PHP viene eseguito davvero, ma dietro non c'è un database MySQL permanente: c'è un database di prova, che non conserva le modifiche. A ogni prova riparte sempre dagli stessi dati. Il comportamento e i messaggi d'errore possono essere diversi da quelli di un vero database MySQL.</p>
 <p style="margin: 0;">Per realizzare davvero le pagine occorre usare XAMPP con un vero database MySQL.</p>
 </div>
 ```
 
 ## Formato di consegna
 
-1. Scrivi il **file di specifica** (`references/formato-xml.md`), partendo da `references/esempio-sqlite.md`. Per ogni domanda: `name` nella numerazione dell'utente (`L5 - C8 - Scrivere: le presentazioni`), `note` per il docente, `questiontext` in HTML con il disclaimer del prototipo come ultimo elemento (sezione precedente), `preload`, `answer`, test con `descrizione` e output atteso.
+1. Scrivi il **file di specifica** (`references/formato-xml.md`), partendo da `references/esempio-sqlite.md`. Per ogni domanda: `name` nella numerazione dell'utente (`L5 - C8 - Scrivere: le presentazioni`), `note` per il docente, `questiontext` in HTML con il disclaimer del prototipo come ultimo elemento (sezione precedente), `preload`, `answer`, test con `descrizione` e output atteso; in `generalfeedback` la correzione che lo studente legge dopo (errori spiegati, soluzione).
 2. Calcola le righe degli output attesi con `python3 scripts/prova_query.py specifica.txt dblibreria "SELECT …"` e ricostruisci l'HTML intorno dalla soluzione.
 3. Lancia `python3 scripts/crea_xml.py specifica.txt NOME.xml --verifica` e correggi finché non passa.
 4. Consegna l'XML all'utente come file (e la specifica, se l'utente vuole rivederla). Nel messaggio in chat: le **note per il docente** (errori inseriti con il messaggio che li rivela, varianti e casi limite dei test), il promemoria di aprire la domanda importata e salvarla con *Validate on save*, ciò che non hai potuto verificare.
@@ -108,7 +104,7 @@ Se l'utente vuole il codice da incollare a mano invece dell'XML, consegna gli st
 
 ### Debugging con messaggi
 
-Lo studente trova la pagina con 3 (al massimo 4) errori di categorie diverse, che la **fermano** con un messaggio: lo legge, capisce in quale fase si è fermata, corregge, riprova. Gli errori emergono **uno alla volta** e ognuno è legato a un concetto della lezione (nomi di tabelle o colonne, apici, `$_GET`/`$_POST`, variabile sbagliata, colonne e valori di una INSERT, chiave duplicata o esterna). Con il prototipo sqlite i messaggi sono quelli veri di SQLite (`prototipo-sqlite.md`, sezione 5): riportali così nelle note. Un errore senza messaggio (il `while` mancante) può affiancarli.
+Lo studente trova la pagina con 3 (al massimo 4) errori di categorie diverse, che la **fermano** con un messaggio: lo legge, capisce in quale fase si è fermata, corregge, riprova. Gli errori emergono **uno alla volta** e ognuno è legato a un concetto della lezione (nomi di tabelle o colonne, apici, `$_GET`/`$_POST`, variabile sbagliata, colonne e valori di una INSERT, chiave duplicata o esterna). I messaggi sono quelli veri di SQLite (`prototipo-sqlite.md`, sezione 5): riportali così nelle note. Un errore senza messaggio (il `while` mancante) può affiancarli.
 
 ### Debugging silenzioso
 
@@ -120,7 +116,7 @@ Lo studente scrive la pagina da uno scheletro (commenti delle cinque fasi) o da 
 
 - **Consegna precisa** su ciò che il correttore confronta: struttura HTML esatta dell'output, testo dei messaggi, colonne e ordinamento. Nomi delle variabili e stile restano liberi.
 - **Output normalizzato** in testa al campo Test (`fakedb-api.md`, «Output normalizzato»): spazi e a capo dello studente non contano; l'output atteso va scritto in forma canonica.
-- Con il prototipo sqlite qualsiasi query equivalente funziona: non servono chiavi tolleranti.
+- Qualsiasi query equivalente funziona.
 - 3 o 4 test con dati del form diversi, almeno un caso con risultato vuoto o un vincolo violato; valuta un test `HIDE` e `allornothing: 0`.
 - Per una INSERT, mostra dopo lo script l'ultima riga della tabella con `FakeDB::rows` (`prototipo-sqlite.md`, sezione 6).
 
@@ -130,14 +126,14 @@ In una sequenza, riduci le indicazioni nel testo: prima quanti errori e in quale
 
 ## Scrivere i test
 
-- Ogni test chiama `FakeDB::configure([...])` con `user`, `password`, `database`; con il prototipo sqlite il database allegato viene copiato da solo.
+- Ogni test chiama `FakeDB::configure([...])` con `user`, `password`, `database`; il database allegato viene copiato da solo.
 - I dati del form si simulano con `$_GET = [...]` o `$_POST = [...]`; le variabili di appoggio iniziano con `$__`.
 - Ogni test ha una `descrizione` breve: lo studente vede quella, non il codice del test.
 - Gli output con l'HTML della soluzione vanno controllati a mano; le righe con `prova_query.py`.
 
 ## Verifica prima di consegnare
 
-1. `crea_xml.py --verifica` controlla la specifica, l'HTML e i database; se PHP e sqlite3 ci sono, esegue la soluzione su ogni test. Dove manca il client `sqlite3` (nell'ambiente di Claude), `sqlite3_cli.py` di `materiali-moodle` (pagina della dashboard) lo sostituisce: mettilo nel PATH come comando `sqlite3`.
+1. `crea_xml.py --verifica` controlla la specifica, l'HTML e i database; se PHP e sqlite3 ci sono, esegue la soluzione su ogni test e dice che cosa vede lo studente con il codice di partenza (`PRELOAD`), o avvisa se quel codice supera già tutti i test. Dove manca il client `sqlite3` (nell'ambiente di Claude), `sqlite3_cli.py` di `materiali-moodle` (pagina della dashboard) lo sostituisce: mettilo nel PATH come comando `sqlite3`.
 2. Se non ci sono, calcola le righe con `prova_query.py` e ripercorri a mano la soluzione: formato dei numeri (12, 9.5), ordine delle righe, a capo o forma canonica, testo dei messaggi.
 3. Nel debugging, per ogni errore controlla quale messaggio produce e che gli errori emergano nell'ordine voluto.
 
@@ -145,5 +141,5 @@ Se non hai potuto eseguire il codice, dillo all'utente.
 
 ## Limiti da tenere presenti
 
-- **sqlite**: messaggi in inglese di SQLite, decimali come 12 e 9.5, confronto tra testi che distingue le maiuscole, niente funzioni di data di MySQL (`compatibilita.md`). Il disclaimer avvisa solo in generale che comportamento e messaggi possono essere diversi: se una consegna risente di una di queste differenze (prezzi citati nel testo, ricerca di un testo con maiuscole diverse, un messaggio d'errore da riconoscere), dillo nel testo della domanda.
+- Messaggi in inglese di SQLite, decimali come 12 e 9.5, confronto tra testi che distingue le maiuscole, niente funzioni di data di MySQL (`compatibilita.md`). Il disclaimer avvisa solo in generale che comportamento e messaggi possono essere diversi: se una consegna risente di una di queste differenze (prezzi citati nel testo, ricerca di un testo con maiuscole diverse, un messaggio d'errore da riconoscere), dillo nel testo della domanda.
 - Niente prepared statements, transazioni, query multiple; avvisi ed errori fatali di PHP compaiono a seconda della configurazione di Jobe e non vanno mai nell'output atteso; l'estensione mysqli non deve essere caricata su Jobe.

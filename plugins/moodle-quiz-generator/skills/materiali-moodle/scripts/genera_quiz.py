@@ -36,6 +36,8 @@ FILE.quiz.json  al posto di EXPORT e QUIZ_ID: il file del pulsante «Scarica il 
                 punti: dopo la correzione il docente ci scrive il feedback complessivo e la griglia compilata.
                 Senza la banca la verifica esce senza la domanda, con un avviso
 --senza-note    nessuna domanda delle note, anche in una verifica
+--senza-immagini  non incorpora immagini e file: il backup serve solo al confronto (importa_mbz.py --confronta),
+                non si ripristina
 
 Esegue, nella cartella dove sta (insieme agli script di materiali-moodle):
   1. da_dashboard.py            -> specifica.txt, specifica-js.txt, specifica-sql.txt, impaginazione.json
@@ -180,7 +182,10 @@ def main():
         print("== tag delle varianti")
         print(metti_tag(finale, json.load(open(ptag, encoding="utf-8"))))
     contenuto = open(finale, encoding="utf-8").read()
-    if "@@PLUGINFILE@@" in contenuto or "@@DA_CARTELLA@@" in contenuto:
+    if "--senza-immagini" in sys.argv:
+        contenuto = re.sub(r"<file [^>]*>@@DA_CARTELLA@@</file>\n?", "", contenuto)
+        open(finale, "w", encoding="utf-8").write(contenuto)
+    elif "@@PLUGINFILE@@" in contenuto or "@@DA_CARTELLA@@" in contenuto:
         if not opz.get("immagini"):
             raise SystemExit("Le tracce citano delle immagini o dei file da scaricare: indica la cartella che li "
                              "contiene con --immagini=")

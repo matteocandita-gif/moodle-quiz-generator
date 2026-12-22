@@ -43,12 +43,13 @@ Auditorium, almeno 10 posti liberi
 | Sezione | Obbligatoria | Contenuto |
 |---|---|---|
 | `category` | no | categoria di destinazione, prima della prima domanda: `Nome` diventa `$module$/top/Nome`, un percorso che inizia con `$` resta com'è. Senza, la domanda va nella categoria scelta all'importazione |
-| `database NOME` | no | SQL (accettato da SQLite) che crea e popola il database; lo script costruisce `NOME.db` e lo allega alle domande sqlite che lo usano |
+| `database NOME` | no | SQL (accettato da SQLite) che crea e popola il database; lo script costruisce `NOME.db` e lo allega alle domande che lo usano |
 | `question` | sì | apre una domanda (nessun contenuto) |
 | `name` | sì | nome della domanda |
 | `options` | no | righe `chiave: valore` (tabella sotto) |
 | `note` | no | note per il docente, non esportate |
 | `questiontext` | sì | testo HTML con il disclaimer; i blocchi `[[codice LINGUA]] … [[/codice]]` diventano il `<pre>` colorato dello stile di materiali-moodle |
+| `generalfeedback` | no | feedback generale, che lo studente legge dopo: HTML con gli stessi blocchi `[[codice]]` |
 | `preload` | no | codice precaricato; vuoto per la scrittura completa |
 | `answer` | sì | soluzione, inizia con `<?php` |
 | `test` | sì, almeno uno | codice del campo Test; `=== test HIDE` lo nasconde allo studente |
@@ -63,7 +64,6 @@ Lo script riproduce l'XML che Moodle esporta per una domanda CodeRunner con ques
 
 | Opzione | Predefinito | Significato |
 |---|---|---|
-| `prototipo` | `sqlite` | `sqlite` (php_mysqli_sqlite, query eseguite davvero): l'unico rimasto |
 | `database` | l'unico definito | quale `=== database` allegare |
 | `defaultgrade` | `1` | punteggio della domanda |
 | `penalty` | `0` | penalità per tentativo |
@@ -89,7 +89,7 @@ python3 scripts/prova_query.py specifica.txt NOME_DB "SELECT ..." [--prima "SQL 
 
 `crea_xml.py` si ferma con un elenco di problemi se manca una sezione obbligatoria, se il testo non contiene il disclaimer, se la soluzione o il preload non iniziano con `<?php`, se un test non ha l'output atteso o non chiama `FakeDB::configure`, se un database ha errori SQL, se un nome è ripetuto, o se l'HTML non rispetta lo stile (emoji, tag vietati, blocchi di codice non chiusi). Alla fine controlla che l'XML sia ben formato. `--cartella-db` salva anche i file `.db`, da aprire con DB Browser.
 
-Con `--verifica`, se PHP e il client `sqlite3` sono installati, esegue la soluzione su ogni test e confronta l'output; per ogni test mostra anche la prima riga di output del preload. Nella chat di Claude.ai non ci sono: lo script lo dice e gli output vanno controllati con `prova_query.py` e a mano.
+Con `--verifica`, se PHP e il client `sqlite3` sono installati, esegue la soluzione su ogni test e confronta l'output. Per il codice di partenza dice in quale test si ferma lo studente e che cosa vede (`PRELOAD`), o avvisa se supera già tutti i test. Se il client `sqlite3` manca, lo sostituisce `sqlite3_cli.py` di `materiali-moodle`; senza PHP gli output si controllano con `prova_query.py` e a mano.
 
 `prova_query.py` costruisce il database dalla specifica ed esegue una query, mostrando i valori come li vedrà lo studente: serve a calcolare le righe e il loro formato negli output attesi.
 

@@ -19,21 +19,24 @@ Modo «quiz nuovo» (predefinito)
                  assente o con pari merito); senza, il controllo non si fa (vale anche con --confronta)
 
 Modo «confronto con un quiz della dashboard» (--confronta=EXPORT)
-    EXPORT è l'esportazione del quiz della dashboard (su file: strumenti-dashboard.md).
+    EXPORT è l'esportazione del quiz della dashboard (su file: strumenti-dashboard.md), con impostazioni.
     Non scrive niente nella dashboard: produce USCITA/confronto.md con le differenze, posizione
     per posizione, tra la dashboard e il backup, e USCITA/aggiornamenti/<riga>.json con i soli
     campi cambiati di ogni riga (pronti per un update, da fare solo dopo l'ok dell'utente).
-    Le domande con più versioni nel backup sono quelle modificate in Moodle: per loro il
-    confronto tra la prima versione e l'ultima dice esattamente che cosa è cambiato, senza le
-    differenze dovute alla conversione.
+    Per non segnalare come differenze gli effetti della conversione, lo script rigenera il quiz dalla
+    dashboard (genera_quiz.py) e confronta i due backup convertiti nello stesso modo. Le righe che non si
+    possono rigenerare si confrontano con il testo della dashboard, e il rapporto dice quali sono.
+    Le domande con più versioni nel backup sono quelle modificate in Moodle: il confronto tra la prima
+    versione e l'ultima dice che cosa è cambiato, e l'aggiornamento cambia solo quelle righe di testo.
 
 Il quiz importato ha tipo «IMP» (importato, senza preset): la dashboard non applica le regole di
 un preset; si può sempre scegliere un tipo vero dal menù. Le impostazioni dell'.mbz (verifica o
 esercitazione) vengono dal backup (campo presetMbz), il tempo dal limite del quiz.
 
 Che cosa non torna uguale (e lo dice il rapporto, con la riga «da rivedere»):
-- immagini: la dashboard non le gestisce; nella traccia resta il segnaposto [immagine: nome] (nel riquadro
-  del risultato resta ![testo](nome), come lo scrive la dashboard);
+- immagini: nella traccia tornano come ![testo](nome) e i file vanno in USCITA/immagini (come i file da
+  scaricare); nelle opzioni, nei feedback e nella correzione la dashboard non le gestisce: resta il
+  segnaposto [immagine: nome];
 - colori e formattazioni particolari dell'editor (testo rosso, font): si perdono;
 - un a capo dentro un'opzione di risposta multipla diventa « / »;
 - nelle domande aperte il feedback generale (visibile allo studente) diventa la correzione,
@@ -48,13 +51,19 @@ import json
 import os
 import pathlib
 import re
+import shutil
 import sqlite3
+import subprocess
 import sys
 import tarfile
 import tempfile
+import urllib.parse
 import xml.etree.ElementTree as ET
 import zipfile
 from html.parser import HTMLParser
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from moodle_lib import PRE_STYLE, _dividi_opzioni, togli_sosia  # noqa: E402
 
 NULL = "$@NULL@$"
 
@@ -74,6 +83,8 @@ PREFISSI = {  # prefisso del nome -> tipologie possibili (la prima è quella pre
 }
 PAGINE = {"istruzioni", "comelavoriamo", "paginablocco"}
 NOME_RE = re.compile(r"^(?P<lez>L\d+|[A-Z][A-Z0-9]*\d[A-Z0-9]*|\d[A-Z][A-Z0-9]*) - (?P<pos>[0-9A-Z]{1,3}[a-z]?) - (?P<resto>.+)$")
+# un codice senza cifre («VHE») potrebbe essere una parola qualunque: vale solo con una posizione inconfondibile (00, T1, E2a)
+NOME_LETTERE_RE = re.compile(r"^(?P<lez>[A-Z]{2,8}) - (?P<pos>00|[A-Z]{1,2}\d{1,2}[a-z]?) - (?P<resto>.+)$")
 NORMALIZZA_INIZIO = "// ---- output normalizzato: spazi e a capo dello studente non contano ----"
 CONFIGURA_RE = re.compile(r"\n?FakeDB::configure\(\['user' => 'root', 'password' => '', 'database' => '([^']*)'\]\);\s*$")
 STRUTTURA_RE = re.compile(
@@ -157,7 +168,7 @@ def serializza(n):
     """HTML di un nodo dell'albero, per ricostruire il contenuto di un riquadro del risultato."""
     if isinstance(n, str):
         return html.escape(n, quote=False)
-    attrs = "".join(' %s="%s"' % (k, html.escape(v or "", quote=True)) for k, v in n.attrs.items())
+    attrs = "".join(' %s="%s"' % (k, html.escape(v or "", quote=False).replace('"', "&quot;")) for k, v in n.attrs.items())
     if n.tag in VUOTI:
         return "<%s%s>" % (n.tag, attrs)
     return "<%s%s>%s</%s>" % (n.tag, attrs, "".join(serializza(f) for f in n.figli), n.tag)
@@ -175,10 +186,37 @@ class Convertitore:
     """Converte l'HTML di Moodle nel Markdown semplificato della dashboard. Tiene nota di quello
     che si perde (immagini, colori, a capo nelle opzioni) per il rapporto."""
 
-    def __init__(self, campi=None):
+    def __init__(self, campi=None, nome_file=None):
         self.perdite = []
         self.immagini = []
         self.campi = campi or {}   # segnaposto Cloze {#n} -> campo originale
+        self.nome_file = nome_file or (lambda nome: nome)   # nome del file nel backup -> nome nella cartella del quiz
+        self.nella_traccia = False   # immagini e file da scaricare stanno solo nel testo della domanda
+
+    def immagine(self, n):
+        """![testo](nome.png) per un'immagine del testo della domanda, altrimenti il segnaposto [immagine: nome]."""
+        src = html.unescape(n.attrs.get("src") or "immagine")
+        nome = urllib.parse.unquote(os.path.basename(src.split("?")[0]))
+        if self.nella_traccia and src.startswith("@@PLUGINFILE@@"):
+            self.immagini.append(nome)
+            alt = re.sub(r"\s+", " ", (n.attrs.get("alt") or "").replace("[", "(").replace("]", ")")).strip()
+            return "![%s](%s)" % (alt, self.nome_file(nome))
+        self.perdi("immagini fuori dal testo della domanda o prese da un altro sito (resta il segnaposto)")
+        return "[immagine: %s]" % nome
+
+    def link(self, n, testo):
+        """[testo](file.zip) per un file da scaricare, [testo](https://…) per un sito."""
+        href = html.unescape(n.attrs.get("href") or "")
+        nudo = re.sub(r"[`*]|__", "", testo).replace("[", "(").replace("]", ")").replace("\n", " ").strip()
+        if not href or href.startswith("#") or not nudo:
+            return testo
+        if self.nella_traccia and href.startswith("@@PLUGINFILE@@"):
+            nome = urllib.parse.unquote(os.path.basename(href.split("?")[0]))
+            self.immagini.append(nome)
+            return "[%s](%s)" % (nudo, self.nome_file(nome))
+        if re.match(r"https?://[^\s()]+$", href):
+            return "[%s](%s)" % (nudo, href)
+        return testo if href in testo else "%s (%s)" % (testo, href)
 
     def perdi(self, cosa):
         if cosa not in self.perdite:
@@ -196,15 +234,12 @@ class Convertitore:
             if t == "br":
                 out.append("\n")
             elif t == "img":
-                nome = os.path.basename(html.unescape(f.attrs.get("src") or "immagine")).split("?")[0]
-                self.immagini.append(nome)
-                self.perdi("immagini (nella traccia resta il segnaposto)")
-                out.append(" [immagine: %s] " % nome)
+                out.append(" %s " % self.immagine(f))
             elif t in ("script", "style"):
                 continue
             elif monospace(f) and not in_code:
-                c = re.sub(r"\s+", " ", self.inline(f, in_code=True)).strip()
-                out.append("`%s`" % c.replace("`", "'") if c else "")
+                c = re.sub(r"\s+", " ", self.inline(f, in_code=True))
+                out.append("`%s`" % c.replace("`", "'") if c.strip() else "")
             elif t in ("strong", "b"):
                 out.append(self.avvolgi(self.inline(f, in_code), "**"))
             elif t in ("em", "i"):
@@ -212,9 +247,7 @@ class Convertitore:
             elif t == "u":
                 out.append(self.avvolgi(self.inline(f, in_code), "__"))
             elif t == "a":
-                testo = self.inline(f, in_code)
-                href = f.attrs.get("href") or ""
-                out.append(testo if not href or href in testo or href.startswith("#") else "%s (%s)" % (testo, href))
+                out.append(self.link(f, self.inline(f, in_code)))
             elif t in ("table",):
                 out.append(" " + " ".join(self.inline(c) for c in f.figli if not isinstance(c, str)) + " ")
             else:
@@ -233,6 +266,8 @@ class Convertitore:
             interno = interno.replace("**", "")
         elif m == "__":
             interno = interno.replace("__", "")
+        if m == "*" and re.fullmatch(r"\*\*[^*]+\*\*", interno):      # ***grassetto corsivo***
+            return s.replace(interno, "*" + interno + "*")
         if not re.search(r"\w", interno) or (m in ("**", "*") and "*" in interno) or \
                 (m == "__" and "__" in interno):
             return s      # il Markdown della dashboard non sa scriverlo: il testo resta senza marcatore
@@ -294,7 +329,9 @@ class Convertitore:
             return ["**%s**" % s] if s else []
         if t in ("ul", "ol"):
             voci = []
-            for i, li in enumerate([c for c in n.figli if not isinstance(c, str) and c.tag == "li"], 1):
+            inizio = n.attrs.get("start") or ""
+            for i, li in enumerate([c for c in n.figli if not isinstance(c, str) and c.tag == "li"],
+                                   int(inizio) if inizio.isdigit() else 1):
                 s = self.pulisci_paragrafo(self.inline(li)).replace("\n", " ")
                 if s:
                     voci.append(("%d. " % i if t == "ol" else "- ") + s)
@@ -347,11 +384,7 @@ class Convertitore:
             return None
         interni = [f for f in figli[1].figli if not (isinstance(f, str) and not f.strip())]
         if len(interni) == 1 and not isinstance(interni[0], str) and interni[0].tag == "img":
-            img = interni[0]
-            nome = os.path.basename(html.unescape(img.attrs.get("src") or "immagine")).split("?")[0]
-            self.immagini.append(nome)
-            self.perdi("immagini (nella traccia resta il nome del file)")
-            return ["```html risultato\n![%s](%s)\n```" % ((img.attrs.get("alt") or "").replace("]", ")"), nome)]
+            return ["```html risultato\n%s\n```" % self.immagine(interni[0])]
         corpo = "".join(serializza(f) for f in figli[1].figli).strip("\n")
         return ["```html risultato\n%s\n```" % corpo] if corpo.strip() else None
 
@@ -367,7 +400,7 @@ class Convertitore:
         if figli and not isinstance(figli[0], str) and figli[0].tag == "p":
             forte = [f for f in figli[0].figli if not isinstance(f, str)]
             if len(forte) == 1 and forte[0].tag in ("strong", "b"):
-                titolo = re.sub(r"\s+", " ", forte[0].testo()).strip()
+                titolo = re.sub(r"\s+", " ", self.inline(forte[0]).replace("**", "")).strip()
                 figli = figli[1:]
         interno = self.blocchi(_finto(figli))
         return [":::%s %s\n%s\n:::" % (colore, titolo, "\n\n".join(interno))]
@@ -385,21 +418,28 @@ class Convertitore:
         codice = "\n".join(righe)
         if not codice.strip():
             return []
-        if "\n" not in codice and len(codice) < 90 and not re.search(r"[;{}=<>()]", codice) and \
+        if "pre-wrap" in stile(n) and "break-word" in stile(n):   # ```testo: un testo da leggere per intero
+            return ["```testo\n%s\n```" % codice]
+        vero = togli_sosia(codice)
+        leggere = vero != codice      # codice reso non eseguibile dal generatore: tornano le lettere vere
+        codice_copiato, codice = codice, vero
+        nostro = stile(n) == PRE_STYLE.lower()     # un blocco scritto dal plugin è codice anche se è una riga sola
+        if not nostro and "\n" not in codice and len(codice) < 90 and not re.search(r"[;{}=<>()]", codice) and \
                 not self.campi_nel_testo(codice):
             return [codice.strip()]      # una frase dentro un <pre>: resta un paragrafo
-        lingua = indovina_lingua(codice)
-        return ["```%s\n%s\n```" % (lingua, codice)]
+        # HTML da leggere: uno spazio invisibile nel nome di ogni tag
+        lingua = "html" if "\u200b" in codice_copiato and re.search(r"</?[A-Za-z]\u200b", codice_copiato) else indovina_lingua(codice)
+        return ["```%s%s\n%s\n```" % (lingua, " leggere" if leggere else "", codice)]
 
     @staticmethod
     def campi_nel_testo(s):
-        return bool(re.search(r"\{\d*:[A-Z_]+:", s))
+        return "\ue000" in s or bool(re.search(r"\{\d*:[A-Z_]+:", s))
 
     def tabella(self, n):
         righe = []
         for tr in _cerca(n, "tr"):
             celle = [c for c in tr.figli if not isinstance(c, str) and c.tag in ("td", "th")]
-            righe.append([(self.pulisci_paragrafo(self.inline(c)).replace("\n", " ").replace("|", "/"),
+            righe.append([(barre_fuori_dal_codice(self.pulisci_paragrafo(self.inline(c)).replace("\n", " ")),
                            int(c.attrs.get("colspan") or 1), c.tag == "th") for c in celle])
         righe = [r for r in righe if any(c[0] for c in r)]
         if not righe:
@@ -419,11 +459,22 @@ class Convertitore:
             for testo, span, _ in r:
                 celle += [testo] + [""] * (span - 1)
             celle += [""] * (larg - len(celle))
-            return "| " + " | ".join(c or " " for c in celle) + " |"
-        out.append("\n".join([riga(righe[0]), "| " + " | ".join(["---"] * larg) + " |"] + [riga(r) for r in righe[1:]]))
+            return "| " + " | ".join(celle) + " |"
+        out.append("\n".join([riga(righe[0]), "|" + "---|" * larg] + [riga(r) for r in righe[1:]]))
         return out
 
+    def traccia(self, src):
+        """Il testo della domanda: qui le immagini e i file da scaricare tornano com'erano."""
+        self.nella_traccia = True
+        try:
+            return self.markdown(src)
+        finally:
+            self.nella_traccia = False
+
     def markdown(self, src):
+        return self.rimetti_campi(self._markdown(src))
+
+    def _markdown(self, src):
         src = self.metti_campi(src or "")
         bl = [b for b in self.blocchi(albero(src)) if b.strip()]
         out = []
@@ -437,17 +488,41 @@ class Convertitore:
 
     def opzione(self, src):
         """Testo di un'opzione: una riga sola."""
-        s = "\n".join(self.blocchi(albero(self.metti_campi(src or ""))))
+        s = self.rimetti_campi("\n".join(self.blocchi(albero(self.metti_campi(src or "")))))
         s = re.sub(r"```\w*\n?", "", s).strip()
         if "\n" in s:
             self.perdi("a capo dentro un'opzione (diventa « / »)")
             s = " / ".join(r for r in s.split("\n") if r.strip())
         return s
 
+    # i campi Cloze passano dalla conversione come segnaposto: letti come HTML, «&note=» diventerebbe «¬e=»
     def metti_campi(self, src):
-        if not self.campi:
-            return src
-        return re.sub(r"\{#(\d+)\}", lambda m: self.campi.get(m.group(1), m.group(0)), src)
+        return re.sub(r"\{#(\d+)\}", lambda m: "\ue000%s\ue001" % m.group(1) if m.group(1) in self.campi else m.group(0), src)
+
+    def rimetti_campi(self, testo):
+        return re.sub("\ue000(\\d+)\ue001", lambda m: campo_pulito(self.campi[m.group(1)]), testo)
+
+
+def campo_pulito(campo):
+    """Un campo Cloze come va nella traccia. L'editor di Moodle scrive le risposte con le entità (&gt;=), che in un campo a
+    risposta breve o numerico non coinciderebbero mai con quello che digita lo studente: lì tornano caratteri. Nei menù e
+    nei feedback le entità servono e restano."""
+    m = re.match(r"(\{\d*:([A-Z_]+):)([\s\S]*)\}$", campo)
+    if not m or m.group(2).startswith(("MULTI", "MC", "MR")):
+        return campo
+    sciogli = lambda t: re.sub(r"&(?:#\d+|#x[0-9a-fA-F]+|\w+);", lambda e: html.unescape(e.group(0)).replace("\xa0", " "), t)
+    opzioni = []
+    for op in _dividi_opzioni(re.sub(r"&#(\d+);", lambda e: "&#%s;" % e.group(1) if int(e.group(1)) in (38, 60, 62)
+                                     else chr(int(e.group(1))), m.group(3))):
+        k = re.search(r"(?<![\\&])#", op)
+        opzioni.append(sciogli(op[:k.start()]) + op[k.start():] if k else sciogli(op))
+    return m.group(1) + "~".join(opzioni) + "}"
+
+
+def barre_fuori_dal_codice(testo):
+    """Le barre verticali di una cella: dentro un codice in linea (`a || b`) o un campo Cloze restano, altrove dividerebbero la cella."""
+    return "".join(p if p.startswith("`") or re.match(r"\{\d*:[A-Z_]+:", p) else p.replace("|", "/")
+                   for p in re.split(r"(`[^`]+`|\{\d*:[A-Z_]+:(?:\\.|[^}\\])*\})", testo))
 
 
 def _finto(figli):
@@ -470,13 +545,19 @@ def indovina_lingua(codice):
     c = codice.strip()
     if c.startswith("<?php") or re.search(r"\$\w+\s*=|mysqli_", c):
         return "php"
-    if re.match(r"(?is)\s*(--|select|insert|update|delete|create|alter|drop)\b", c):
+    if re.match(r"(?s)\s*(--\s|(?i:select|insert\s+into|update\s+\w+\s+set|delete\s+from|create\s+table|alter\s+table|drop\s+table)\b"
+                r"|(FROM|(LEFT |INNER |RIGHT )?JOIN|WHERE|GROUP BY|HAVING|ORDER BY)\b)", c):
         return "sql"
+    if re.match(r"\s*<\w+>\s*\{", c):       # «<td> { … }»: una regola CSS con l'errore voluto delle parentesi angolari
+        return "css"
     if re.match(r"\s*<", c):
         return "html"
-    if re.search(r"\b(let|const|var|function|console\.log|prompt)\b", c):
+    if re.search(r"\b(let|const|var|function|console\.log|prompt)\b", c) or re.match(r"(if|while|for)\s*\(", c) or \
+            re.fullmatch(r"(\s*\w+(\[\w+\])?\s*(=|\+=|-=|\+\+|--)[^;<{]*;\s*)+", c):
         return "js"
-    if re.search(r"^[\w.#:\-\s,>*\[\]=\"']+\{[^}]*:[^}]*;", c, re.M):
+    if re.search(r"</?[a-zA-Z][\w-]*(\s[^<>]*)?>", re.sub(r"[^{}]+\{[^{}]*\}", "", c)):
+        return "html"
+    if re.search(r"(?m)^[^{};]+\{\s*([^{}]*;)?[^{}]*\}", c):
         return "css"
     return "semplice"
 
@@ -608,7 +689,7 @@ def opz(q, nome):
 
 def nome_parti(nome):
     """«V5R - T2a - Scrivere: titolo» -> (lezione, pos, prefisso, titolo) oppure None."""
-    m = NOME_RE.match((nome or "").strip())
+    m = NOME_RE.match((nome or "").strip()) or NOME_LETTERE_RE.match((nome or "").strip())
     if not m:
         return None
     resto = m.group("resto")
@@ -621,11 +702,41 @@ def nome_parti(nome):
     return (lez[1:] if re.match(r"L\d+$", lez) else lez), m.group("pos"), prefisso, resto.strip()
 
 
+def segni_lettura(traccia, tipologia):
+    """Il segno «leggere» dei codici non eseguibili. Nelle domande di lettura lo mette da solo da_dashboard.py: si toglie,
+    e i codici che accanto a quelli erano rimasti normali prendono «esempio», così rigenerando restano com'erano."""
+    from da_dashboard import LETTURA, LINGUE_LETTURA
+    if tipologia not in LETTURA or not re.search(r"(?m)^```\w+ leggere$", traccia):
+        return traccia
+    def segno(m):
+        if m.group(2) == " leggere":
+            return "```" + m.group(1)
+        return m.group(0) + (" esempio" if m.group(1) in LINGUE_LETTURA and not m.group(2) else "")
+    return re.sub(r"(?m)^```(\w+)( .*)?$", segno, traccia)
+
+
 class Importatore:
     def __init__(self, bk):
         self.bk = bk
         self.db = {}           # impronta -> {nome, sql, percorso}
         self.nomi_db = {}      # nome -> impronta
+        self.immagini = {}     # nome nella cartella del quiz -> percorso nel backup (immagini e file da scaricare)
+
+    def nome_file(self, q):
+        """Da nome del file nel backup a nome nella cartella del quiz: senza spazi né parentesi, che la traccia non
+        accetta, e con un numero se due domande hanno file diversi con lo stesso nome."""
+        percorsi = dict(self.bk.file("question", "questiontext", q.get("id")))
+
+        def dai(nome):
+            p = percorsi.get(nome)
+            base, est = os.path.splitext(re.sub(r"[\s()\[\]]+", "-", nome))
+            nuovo, k = base + est, 2
+            while nuovo in self.immagini and p is not None and self.immagini[nuovo] is not None and self.immagini[nuovo] != p:
+                nuovo, k = "%s-%d%s" % (base, k, est), k + 1
+            if self.immagini.get(nuovo) is None:
+                self.immagini[nuovo] = p
+            return nuovo
+        return dai
 
     # --- database allegati
     def database_di(self, q):
@@ -670,14 +781,14 @@ class Importatore:
                 sq = self.bk.domande_id.get(sid.strip())
                 if sq is not None:
                     campi_cloze[str(i)] = tx(sq, "questiontext")
-        conv = Convertitore(campi_cloze)
+        conv = Convertitore(campi_cloze, self.nome_file(q))
         avvisi = []
         testo_html = tx(q, "questiontext")
         r = {"traccia": "", "correzione": "", "coderunner": "", "tipologia": ""}
         gf = tx(q, "generalfeedback")
         if tipo == "description":
             r["tipologia"] = "paginablocco"
-            r["traccia"] = conv.markdown(testo_html)
+            r["traccia"] = conv.traccia(testo_html)
         elif tipo in ("multichoice", "truefalse", "shortanswer"):
             r.update(self.scelte(q, tipo, prefisso, conv))
             r["correzione"] = conv.markdown(gf)
@@ -685,11 +796,11 @@ class Importatore:
             r.update(self.corrispondenza(q, conv))
             r["correzione"] = conv.markdown(gf)
         elif tipo == "multianswer":
-            r["traccia"] = conv.markdown(testo_html)
-            r["tipologia"] = self.tipologia_cloze(prefisso, r["traccia"])
+            r["traccia"] = conv.traccia(testo_html)
+            r["tipologia"] = self.tipologia_cloze(prefisso, r["traccia"], bool(parti))
             r["correzione"] = conv.markdown(gf)
         elif tipo == "essay":
-            r["traccia"] = conv.markdown(testo_html)
+            r["traccia"] = conv.traccia(testo_html)
             gi = tx(opz(q, "essay"), "graderinfo")
             r["correzione"] = conv.markdown(gi)
             if testo_semplice(gf):
@@ -714,12 +825,16 @@ class Importatore:
                 # la soluzione in chiaro nel feedback la aggiunge da_dashboard.py: non è parte della correzione
                 gf = gf.split("<p><strong>Una soluzione possibile</strong></p>")[0]
             r["correzione"] = conv.markdown(gf)
+            for n_f, p_f in self.bk.file("qtype_coderunner", "datafile", q.get("id")):   # le immagini fornite di un sito
+                if not n_f.lower().endswith((".db", ".sqlite", ".sqlite3")) and self.immagini.get(n_f) is None:
+                    self.immagini[n_f] = p_f
         else:
-            r["traccia"] = conv.markdown(testo_html)
+            r["traccia"] = conv.traccia(testo_html)
             avvisi.append("tipo di domanda Moodle «%s» non previsto nella dashboard: importato solo il testo" % tipo)
+        r["traccia"] = segni_lettura(r["traccia"], r["tipologia"])
         return r, conv, avvisi
 
-    def tipologia_cloze(self, prefisso, traccia):
+    def tipologia_cloze(self, prefisso, traccia, con_nome=False):
         if prefisso:
             for t in PREFISSI.get(prefisso, []):
                 if t in ("esempio_svolto", "tracciamento", "compl_campi", "guidato"):
@@ -728,7 +843,8 @@ class Importatore:
         menu = [c for t, c in campi if t.startswith("MULTICHOICE") and not t.endswith("_S")]
         if len(menu) > 1 and len({tuple(sorted(re.sub(r"^=|#.*$", "", o) for o in c.split("~"))) for c in menu}) == 1:
             return "ordine"
-        if "```" in traccia and re.search(r"```[\s\S]*?\{\d*:[A-Z_]+:", traccia):
+        # un nome del plugin senza prefisso è già una scelta: «Completamento» cambierebbe il nome della domanda
+        if not con_nome and "```" in traccia and re.search(r"```[\s\S]*?\{\d*:[A-Z_]+:", traccia):
             return "compl_campi"
         return "cloze_testo"
 
@@ -748,8 +864,8 @@ class Importatore:
                 righe.append("(%s) %s" % ("x" if fr > 0 else " ", etichetta))
                 f = conv.opzione(fb)
                 if f:
-                    righe.append("    > " + f)
-            return {"traccia": conv.markdown(tx(q, "questiontext")) + "\n\n" + "\n".join(righe), "tipologia": "vf"}
+                    righe.append("> " + f)
+            return {"traccia": conv.traccia(tx(q, "questiontext")) + "\n\n" + "\n".join(righe), "tipologia": "vf"}
         if tipo == "shortanswer":
             righe = []
             for fr, testo, fb, _ in risposte:
@@ -762,8 +878,8 @@ class Importatore:
                     righe.append("( ) " + t)
                 f = conv.opzione(fb)
                 if f:
-                    righe.append("    > " + f)
-            return {"traccia": conv.markdown(tx(q, "questiontext")) + "\n\n" + "\n".join(righe), "tipologia": "breve"}
+                    righe.append("> " + f)
+            return {"traccia": conv.traccia(tx(q, "questiontext")) + "\n\n" + "\n".join(righe), "tipologia": "breve"}
         mc = opz(q, "multichoice")
         singola = tx(mc, "single", "1") in ("1", "true")
         giuste = [x for x in risposte if x[0] > 0]
@@ -775,7 +891,7 @@ class Importatore:
                 righe.append("(%s) %s" % (marca.strip() if marca.strip() == "x" else marca, conv.opzione(testo)))
                 f = conv.opzione(fb)
                 if f:
-                    righe.append("    > " + f)
+                    righe.append("> " + f)
         else:
             quota = 100.0 / len(giuste) if giuste else 0
             uguali_g = all(abs(x[0] - quota) < 0.01 for x in giuste)
@@ -790,9 +906,9 @@ class Importatore:
                 righe.append("[%s] %s" % (marca, conv.opzione(testo)))
                 f = conv.opzione(fb)
                 if f:
-                    righe.append("    > " + f)
+                    righe.append("> " + f)
         tip = "trova_errore" if prefisso == "Trova l'errore" else ("multipla" if singola else "crocette")
-        return {"traccia": conv.markdown(tx(q, "questiontext")) + "\n\n" + "\n".join(righe), "tipologia": tip}
+        return {"traccia": conv.traccia(tx(q, "questiontext")) + "\n\n" + "\n".join(righe), "tipologia": tip}
 
     def corrispondenza(self, q, conv):
         righe = []
@@ -800,7 +916,7 @@ class Importatore:
             sx = conv.opzione(tx(m, "questiontext"))
             dx = testo_semplice(tx(m, "answertext"))
             righe.append(("%s <-> %s" % (sx, dx)) if sx else "<-> " + dx)
-        return {"traccia": conv.markdown(tx(q, "questiontext")) + "\n\n" + "\n".join(righe), "tipologia": "corrispondenza"}
+        return {"traccia": conv.traccia(tx(q, "questiontext")) + "\n\n" + "\n".join(righe), "tipologia": "corrispondenza"}
 
     # --- CodeRunner
     def coderunner(self, q, prefisso, conv, avvisi):
@@ -1017,6 +1133,12 @@ class Importatore:
             opzioni.append("risposta: %s" % ("css" if (pagina or "stile.css").endswith(".css") else "html"))
             if tx(o, "hidecheck", "0") not in ("0", ""):
                 opzioni.append("controllo: nascosto")
+            else:
+                opzioni.append("controllo: visibile")     # sempre scritto: il predefinito cambia tra verifiche ed esercitazioni
+            righe_casella = tx(o, "answerboxlines")
+            if righe_casella.isdigit() and 2 <= int(righe_casella) <= 60 and \
+                    righe_casella != ("8" if opzioni[0].endswith("css") else "12"):
+                opzioni.append("righe: %s" % righe_casella)
             sez.append(("options", "\n".join(opzioni)))
             if preload.strip():
                 sez.append(("preload", preload.strip("\n")))
@@ -1089,7 +1211,7 @@ class Importatore:
                         sez.append((k, t[k].strip("\n")))
             tip = "query" if "sql" in tl else ""
         cr = "\n".join("=== %s\n%s" % (n, c) for n, c in sez)
-        return {"traccia": conv.markdown(testo), "coderunner": cr, "tipologia": tip}
+        return {"traccia": conv.traccia(testo), "coderunner": cr, "tipologia": tip}
 
     @staticmethod
     def tipologia_cr_sql(prefisso, answer, preload):
@@ -1172,6 +1294,7 @@ def slot_del_quiz(bk, qz):
 
 
 def importa(bk, cartella_quiz, qz, qid=None):
+    from da_dashboard import nome_moodle
     imp = Importatore(bk)
     nome_quiz = tx(qz, "name")
     slot = slot_del_quiz(bk, qz)
@@ -1206,6 +1329,8 @@ def importa(bk, cartella_quiz, qz, qid=None):
     cat = next((cat_di.get(id(d["usata"][1]), "") for s in slot for d in s["domande"]), "")
     m = re.match(r"^(?:Lezione\s+\S+\s+-\s+|[A-Z][A-Z0-9]*\d[A-Z0-9]*\s+-\s+|\d[A-Z][A-Z0-9]*\s+-\s+|\d+\s*-\s*)(.+)$", cat)
     argomento = m.group(1) if m else (cat or nome_quiz)
+    if lezione and argomento.startswith(lezione + " - "):
+        argomento = argomento[len(lezione) + 3:]
 
     righe, rapporto, n = [], [], 0
     lettere, sezioni_viste = {}, []
@@ -1234,6 +1359,9 @@ def importa(bk, cartella_quiz, qz, qid=None):
                     campi["tipologia"] = "istruzioni" if verifica else "comelavoriamo"
             if parti and convenzione:
                 pos, titolo = parti[1], parti[3]
+                # un prefisso diverso da quello della tipologia («Ripasso: …» in una pagina) resta nel titolo, se no il nome cambia
+                if parti[2] and not nome_moodle({"tipoQuiz": "IMP"}, dict(campi, titolo=titolo)).endswith(" - %s: %s" % (parti[2], titolo)):
+                    titolo = "%s: %s" % (parti[2], titolo)
             else:
                 lett = lettere[s["sezione"]]
                 k = contatori.get(lett, 0)
@@ -1513,6 +1641,8 @@ def norm_campo(campo, v):
         except ValueError:
             return str(v)
     s = str(v).replace("\r", "")
+    if campo == "titolo":
+        s = re.sub(r"^(?:Ripasso|Spiegazione|Teoria): ", "", s.strip())      # nella dashboard può venire dal tipo di quiz
     if campo == "coderunner":
         # gli output attesi non stanno nella dashboard (li calcola la parte 2): non contano
         s = re.sub(r"=== expected\n[\s\S]*?(?=\n=== |\Z)", "", s)
@@ -1524,7 +1654,11 @@ def norm_campo(campo, v):
         if sito:
             s = "\n".join([p.strip("\n") for p in parti if p not in sito and p.strip()] + sorted(p.strip("\n") for p in sito))
     s = "\n".join(r.rstrip() for r in s.split("\n"))
-    s = re.sub(r"```\w*", "```", s)            # la lingua del blocco di codice non torna dal backup
+    s = re.sub(r"(?m)^```(?!.*\b(?:anteprima|risultato)\b).*$", "```", s)   # la lingua del blocco di codice non torna dal backup
+    s = re.sub(r"(?m)^\s+> ", "> ", s)         # il rientro dei feedback non conta
+    s = re.sub(r"(?m)^\s*\|[\s:|-]+\|\s*$", lambda m: "|" + "---|" * (m.group(0).count("|") - 1), s)   # riga sotto l'intestazione
+    s = re.sub(r"(?m)^\|.*\|$", lambda m: re.sub(r"\s*\|\s*", "|", m.group(0)), s)   # spazi delle celle
+    s = re.sub(r"\n*(\n```)", r"\1", s) if campo != "coderunner" else s    # riga vuota prima di un codice
     s = re.sub(r"\n\n(?=(?:- |\d+[.)] ))", "\n", s)   # un elenco subito dopo un paragrafo, con o senza riga vuota
     if campo == "coderunner":                  # l'ordine delle opzioni non conta
         s = re.sub(r"(=== options\n)([\s\S]*?)(?=\n=== |\Z)",
@@ -1560,14 +1694,95 @@ def diff_testo(a, b, etichetta_a, etichetta_b):
     return "\n".join(righe[2:]) if righe else ""
 
 
+def rigenera(export, qid, righe_b):
+    """Il quiz della dashboard rigenerato e convertito come il backup: {posizione: riga}, più le posizioni che non si
+    possono rigenerare e il motivo. Così il confronto è tra due testi passati per la stessa conversione."""
+    cartella = tempfile.mkdtemp()
+    try:
+        copia = pathlib.Path(cartella) / "export"
+        shutil.copytree(pathlib.Path(export) / "quiz" / qid, copia / "quiz" / qid)
+        shutil.copy(pathlib.Path(export) / "quiz" / (qid + ".json"), copia / "quiz")
+        if (pathlib.Path(export) / "impostazioni").is_dir():
+            shutil.copytree(pathlib.Path(export) / "impostazioni", copia / "impostazioni")
+        # le righe che nel backup non ci sono (varianti non ancora scritte, domande nuove) non servono
+        nel_backup, fuori, motivo = {r["pos"] for r in righe_b}, [], ""
+        file_riga = {}
+        for f in (copia / "quiz" / qid / "domande").glob("*.json"):
+            d = json.load(open(f, encoding="utf-8"))
+            pos = str(d.get("data", d).get("pos") or "")
+            if pos in nel_backup:
+                file_riga[pos] = f
+            else:
+                f.unlink()
+        for _ in range(2):
+            r = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "genera_quiz.py"),
+                                str(copia), qid, os.path.join(cartella, "uscita"), "--nome=q", "--senza-immagini", "--senza-note"],
+                               capture_output=True, text=True)
+            if r.returncode == 0:
+                break
+            motivo = (r.stdout + r.stderr).strip()
+            # righe che non rispettano le convenzioni (per esempio una tipologia tolta dal plugin): si lasciano fuori
+            sbagliate = [p for p in re.findall(r"(?m)^- (\S+) \(", motivo) if p in file_riga]
+            if "ERRORI nelle righe" not in motivo or not sbagliate:
+                return {}, sorted(file_riga), motivo.split("\n")[-1]
+            for p in dict.fromkeys(sbagliate):
+                file_riga.pop(p).unlink()
+                fuori.append(p)
+        else:
+            return {}, sorted(file_riga) + fuori, motivo.split("\n")[-1]
+        bk = Backup(estrai(os.path.join(cartella, "uscita", "q.mbz"), os.path.join(cartella, "mbz")))
+        cartella_quiz, qz = bk.quiz()[0]
+        return {r["pos"]: r for r in importa(bk, cartella_quiz, qz, qid)[2]}, fuori, (
+            "tipologie o convenzioni non più valide" if fuori else "")
+    finally:
+        shutil.rmtree(cartella, ignore_errors=True)
+
+
+def riporta(nostro, base, loro):
+    """Riporta nel testo della dashboard (nostro) le sole righe cambiate in Moodle: base e loro sono la prima versione e
+    l'ultima, convertite nello stesso modo. Restituisce (testo, True), oppure (loro, False) se una modifica non si può
+    collocare nel testo della dashboard: allora il campo si sostituisce per intero."""
+    def chiave(r):
+        r = re.sub(r"^```.*", "```", r.strip())
+        return re.sub(r"\s+", " ", re.sub(r"^\s*\|[\s:|-]+\|$", "|---|", r))
+    N, B, L = [str(x or "").replace("\r", "").split("\n") for x in (nostro, base, loro)]
+    # le righe vuote non aiutano a collocare una modifica e cambiano con la conversione: fuori dall'allineamento
+    pieni = [[i for i, r in enumerate(T) if r.strip()] for T in (N, B, L)]
+    n, b, l = [[T[i] for i in P] for T, P in zip((N, B, L), pieni)]
+    dove = {}
+    for i, j, k in difflib.SequenceMatcher(None, [chiave(r) for r in b], [chiave(r) for r in n], autojunk=False).get_matching_blocks():
+        for x in range(k):
+            dove[i + x] = j + x
+    out = list(N)
+    for tag, i1, i2, j1, j2 in reversed(difflib.SequenceMatcher(None, b, l, autojunk=False).get_opcodes()):
+        if tag == "equal":
+            continue
+        if (i1 > 0 and i1 - 1 not in dove) or (i2 < len(b) and i2 not in dove):
+            return "\n".join(L), False
+        da = dove[i1 - 1] + 1 if i1 > 0 else 0
+        a = dove[i2] if i2 < len(b) else len(n)
+        if a < da or [chiave(r) for r in n[da:a]] != [chiave(r) for r in b[i1:i2]]:
+            return "\n".join(L), False      # la dashboard ha un testo diverso proprio in quel punto
+        nuove = L[pieni[2][j1]:pieni[2][j2 - 1] + 1] if j2 > j1 else []     # con le righe vuote in mezzo
+        if a > da:
+            out[pieni[0][da]:pieni[0][a - 1] + 1] = nuove
+        else:
+            qui = pieni[0][da] if da < len(n) else len(N)
+            stacco = lambda j: 0 < j < len(l) and pieni[2][j] - pieni[2][j - 1] > 1      # riga vuota prima della riga j
+            prima = [""] if stacco(j1) and qui > 0 and out[qui - 1].strip() else []
+            dopo = [""] if stacco(j2) and qui < len(out) else []
+            out[qui:qui] = prima + nuove + dopo
+    return "\n".join(out), True
+
+
 def confronta(bk, cartella_quiz, qz, export, qid, uscita):
     quiz_d, righe_d = carica_export(export, qid)
     _, quiz_b, righe_b, rapporto, imp, _ = importa(bk, cartella_quiz, qz, qid)
     per_pos_d = {r.get("pos"): r for r in righe_d}
     dbs_d = {d.get("nome"): d.get("sql") for d in (quiz_d.get("database") or []) if isinstance(d, dict)}
     per_pos_b = {r["pos"]: r for r in righe_b}
-    # per le domande con più versioni: conversione della prima versione, per separare le modifiche fatte
-    # in Moodle dalle differenze dovute alla conversione
+    rigenerate, non_rigenerate, motivo = rigenera(export, qid, [r for r in righe_b if r["pos"] in per_pos_d])
+    # per le domande con più versioni: conversione della prima versione, per dire che cosa è cambiato in Moodle
     prime = {}
     for s in slot_del_quiz(bk, qz):
         for d in s["domande"]:
@@ -1584,12 +1799,15 @@ def confronta(bk, cartella_quiz, qz, export, qid, uscita):
         if rd is None:
             out += ["## %s %s: solo nel backup" % (pos, rb["titolo"]), "", "Nella dashboard non c'è una riga con questa posizione.", ""]
             continue
+        rif = rigenerate.get(pos) or rd       # la riga della dashboard passata per la stessa conversione, se c'è
         cambi = {}
         for c in CAMPI_CONFRONTO:
             if c == "tag" and not rb.get("tag"):
                 continue
-            if norm_campo(c, rd.get(c)) != norm_campo(c, rb.get(c)):
-                cambi[c] = (rd.get(c), rb.get(c))
+            if c == "tipologia" and stesso_tipo_moodle(rif.get(c), rb.get(c)):
+                continue
+            if norm_campo(c, rif.get(c)) != norm_campo(c, rb.get(c)):
+                cambi[c] = (rif.get(c), rb.get(c))
         if pos in prime and not any(c in cambi for c in ("traccia", "correzione", "coderunner")):
             uguali.append(pos)    # modificata in Moodle ma già riportata nella dashboard
             continue
@@ -1605,19 +1823,28 @@ def confronta(bk, cartella_quiz, qz, export, qid, uscita):
                 for c, (a, b) in mod.items():
                     out += ["%s, dalla versione generata (v1) a quella attuale in Moodle:" % nome_campo(c), "",
                             "```diff", diff_testo(norm_campo(c, a), norm_campo(c, b), "v1", "v%d" % vu) or "(solo spazi)", "```", ""]
-                deriva = [c for c in ("traccia", "correzione", "coderunner") if norm_campo(c, campi_v1.get(c)) != norm_campo(c, rd.get(c))]
-                if deriva:
-                    out += ["Attenzione: anche nella dashboard la riga è cambiata dopo la generazione (%s): l'aggiornamento "
-                            "sostituirebbe quelle modifiche." % ", ".join(nome_campo(c).lower() for c in deriva), ""]
+                nuovi, interi = {}, []
+                for c in mod:
+                    if c == "tipologia":
+                        continue
+                    testo, preciso = riporta(rd.get(c), campi_v1.get(c), rb.get(c))
+                    if not preciso:
+                        interi.append(c)
+                    nuovi[c] = con_scelta_partenza(testo, rd.get(c)) if c == "coderunner" else testo
+                if interi:
+                    out += ["Attenzione: %s nella dashboard non corrisponde alla prima versione di Moodle: l'aggiornamento "
+                            "sostituisce tutto il campo con il testo di Moodle. Controllarlo prima di scriverlo."
+                            % ", ".join(nome_campo(c).lower() for c in interi), ""]
                 if CONTROLLA_ORDINE and rb.get("coderunner") and dbs_d and ordine_non_unico(rb["coderunner"], dbs_d):
                     out += ["Controllo: con la soluzione attuale l'ordine delle righe del risultato **non è unico** (manca "
                             "l'ORDER BY o ci sono pari merito): CodeRunner confronta le righe nell'ordine, quindi una "
                             "query giusta ordinata diversamente non passa. Se è voluto, va scritto nella correzione.", ""]
-                agg[rd["_id"]] = {"campi": {c: con_scelta_partenza(rb.get(c), rd.get(c)) if c == "coderunner"
-                                            else rb.get(c) for c in mod if c != "tipologia"}}
+                agg[rd["_id"]] = {"campi": nuovi}
             else:
-                out += ["## %s %s: %d versioni in Moodle, nessuna modifica di contenuto" % (pos, rb["titolo"], nv), "",
-                        "Le versioni successive cambiano solo la formattazione dell'HTML (l'editor di Moodle).", ""]
+                diverse.append(pos)
+                out += ["## %s %s: cambiata nella dashboard, non in Moodle" % (pos, rb["titolo"]), "",
+                        "In Moodle ci sono %d versioni con lo stesso contenuto; la riga della dashboard è diversa: %s."
+                        % (nv, ", ".join(nome_campo(c).lower() for c in cambi)), ""]
             continue
         if cambi:
             diverse.append(pos)
@@ -1637,12 +1864,23 @@ def confronta(bk, cartella_quiz, qz, export, qid, uscita):
                  len(per_pos_b), len(uguali), ", ".join(modificate_moodle) or "nessuna", ", ".join(diverse) or "nessuna",
                  len(solo_d), (" (%s)" % ", ".join(r.get("pos") or r["_id"] for r in solo_d[:12]) + (" …" if len(solo_d) > 12 else "")) if solo_d else ""),
              ""]
+    if non_rigenerate:
+        testa += ["Righe confrontate con il testo della dashboard, perché non si possono rigenerare (%s): %s. Per queste "
+                  "qualche differenza può venire solo dalla conversione." % (motivo or "errore nella generazione", ", ".join(non_rigenerate)), ""]
     out[2:2] = testa
     os.makedirs(os.path.join(uscita, "aggiornamenti"), exist_ok=True)
     for rid, a in agg.items():
         json.dump(a, open(os.path.join(uscita, "aggiornamenti", rid + ".json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     open(os.path.join(uscita, "confronto.md"), "w", encoding="utf-8").write("\n".join(out) + "\n")
     return modificate_moodle, diverse, uguali, solo_d
+
+
+def stesso_tipo_moodle(a, b):
+    """Due tipologie che in Moodle danno la stessa domanda (stesso tipo e stesso prefisso nel nome): dal backup non si
+    distinguono, per esempio «cloze_testo» e «ordine»."""
+    from da_dashboard import CATALOGO, PREFISSI_CR
+    tipo = lambda t: CATALOGO.get(t) or ("coderunner", PREFISSI_CR.get(t, t))
+    return tipo(a) == tipo(b)
 
 
 def nome_campo(c):
@@ -1688,6 +1926,11 @@ def main():
         json.dump(q, open(base / (qid + ".json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         for i, r in enumerate(righe, 1):
             json.dump(r, open(base / qid / "domande" / ("r%02d.json" % i), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        presenti = {n: f for n, f in imp.immagini.items() if f}
+        if presenti:
+            (pathlib.Path(uscita) / "immagini").mkdir(exist_ok=True)
+            for n, f in presenti.items():
+                shutil.copy(f, pathlib.Path(uscita) / "immagini" / n)
         visti, tot = set(), 0.0
         for r in righe:
             t = (r.get("tag") or "").lower()
@@ -1705,6 +1948,11 @@ def main():
                 for v in imp.db.values()) + ".")
         if mancano_db:
             rap.append("Database allegati senza la versione piena (struttura o vuoto): %s." % ", ".join(mancano_db))
+        if presenti:
+            rap.append("Immagini e file da scaricare: %d, nella cartella «immagini» (vanno nella cartella delle immagini del "
+                       "quiz: `--immagini` di genera_quiz.py)." % len(presenti))
+        if len(presenti) < len(imp.immagini):
+            rap.append("**File citati ma non presenti nel backup**: %s." % ", ".join(sorted(set(imp.immagini) - set(presenti))))
         if not bk.include_file:
             rap.append("**Il backup è senza file**: database e immagini non importati. Rifallo con «Includi file».")
         dbs = {v["nome"]: v["sql"] for v in imp.db.values()}
@@ -1716,8 +1964,8 @@ def main():
                     "Con queste soluzioni l'ordine delle righe del risultato non è fissato (manca l'ORDER BY o ci sono "
                     "pari merito): CodeRunner confronta le righe nell'ordine. Domande: %s." % ", ".join(ordine)]
         open(pathlib.Path(uscita) / "rapporto.md", "w", encoding="utf-8").write("\n".join(rap) + "\n")
-        print("OK: quiz %s, %d righe (%d da rivedere), %d database -> %s" % (
-            qid, len(righe), sum(1 for r in righe if r["stato"] == "da-rivedere"), len(imp.db), uscita))
+        print("OK: quiz %s, %d righe (%d da rivedere), %d database, %d immagini e file -> %s" % (
+            qid, len(righe), sum(1 for r in righe if r["stato"] == "da-rivedere"), len(imp.db), len(presenti), uscita))
 
 
 if __name__ == "__main__":

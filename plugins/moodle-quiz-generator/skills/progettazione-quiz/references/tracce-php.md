@@ -19,7 +19,7 @@ Prototipo `php_mysqli_sqlite`: il PHP dello studente gira davvero e le query van
 | `=== descrizione` | dopo ogni test: la frase che lo studente vede al posto del codice della prova («Matricola 1004: nessun prestito aperto») |
 | `=== expected` | facoltativa: di norma l'output atteso lo calcola la parte 2 eseguendo la soluzione |
 
-La parte 2 stampa anche che cosa vede lo studente eseguendo il codice di partenza (`PRELOAD`): nei debug deve essere il primo errore voluto. I messaggi di SQLite sono quelli della tabella di `references/prototipo-sqlite.md` di `domande-php-mysqli-mock` (verificati su Jobe); in locale li produce la libreria SQLite di Python, quindi il controllo definitivo resta il bulk tester.
+La `correzione` diventa il feedback generale, come nelle altre domande. La parte 2 stampa anche il primo test che il codice di partenza non supera e che cosa vede lo studente (`PRELOAD`): nei debug deve essere il primo errore voluto. I messaggi di SQLite sono quelli della tabella di `references/prototipo-sqlite.md` di `domande-php-mysqli-mock` (verificati su Jobe); in locale li produce la libreria SQLite di Python, quindi il controllo definitivo resta il bulk tester.
 
 ## Sito PHP con l'editor (tipologia `sito_php`, prototipo `php_sito`)
 

@@ -20,6 +20,7 @@ contenuto grezzo, senza escaping):
     prototipo: sqlite
     === note                     (facoltativa: note per il docente, non esportate)
     === questiontext             (HTML; blocchi [[codice LINGUA]] ... [[/codice]])
+    === generalfeedback          (facoltativa: feedback generale, stessa forma)
     === preload                  (facoltativa)
     === answer
     === test                     (ripetibile; "=== test HIDE" per un test nascosto)
@@ -27,8 +28,8 @@ contenuto grezzo, senza escaping):
                                   vede nella colonna della prova, campo Extra)
     === expected                 (obbligatoria, dopo il test)
 
-Con --verifica, se PHP (e per il prototipo sqlite il client sqlite3) sono
-installati, esegue la soluzione su ogni test e confronta l'output.
+Con --verifica, se PHP e il client sqlite3 sono installati, esegue la soluzione su
+ogni test e confronta l'output; per il codice di partenza dice che cosa vede lo studente.
 """
 import base64
 import pathlib
@@ -44,7 +45,7 @@ sys.path.insert(0, str(QUI))
 import moodle_lib as ml  # noqa: E402
 
 DISCLAIMER = "N.B. questa è una simulazione"
-PROTOTIPI = {"sqlite": "php_mysqli_sqlite"}   # il prototipo mock è stato tolto nella 0.15.0
+PROTOTIPI = {"sqlite": "php_mysqli_sqlite"}
 TEMPLATE = {"sqlite": "prototipo-sqlite-template.php"}
 
 OPZIONI_PREDEFINITE = {
@@ -104,7 +105,7 @@ def leggi_specifica(testo):
                     if k not in OPZIONI_PREDEFINITE:
                         raise ValueError(f"opzione sconosciuta: {k}")
                     corrente["options"][k] = v.strip()
-        elif nome in ("name", "questiontext", "preload", "answer", "note"):
+        elif nome in ("name", "questiontext", "generalfeedback", "preload", "answer", "note"):
             corrente[nome] = contenuto
         else:
             raise ValueError(f"sezione sconosciuta: '{nome}'")
@@ -129,8 +130,8 @@ def opzioni(d, databases):
     o = dict(OPZIONI_PREDEFINITE)
     o.update(d["options"])
     if o["prototipo"] not in PROTOTIPI:
-        raise ValueError(f"{d.get('name')}: prototipo '{o['prototipo']}' sconosciuto: c'è solo sqlite (il mock è stato tolto)")
-    if o["database"] is None and o["prototipo"] == "sqlite" and len(databases) == 1:
+        raise ValueError(f"{d.get('name')}: prototipo '{o['prototipo']}' sconosciuto: c'è solo sqlite")
+    if o["database"] is None and len(databases) == 1:
         o["database"] = next(iter(databases))
     if o["answerboxlines"] is None:
         o["answerboxlines"] = str(max(18, len(d["preload"].splitlines()) + 3))
@@ -217,7 +218,7 @@ def xml_domanda(d, o, db_b64):
       <text>{ml.cdata(d["questiontext"])}</text>
     </questiontext>
     <generalfeedback format="html">
-      <text></text>
+      <text>{ml.cdata(d["generalfeedback"]) if d.get("generalfeedback") else ""}</text>
     </generalfeedback>
     <defaultgrade>{o["defaultgrade"]}</defaultgrade>
     <penalty>{o["penalty"]}</penalty>
@@ -279,14 +280,21 @@ def percorso_categoria(cat):
 
 # ---------------------------------------------------------------- verifica
 
+LIMITE = 10          # secondi: un ciclo infinito si riconosce, una pagina normale finisce molto prima
+NON_TERMINA = "(la pagina non termina: ciclo infinito)"
+
+
 def esegui(template, testcode, codice, db_file):
     programma = template.replace("{{ TEST.testcode }}", testcode).replace("{{ STUDENT_ANSWER }}", codice)
     with tempfile.TemporaryDirectory() as cartella:
         (pathlib.Path(cartella) / "prog.php").write_text(programma, encoding="utf-8")
         if db_file:
             shutil.copy(db_file, cartella)
-        r = subprocess.run(["php", "-n", "-d", "display_errors=stdout", "prog.php"],
-                           capture_output=True, text=True, timeout=30, cwd=cartella)
+        try:
+            r = subprocess.run(["php", "-n", "-d", "display_errors=stdout", "prog.php"],
+                               capture_output=True, text=True, timeout=LIMITE, cwd=cartella)
+        except subprocess.TimeoutExpired:
+            return NON_TERMINA
     return r.stdout + (("\n[stderr] " + r.stderr) if r.stderr else "")
 
 
@@ -296,21 +304,27 @@ def verifica(lavori):
         return True
     tutto_ok = True
     for d, o, db_file in lavori:
-        if o["prototipo"] == "sqlite" and not shutil.which("sqlite3"):
+        if not shutil.which("sqlite3"):
             print(f"## {d['name']}: client sqlite3 non disponibile, verifica saltata")
             continue
         template = (QUI.parent / "assets" / TEMPLATE[o["prototipo"]]).read_text(encoding="utf-8")
-        print(f"\n## {d['name']}")
+        giusti, primo = 0, None
         for i, t in enumerate(d["test"], 1):
             out = esegui(template, t["testcode"], d["answer"], db_file)
-            ok = out.rstrip() == t["expected"].rstrip()
-            tutto_ok &= ok
-            print(f"  test {i}: soluzione {'OK' if ok else 'DIVERSA DALL OUTPUT ATTESO'}")
-            if not ok:
-                print("    ottenuto:\n      " + out.rstrip().replace("\n", "\n      "))
-            if d["preload"]:
-                pre = esegui(template, t["testcode"], d["preload"], db_file).strip().splitlines()
-                print(f"           preload -> {pre[0] if pre else '(nessun output)'}")
+            if out.rstrip() == t["expected"].rstrip():
+                giusti += 1
+            else:
+                print(f"{d['name']}, test {i}: soluzione DIVERSA DALL'OUTPUT ATTESO, ottenuto:\n    "
+                      + out.rstrip().replace("\n", "\n    "))
+            if d["preload"].strip() and primo is None:      # il primo test che il codice di partenza non supera
+                vista = esegui(template, t["testcode"], d["preload"], db_file)
+                primo = vista if vista == NON_TERMINA else ml.prima_differenza(vista, t["expected"])
+                if primo:
+                    primo = f"PRELOAD {d['name']}: con il codice di partenza, nel test {i}, lo studente vede: {primo}"
+        print(f"{d['name']}: soluzione giusta in {giusti} test su {len(d['test'])}")
+        tutto_ok &= giusti == len(d["test"])
+        if d["preload"].strip():
+            print(primo or ml.PARTENZA_GIUSTA % d["name"])
     return tutto_ok
 
 
@@ -342,6 +356,10 @@ def main():
             e, a = ml.controlla_html(d["questiontext"], "coderunner")
             problemi += [f"{d.get('name')}: {x}" for x in e]
             avvisi += [f"{d.get('name')}: {x}" for x in a]
+        if d.get("generalfeedback"):
+            d["generalfeedback"] = ml.espandi_codice(d["generalfeedback"])
+            problemi += [f"{d.get('name')}: feedback generale: {x}"
+                         for x in ml.controlla_html(d["generalfeedback"], "description")[0]]
         problemi += controlla(d, o, stato["database"])
         preparate.append((d, o, db_files.get(o["database"]) if o["database"] else None))
     nomi = [d.get("name") for d in stato["domande"]]
@@ -378,4 +396,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except ValueError as e:          # specifica o database con un errore: il messaggio basta
+        sys.exit(f"ERRORE: {e}")

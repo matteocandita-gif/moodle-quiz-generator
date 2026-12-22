@@ -29,7 +29,7 @@ Due tipologie, prima quella con messaggi:
 1. **Con messaggio**: il codice si ferma con un errore (`ReferenceError: numero is not defined`, `TypeError`, `SyntaxError`). Lo studente legge il messaggio, trova la riga, corregge, riprova.
 2. **Silenzioso**: il codice gira ma l'output è sbagliato. Gli errori tipici di terza: `prompt` senza `Number()` (4 e 3 danno 43), `<` invece di `<=`, accumulatore inizializzato dentro il ciclo, `=` invece di `==` o `===` nella condizione, indice che parte da 1, `console.log` dentro la funzione invece di `return`.
 
-Ogni errore riguarda un concetto della lezione. Nel testo indica quanti errori ci sono finché il sostegno lo prevede. Lo script esegue il codice di partenza con il primo test e mostra che cosa vede lo studente per primo: controlla che sia l'errore da cui vuoi farlo partire.
+Ogni errore riguarda un concetto della lezione. Nel testo indica quanti errori ci sono finché il sostegno lo prevede. Lo script esegue il codice di partenza e mostra il primo test che non supera e che cosa vede lo studente: controlla che sia l'errore da cui vuoi farlo partire. Se avvisa che il codice supera già tutti i test, l'errore non si vede: cambia i test o i dati.
 
 ## Convenzioni dell'utente
 

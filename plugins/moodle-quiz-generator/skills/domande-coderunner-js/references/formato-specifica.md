@@ -60,7 +60,7 @@ Per il docente.
 | `stdin`, `extra`, `expected` | dopo un test: standard input (una riga per prompt), posizione random (intero), output atteso scritto a mano (di solito no: lo calcola lo script, e se diverso avvisa e usa il suo) |
 | `note`, `generalfeedback` | facoltative |
 
-Nel testo valgono i blocchi `[[codice js]]` e `[[codice semplice]]` (per mostrare la forma dell'output).
+Nel testo e nel feedback generale valgono i blocchi `[[codice js]]` e `[[codice semplice]]` (per mostrare la forma dell'output).
 
 ## Opzioni
 
@@ -84,7 +84,7 @@ Si ferma se: manca una sezione; il numero di spazi del gapfiller non coincide co
 
 Avvisa se: un test non ha codice (manca il commento descrittivo); il programma chiede più input di quelli forniti; la sequenza random ricomincia; l'output è vuoto; un array è stampato con `console.log`; compare un decimale lunghissimo; tutti i test hanno lo stesso output.
 
-Per il debugging stampa che cosa vede lo studente eseguendo il codice di partenza con il primo test.
+Per il debugging dice in quale test si ferma il codice di partenza e che cosa vede lo studente (`PRELOAD`), o avvisa se supera già tutti i test.
 
 Dopo l'import il controllo definitivo è il **bulk tester** di CodeRunner sulla categoria.
 

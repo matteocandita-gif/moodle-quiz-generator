@@ -248,6 +248,10 @@ def main():
         errori += ["%s: %s" % (etichetta, x) for x in e]
         for x in a:
             print("AVVISO  %s: %s" % (etichetta, x))
+        if d.campi.get("generalfeedback"):
+            d.campi["generalfeedback"] = ml.espandi_codice(d.campi["generalfeedback"])
+            errori += ["%s: feedback generale: %s" % (etichetta, x)
+                       for x in ml.controlla_html(d.campi["generalfeedback"], "description")[0]]
 
         # database
         o = d.opzioni
@@ -313,10 +317,22 @@ def main():
         if not any(not t["precheck"] for t in d.test):
             errori.append("%s: serve almeno un test oltre al controllo di sintassi" % etichetta)
         if d.campi.get("preload", "").strip():
-            righe, err = em.esegui(str(percorso), em.chiudi_risposta(d.campi["preload"]), fk)
-            primo = err[0] if err else (righe[0] if righe else "(nessun output)")
-            print("PRELOAD %s: con il codice di partenza lo studente vede per primo: %s"
-                  % (etichetta, primo))
+            partenza, primo = em.chiudi_risposta(d.campi["preload"]), None
+            prove = [t for t in d.test if not t["precheck"] and t["atteso"] is not None] if not regex else []
+            for n, t in enumerate(prove, 1):        # il primo test che il codice di partenza non supera
+                try:
+                    righe, err = em.esegui(str(percorso), "\n".join([t["extra"], partenza, t["codice"]]), fk)
+                except ValueError:                  # un comando punto nel codice di partenza: si vede solo su Jobe
+                    primo = "(comando non emulato: provare su Jobe)"
+                else:
+                    ott = em.formatta_test(righe, err)
+                    primo = None if ott.rstrip() == t["atteso"].rstrip() else (
+                        err[0] if err else ml.prima_differenza(ott, t["atteso"]))
+                if primo:
+                    print("PRELOAD %s: con il codice di partenza, nel test %d, lo studente vede: %s" % (etichetta, n, primo))
+                    break
+            if prove and primo is None:
+                print(ml.PARTENZA_GIUSTA % etichetta)
 
         if d.categoria != cat_corrente:
             if d.categoria:

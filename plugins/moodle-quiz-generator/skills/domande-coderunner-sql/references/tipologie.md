@@ -39,7 +39,7 @@ La risposta parte con codice sbagliato (`=== preload`) e lo studente lo corregge
 - JOIN mancante o sui campi sbagliati (nessun messaggio: risultato sbagliato);
 - `=` al posto di `LIKE`, `>` al posto di `>=`, WHERE dimenticata (risultato sbagliato).
 
-Prima i debugging **con messaggi**, poi quelli **silenziosi**; nel testo indica quanti errori ci sono finché il sostegno lo prevede. Lo script mostra che cosa vede per primo lo studente eseguendo il codice di partenza: controlla che sia il primo errore che vuoi far trovare.
+Prima i debugging **con messaggi**, poi quelli **silenziosi**; nel testo indica quanti errori ci sono finché il sostegno lo prevede. Lo script mostra il primo test che il codice di partenza non supera e che cosa vede lo studente: controlla che sia il primo errore che vuoi far trovare. Se avvisa che il codice supera già tutti i test, i dati non fanno vedere l'errore: cambiali.
 
 ## Vincoli di integrità
 

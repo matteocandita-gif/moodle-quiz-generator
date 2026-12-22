@@ -55,7 +55,7 @@ SELECT ...;
 | `test` / `test HIDE` | codice del test; `HIDE` lo nasconde. La macro `[[struttura T]]` controlla la struttura della tabella T |
 | `extra` | dopo un test: SQL eseguito prima della risposta, in quel test (raro) |
 | `expected` | dopo un test: output atteso scritto a mano. Serve solo con `RegexGrader`; negli altri casi lo script lo calcola e avvisa se quello scritto è diverso |
-| `generalfeedback`, `note` | facoltative |
+| `generalfeedback`, `note` | facoltative; nel feedback valgono i blocchi `[[codice sql]]` |
 
 ## Opzioni
 
@@ -78,7 +78,7 @@ SELECT ...;
 python3 scripts/crea_xml.py SPEC.txt USCITA.xml [--cartella-db DIR]
 ```
 
-Costruisce i database, calcola gli output, incorpora il database, scrive l'XML. Si ferma se: manca una sezione, lo script del database ha errori, la soluzione non passa il proprio controllo di sintassi, un test usa un comando punto non emulato (solo `.schema`, `.mode`, `.headers`, `.width` sono gestiti), un nome è ripetuto. Stampa una **NOTA** se la soluzione produce un errore SQL (giusto solo nelle domande sui vincoli), un **AVVISO** se un test ha output vuoto o se un atteso scritto a mano non coincide, e per il debugging il primo messaggio che vede lo studente. `--cartella-db` salva anche i file `.db`, utili per provarli in phpMyAdmin o DB Browser.
+Costruisce i database, calcola gli output, incorpora il database, scrive l'XML. Si ferma se: manca una sezione, lo script del database ha errori, la soluzione non passa il proprio controllo di sintassi, un test usa un comando punto non emulato (solo `.schema`, `.mode`, `.headers`, `.width` sono gestiti), un nome è ripetuto. Stampa una **NOTA** se la soluzione produce un errore SQL (giusto solo nelle domande sui vincoli), un **AVVISO** se un test ha output vuoto o se un atteso scritto a mano non coincide, e per il debugging il primo test che il codice di partenza non supera e che cosa vede lo studente (o un avviso, se li supera già tutti). `--cartella-db` salva anche i file `.db`, utili per provarli in phpMyAdmin o DB Browser.
 
 ```bash
 python3 scripts/rigenera_attesi.py EXPORT.xml USCITA.xml --prefisso "Rigenerate"

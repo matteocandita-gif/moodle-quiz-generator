@@ -6,7 +6,7 @@ Un controllo da lanciare **prima di ogni rilascio**, dalla radice del repository
 python3 sviluppo/prove/prova_tutto.py
 ```
 
-Dura circa un minuto. Servono Node, PHP, un browser (Chrome o Chromium) e Playwright per Python. Stampa «TUTTO A POSTO» oppure i problemi, ognuno con **che cosa fare**.
+Dura un minuto e mezzo. Servono Node, PHP, un browser (Chrome o Chromium) e Playwright per Python. Stampa «TUTTO A POSTO» oppure i problemi, ognuno con **che cosa fare**.
 
 ## Che cosa controlla
 
@@ -26,9 +26,12 @@ Dura circa un minuto. Servono Node, PHP, un browser (Chrome o Chromium) e Playwr
 13. Una traccia dà Word, Word PDP e HTML; la mappa di esempio dà il backup; i database del catalogo si rigenerano identici.
 14. Le quattro pagine si aprono in un browser vero, con un database finto (`db_finto.js`), senza errori e con i dati in tutte le viste. In «Correzione verifiche» si incolla anche la tabella della copia PDP e si cambiano regole, metro e griglie; in «Bozze dei quiz» si controllano gli avvisi di una verifica con la sola variante a. In tutte si prova che non si perda niente quando Claude scrive mentre il docente modifica, quando un salvataggio non riesce e quando si toglie qualcosa.
 
+16. I casi difficili della produzione (`dati/casi-produzione.json`): elenchi interrotti, codice nei titoli e nelle tabelle, menù con `&` e tag, correzione delle domande CodeRunner, codici di partenza già giusti o che non terminano, ordine non unico, posizioni ripetute, tipologie tolte.
+17. Il giro completo: un backup importato e rigenerato dà le stesse domande, e il confronto dopo una modifica in Moodle propone di cambiare solo le righe modificate.
+
 15. La griglia di valutazione con un numero di livelli diverso da cinque: fasce, livello raggiunto, descrittori, tabella (e le colonne del Word, nel controllo 13).
 
-I controlli 1-7 stanno in `prova_tutto.py`, 8-13 e 15 in `controlli_skill.py`, 14 in `controlli_pagine.py`.
+I controlli 1-7 stanno in `prova_tutto.py`, 8-13 e 15-17 in `controlli_skill.py`, 14 in `controlli_pagine.py`.
 
 ## Che cosa NON controlla
 

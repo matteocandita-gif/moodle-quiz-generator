@@ -102,6 +102,9 @@ PREFISSI_CR = {"compl_eseguito": "Completamento", "scrittura_scheletro": "Scrive
                "consegna_php": "Consegna PHP"}
 CR_SQL = {"query", "create_tabelle", "query_due_passi", "vincoli", "campo_prova"}
 CR_PHP = {"pagina_php"}
+# tipologie tolte dal plugin nella 0.15.0, che i quiz vecchi hanno ancora: che cosa usare al loro posto
+TIPOLOGIE_TOLTE = {"libero_html": "«Sito con l'editor» (sito_html) o «Esercizio con controllo» (esercizio_controllo, risposta: html)",
+                   "libero_css": "«Esercizio con controllo» (esercizio_controllo, risposta: css) o «Sito con l'editor» (sito_html)"}
 # tipi di quiz in cui la pagina del blocco è un ripasso e non una spiegazione nuova
 TIPI_RIPASSO = {"RT", "ER"}
 # tipi di quiz in cui la pagina del blocco è teoria da studiare prima delle domande
@@ -205,6 +208,28 @@ def P(t, style=""):
 OPZ_RE = re.compile(r"^\s*([(\[])\s*(x)?\s*(-?\d+(?:[.,]\d+)?)?\s*%?\s*([)\]])\s+(.*)$")
 
 
+class Elenco(list):
+    """Le voci di un elenco. inizio: il numero della prima voce di un elenco numerato, così un elenco interrotto da un
+    paragrafo, un codice o un titolo riprende dal numero scritto nella traccia (<ol start="…">)."""
+    inizio = 1
+
+
+def celle_tabella(riga):
+    """Le celle di una riga di tabella «| a | b |». Una barra dentro un codice in linea (`a || b`) o dentro un campo
+    Cloze non separa le celle."""
+    tenute = []
+
+    def tieni(m):
+        tenute.append(m.group(0))
+        return "\x04%d\x04" % (len(tenute) - 1)
+    riga = re.sub(r"`[^`\n]+`", tieni, CAMPO_RE.sub(tieni, riga))
+    celle = [c.strip() for c in riga.strip().strip("|").split("|")]
+    # due giri: un campo Cloze può stare dentro un codice in linea
+    for _ in range(2):
+        celle = [re.sub(r"\x04(\d+)\x04", lambda m: tenute[int(m.group(1))], c) for c in celle]
+    return celle
+
+
 def leggi_blocchi(src):
     """Restituisce una lista di blocchi (tipo, dati). Tipi: h1 h2 h3 p ul ol code table box opzioni."""
     L = (src or "").replace("\r", "").split("\n")
@@ -246,12 +271,11 @@ def leggi_blocchi(src):
             i += 1
             continue
         if ln.strip().startswith("|") and i + 1 < len(L) and re.match(r"^\s*\|[\s:|-]+\|\s*$", L[i + 1]):
-            celle = lambda l: [c.strip() for c in l.strip().strip("|").split("|")]
-            head = celle(ln)
+            head = celle_tabella(ln)
             i += 2
             rows = []
             while i < len(L) and L[i].strip().startswith("|"):
-                rows.append(celle(L[i]))
+                rows.append(celle_tabella(L[i]))
                 i += 1
             out.append(("table", (head, rows)))
             continue
@@ -278,7 +302,9 @@ def leggi_blocchi(src):
         if lista:
             ordinata = lista.group(1)[0].isdigit()
             pat = r"^\s*\d+[.)]\s+" if ordinata else r"^\s*[-*]\s+"
-            it = []
+            it = Elenco()
+            if ordinata:
+                it.inizio = int(re.match(r"\d+", lista.group(1)).group(0))
             while i < len(L) and re.match(pat, L[i]):
                 it.append(re.sub(pat, "", L[i]))
                 i += 1
@@ -314,7 +340,9 @@ def html_blocchi(bl, in_box=False, pagina=False):
                 stile = "margin-bottom: 0;"
             out.append(P(dati, stile))
         elif tipo in ("ul", "ol"):
-            out.append('<%s style="%s">\n%s\n</%s>' % (tipo, LISTS, "\n".join("<li>%s</li>" % inl(x) for x in dati), tipo))
+            inizio = getattr(dati, "inizio", 1)
+            out.append('<%s%s style="%s">\n%s\n</%s>' % (tipo, ' start="%d"' % inizio if tipo == "ol" and inizio != 1 else "",
+                                                       LISTS, "\n".join("<li>%s</li>" % inl(x) for x in dati), tipo))
         elif tipo == "code":
             lang, codice = dati
             if re.search(r"\brisultato\b", lang):
@@ -366,7 +394,7 @@ def html_blocchi(bl, in_box=False, pagina=False):
             s, b, t = BOX[col]
             out.append('<div style="background-color: %s; border-left: 5px solid %s; padding: 12px 16px; '
                        'border-radius: 4px; margin: 0 0 16px;">\n<p style="margin: 0 0 6px; color: %s;">'
-                       '<strong>%s</strong></p>\n%s\n</div>' % (s, b, t, esc(titolo), html_blocchi(interni, in_box=True)))
+                       '<strong>%s</strong></p>\n%s\n</div>' % (s, b, t, inl(titolo), html_blocchi(interni, in_box=True)))
         elif tipo == "opzioni":
             raise ValueError("opzioni ( ) / [ ] in un tipo di domanda che non le prevede")
     return "\n".join(out)
@@ -709,6 +737,9 @@ def domanda_php(quiz, r):
     if note:
         s += ["=== note", note]
     s += ["=== questiontext", html_blocchi(leggi_blocchi(tr)) + "\n" + DISCLAIMER_PHP]
+    correzione = (r.get("correzione") or "").strip()
+    if correzione:
+        s += ["=== generalfeedback", html_blocchi(leggi_blocchi(correzione))]
     configura = "FakeDB::configure(['user' => 'root', 'password' => '', 'database' => '%s']);" % base
     k = 0
     while k < len(sez):
@@ -1497,6 +1528,9 @@ def domanda(quiz, r):
     tip = r.get("tipologia")
     if tip in CODERUNNER:
         raise ValueError("tipologia CodeRunner: si crea con le skill domande-coderunner-*, non da questo script")
+    if tip in TIPOLOGIE_TOLTE:
+        raise ValueError("tipologia «%s» tolta dal plugin (serviva un prototipo senza controlli): trasformala in %s"
+                         % (tip, TIPOLOGIE_TOLTE[tip]))
     if tip not in CATALOGO:
         raise ValueError("tipologia mancante o sconosciuta: %r" % tip)
     tipo = CATALOGO[tip][0]
@@ -1594,6 +1628,18 @@ def domanda(quiz, r):
     return "\n".join(s)
 
 
+def righe_senza_ordine(quiz, righe):
+    """Posizioni delle domande SQL il cui risultato non ha un ordine solo (regola «Una sola soluzione giusta per
+    l'output» di domande-coderunner-sql). Nei quiz importati da Moodle (IMP) non si controlla: lo ha deciso il docente."""
+    if quiz.get("tipoQuiz") == "IMP":
+        return []
+    from importa_mbz import ordine_non_unico
+    dbs = databases_quiz(quiz)
+    return [r.get("pos") or r["id"] for r in righe
+            if r.get("tipologia") in CODERUNNER and linguaggio_cr(r) == "sql"
+            and "RegexGrader" not in (r.get("coderunner") or "") and ordine_non_unico(r.get("coderunner"), dbs)]
+
+
 def main():
     a = [x for x in sys.argv[1:] if not x.startswith("--")]
     if len(a) != 3:
@@ -1652,6 +1698,12 @@ def main():
         except ValueError as e:
             errori.append("%s (%s): %s" % (r.get("pos") or r["id"], r.get("titolo") or "", e))
     non_ok = [r.get("pos") or r["id"] for r in righe if r.get("stato") != "approvata"]
+    # la posizione sta nel nome della domanda, e dal nome il quiz ritrova le sue domande: due righe non possono averla uguale
+    posizioni = [str(r.get("pos") or "").strip() for r in righe]
+    for p in sorted({p for p in posizioni if p and posizioni.count(p) > 1}):
+        errori.append("posizione %s usata da %d righe (%s): cambia il codice di una" % (
+            p, posizioni.count(p), ", ".join("«%s»" % (r.get("titolo") or r["id"]) for r in righe
+                                             if str(r.get("pos") or "").strip() == p)))
     # varianti delle verifiche ripetibili: righe con lo stesso tag = una posizione casuale del quiz
     gruppi, avvisi_tag = {}, []
     for r in tutte:
@@ -1674,6 +1726,11 @@ def main():
         pos = [i for i, r in enumerate(tutte) if r in g]
         if pos[-1] - pos[0] + 1 != len(g):
             avvisi_tag.append("varianti del tag %s (%s) non consecutive nella scaletta" % (g[0]["tag"], nomi))
+    # quando nessuna posizione ha una seconda variante (è pronta solo la «a») basta dirlo una volta
+    sole = [g for g in gruppi.values() if len(g) < 2]
+    if len(sole) > 1 and len(sole) == len(gruppi):
+        avvisi_tag = ["ogni posizione ha una sola variante: tutti gli studenti hanno le stesse domande"] + [
+            a for a in avvisi_tag if "con una sola variante" not in a]
     if errori:
         raise SystemExit("ERRORI nelle righe:\n- " + "\n- ".join(errori))
 
@@ -1806,6 +1863,10 @@ def main():
         print("ATTENZIONE: " + a)
     for a in avvisi_dep:
         print("DEPOSITO: " + a)
+    senza_ordine = righe_senza_ordine(quiz, righe)
+    if senza_ordine:
+        print("ATTENZIONE: query con il risultato in un ordine non unico (manca l'ORDER BY o ci sono pari merito): %s. "
+              "CodeRunner confronta le righe nell'ordine: una query giusta può non passare." % ", ".join(senza_ordine))
     if non_ok:
         print("ATTENZIONE: righe non ancora approvate: " + ", ".join(non_ok))
     if saltate:

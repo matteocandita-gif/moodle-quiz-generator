@@ -82,16 +82,13 @@ def main():
             if (t["expected"] or "").strip() != SEGNAPOSTO:
                 continue
             out = cx.esegui(template, t["testcode"], d["answer"], db)
-            bad = [r for r in out.splitlines() if r.startswith("[stderr]") or
+            bad = [r for r in out.splitlines() if r == cx.NON_TERMINA or r.startswith("[stderr]") or
                    any(k in r for k in ("Warning:", "Fatal error", "Deprecated:", "Notice:", "FakeDB:"))]
             if bad:
                 errori.append("%s, test %d: %s" % (d.get("name"), i, bad[0]))
             calcolati.append(out.rstrip("\n"))
             print("%s, test %d (%s):\n    %s" % (d.get("name"), i, t.get("extra") or "",
                                                  out.rstrip().replace("\n", "\n    ")))
-            if d.get("preload"):
-                pre = cx.esegui(template, t["testcode"], d["preload"], db).strip().splitlines()
-                print("    PRELOAD -> %s" % (pre[0] if pre else "(nessun output)"))
     if errori:
         raise SystemExit("ERRORI eseguendo le soluzioni PHP:\n- " + "\n- ".join(errori))
     pezzi = testo.split(SEGNAPOSTO)

@@ -27,6 +27,9 @@ def seme_quiz():
             s[k.replace("verprova", "solo-a")] = dict(s[k])
     s["quiz/solo-a/domande/r99"] = dict(s["quiz/prova/domande/r36"], pos="Z1", ordine=990, pag=90, parte=1, coderunner="\n".join(
         x for x in s["quiz/prova/domande/r36"]["coderunner"].split("\n") if not x.startswith("controllo:")))
+    casi = leggi(DATI / "casi-produzione.json")
+    s["quiz/casi"] = casi["quiz"]
+    s.update({"quiz/casi/domande/r%02d" % i: r for i, r in enumerate(casi["righe"], 1)})
     return s
 
 
@@ -132,6 +135,12 @@ def percorso_bozze(p):
     p.wait_for_timeout(200)
     if "Controllo nascosto" not in p.text_content("#main"):
         manca.append("in una verifica l'esercizio con controllo senza «controllo:» deve avere i controlli nascosti")
+    # l'anteprima deve essere come in Moodle: elenco che riprende dal suo numero, celle con `a || b`
+    p.locator("#quizSel").select_option("casi")
+    p.click("#tab-dettaglio")
+    p.wait_for_timeout(200)
+    if not p.locator('ol[start="3"]').count() or "a || b" not in p.locator("td code").all_inner_texts():
+        manca.append("nell'anteprima un elenco interrotto deve riprendere dal suo numero, e `a || b` restare in una cella")
     p.click("#btnPers")
     p.wait_for_timeout(200)
     return manca + salvataggi_bozze(p)
