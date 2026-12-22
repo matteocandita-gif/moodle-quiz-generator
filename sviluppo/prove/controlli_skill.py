@@ -664,6 +664,20 @@ def controllo_progettazione():
         problemi += ["Diagramma, %s: manca l'avviso «%s».\n%s" % (c["nome"], x, CORREGGI) for x in c["disegno"] if x not in msg2]
         if not c["disegno"] and "nel diagramma" in msg2:
             problemi.append("Diagramma, %s: qualcosa si sovrappone.\n%s\n%s" % (c["nome"], msg2, CORREGGI))
+    c, er = casi["tabelle"], d / "tabelle.er"
+    er.write_text(c["er"], encoding="utf-8")
+    ok, msg = lancia("diagrammi-er", "schema_relazionale.py", er)
+    ok2, sql = lancia("diagrammi-er", "tabelle_sql.py", er)
+    if not (ok and ok2):
+        problemi.append(fallito("tabelle_sql.py", msg + sql))
+    else:
+        problemi += ["Tabelle, %s: manca «%s».\n%s" % (c["nome"], x, CORREGGI) for t, attesi in ((msg, c["schema"]), (sql, c["sql"]))
+                     for x in attesi if x not in t]
+        if "AVVISO" in sql:
+            problemi.append("tabelle_sql.py non traduce un vincolo che dovrebbe conoscere.\n%s\n%s" % (sql[:400], CORREGGI))
+        ok, msg = lancia("diagrammi-er", "soluzione.py", er, d, "--file=md", "--tabelle")
+        if not ok or "CREATE TABLE Reparti" not in (d / "tabelle.md").read_text(encoding="utf-8"):
+            problemi.append("La soluzione completa con --tabelle non contiene le tabelle.\n" + CORREGGI)
     codice = "import sys, json; sys.path.insert(0, sys.argv[1]); import schema_relazionale as s; print(json.dumps([s.plurale_parola(x) for x in sys.argv[2:]]))"
     r = subprocess.run([sys.executable, "-c", codice, str(SKILL / "diagrammi-er/scripts")] + list(casi["plurali"]), capture_output=True, text=True)
     for (sing, atteso), avuto in zip(casi["plurali"].items(), json.loads(r.stdout or "[]")):

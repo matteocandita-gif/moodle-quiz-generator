@@ -78,7 +78,7 @@ def nuova_entita(nome, pos):
 def leggi(testo):
     m_ = {"titolo": "Diagramma E/R", "colori": {"entita": "azzurro", "associazioni": "bianco"},
           "griglia": (250, 170), "entita": {}, "associazioni": [], "gerarchie": [],
-          "ipotesi": [], "vincoli": [], "traccia": [], "query": []}
+          "ipotesi": [], "vincoli": [], "traccia": [], "query": [], "check": []}
     corrente = None
     for n, riga in enumerate(testo.splitlines(), 1):
         if not riga.strip() or riga.strip().startswith("#"):
@@ -120,6 +120,11 @@ def leggi(testo):
                             if kk not in ("entita", "associazioni") or vv.lower() not in COLORI_NOMI:
                                 raise Errore("colori: si scrive entita=… associazioni=… con %s" % ", ".join(COLORI_NOMI))
                             m_["colori"][kk] = vv.lower()
+                    continue
+                m = re.match(r"check\s+(\S+?)\s*:\s*(.+)$", r, re.I)
+                if m:
+                    # un vincolo su una riga che non sta nei tipi, già scritto in SQL (tabelle_sql.py)
+                    m_["check"].append((m.group(1), m.group(2).strip().rstrip(";")))
                     continue
                 m = re.match(r"entit[aà]\s+(.+?)\s*(?:@\s*(-?[\d.]+)\s+(-?[\d.]+))?\s*$", r, re.I)
                 if m:

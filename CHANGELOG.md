@@ -2,6 +2,14 @@
 
 Le novità di ogni versione di «Moodle: quiz generator». Le righe segnate **Dashboard** cambiano la pagina «Bozze dei quiz», quelle segnate **Editor mappe** la pagina «Mappe dei prerequisiti», quelle segnate **Tracce** la pagina «Tracce di progettazione», quelle segnate **Correzione verifiche** la pagina con lo stesso nome: Claude propone di aggiornarle, e quiz e mappe salvati restano.
 
+## 0.16.32 — 22/12/2026
+
+- **Tabelle in SQL dal modello** (nuovo, `tabelle_sql.py` di `diagrammi-er`): quando una traccia chiede la definizione delle tabelle, i `CREATE TABLE` per MySQL si generano dal modello E/R, nell'ordine giusto, con chiavi, `NOT NULL`, `UNIQUE` e `CHECK`. Prima Claude li scriveva ogni volta a mano. Un vincolo che non sa tradurre lo segnala.
+- Entrano da soli nella soluzione completa (Word, HTML, Markdown) e in quella della dashboard «Tracce di progettazione».
+- Provate su MySQL 8 con sette tracce vere, comprese le righe che i vincoli devono respingere.
+- Nessuna pagina da aggiornare.
+- Prove superate.
+
 ## 0.16.31 — 22/12/2026
 
 Database, diagrammi E/R, tracce e mappe: errori trovati rigenerando le tracce, le mappe e i database veri.

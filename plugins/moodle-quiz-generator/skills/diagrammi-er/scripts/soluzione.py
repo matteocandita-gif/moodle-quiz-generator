@@ -4,7 +4,7 @@
 Uso:
     python3 soluzione.py MODELLO.er [CARTELLA] [--file=html|docx|md|html,docx]
                          [--parti=traccia,ipotesi,diagramma,documentazione,schema,tabelle,query]
-                         [--tabelle=TABELLE.sql] [--scala=1.25]
+                         [--tabelle[=TABELLE.sql]] [--scala=1.25]
 
 Scrive in CARTELLA (predefinita: quella del file .er):
   - MODELLO.html (predefinito): una pagina sola, con il diagramma dentro il file; si apre nel browser,
@@ -15,8 +15,8 @@ Scrive in CARTELLA (predefinita: quella del file .er):
 
 Parti, in quest'ordine (predefinite tutte; quelle vuote si omettono): traccia (blocco «traccia:» della
 descrizione), ipotesi aggiuntive, diagramma E/R (servono le posizioni), documentazione (entità, associazioni,
-vincoli non esprimibili), schema relazionale (con i vincoli), definizione delle tabelle in SQL (i CREATE TABLE del
-file dato con --tabelle, quando la traccia li chiede), query SQL (blocchi «query:»). Ogni parte si può produrre anche da
+vincoli non esprimibili), schema relazionale (con i vincoli), definizione delle tabelle in SQL (solo con
+--tabelle, quando la traccia la chiede: i CREATE TABLE di tabelle_sql.py, o quelli del file indicato), query SQL (blocchi «query:»). Ogni parte si può produrre anche da
 sola con il suo script: disegna_er.py, documentazione.py, schema_relazionale.py.
 """
 import base64
@@ -379,7 +379,15 @@ def main():
     os.makedirs(cartella, exist_ok=True)
     base_nome = os.path.splitext(os.path.basename(src))[0]
     base = os.path.join(cartella, base_nome)
-    tabelle = open(opz["tabelle"], encoding="utf-8").read() if opz.get("tabelle") else ""
+    tabelle = ""
+    if opz.get("tabelle") == "1":
+        import tabelle_sql
+        tabelle, avvisi, note = tabelle_sql.tabelle(open(src, encoding="utf-8").read())
+        sr.NOTE.clear(), sr.AVVISI.clear()           # li ristampa lo schema relazionale
+        for x in ["NOTA: " + n for n in note] + ["AVVISO: " + av for av in avvisi]:
+            print(x)
+    elif opz.get("tabelle"):
+        tabelle = open(opz["tabelle"], encoding="utf-8").read()
     blocchi = prepara(open(src, encoding="utf-8").read(), parti, base, float(opz.get("scala", 1.25)), tabelle)
     if "html" in formati:
         open(base + ".html", "w", encoding="utf-8").write(rendi_html(blocchi))

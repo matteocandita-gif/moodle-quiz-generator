@@ -1,26 +1,98 @@
 {
  "schemi": [
-  {"nome": "due chiavi esterne verso la stessa entità, 1 a 1 ricorsiva, due N a N tra le stesse entità",
+  {
+   "nome": "due chiavi esterne verso la stessa entità, 1 a 1 ricorsiva, due N a N tra le stesse entità",
    "er": "titolo: Campionato\nentita Squadra @ 0 0\n    sinistra: *Nome, Citta\nentita Partita @ 2 0\n    destra: *IdPartita, Data\nentita Persona @ 0 2\n    sinistra: *CodFiscale, Nome\nentita Regista @ 2 2\n    destra: *CodRegista, Nome\nassociazione gioca in casa: Squadra (0,N) -- Partita (1,1) @ 1 -0.3\nassociazione gioca fuori: Squadra (0,N) -- Partita (1,1) @ 1 0.3\nassociazione sposa: Persona (0,1) -- Persona (0,1)\nassociazione conosce: Persona (0,N) -- Regista (0,N)\nassociazione stima: Persona (0,N) -- Regista (0,N) @ 1 2.8\n",
-   "schema": ["**Registi**(", "Persone.CodFiscale_sposa: unico", "«Nome_squadra» c'è già", "due relazioni si chiamano «Persone_Registi»"],
-   "disegno": ["una linea attraversa «sposa»"]},
-  {"nome": "rombi con due e tre attributi per lato: le etichette non si toccano",
+   "schema": [
+    "**Registi**(",
+    "Persone.CodFiscale_sposa: unico",
+    "«Nome_squadra» c'è già",
+    "due relazioni si chiamano «Persone_Registi»"
+   ],
+   "disegno": [
+    "una linea attraversa «sposa»"
+   ]
+  },
+  {
+   "nome": "rombi con due e tre attributi per lato: le etichette non si toccano",
    "er": "titolo: Stage\nentita Studente @ 0 0\n    sinistra: *Matricola, Nome\nentita Azienda @ 2 0\n    destra: *PartitaIVA, Nome\nentita Corso @ 0 1.6\n    sinistra: *CodCorso, Nome\nassociazione svolge uno stage in: Studente (0,N) -- Azienda (0,N)\n    sopra: DataInizio, DataFine\n    sotto: NumeroOre, Giudizio (0,1), Valutazione\nassociazione segue: Studente (0,N) -- Corso (0,N)\n    destra: DataIscrizione, Voto, Frequenza (0,1)\n",
-   "schema": ["**Corsi**(", "**Studenti_Aziende**("],
-   "disegno": []}
+   "schema": [
+    "**Corsi**(",
+    "**Studenti_Aziende**("
+   ],
+   "disegno": []
+  }
  ],
- "plurali": {"Corso": "Corsi", "Regista": "Registi", "Rivista": "Riviste", "Atleta": "Atleti", "Programma": "Programmi", "Medico": "Medici", "Videogioco": "Videogiochi",
-             "Incarico": "Incarichi", "Psicologo": "Psicologi", "Catalogo": "Cataloghi", "Citta": "Citta", "Visita": "Visite", "Video": "Video", "Negozio": "Negozi",
-             "Provincia": "Province", "Agenzia": "Agenzie", "Collega": "Colleghi"},
+ "plurali": {
+  "Corso": "Corsi",
+  "Regista": "Registi",
+  "Rivista": "Riviste",
+  "Atleta": "Atleti",
+  "Programma": "Programmi",
+  "Medico": "Medici",
+  "Videogioco": "Videogiochi",
+  "Incarico": "Incarichi",
+  "Psicologo": "Psicologi",
+  "Catalogo": "Cataloghi",
+  "Citta": "Citta",
+  "Visita": "Visite",
+  "Video": "Video",
+  "Negozio": "Negozi",
+  "Provincia": "Province",
+  "Agenzia": "Agenzie",
+  "Collega": "Colleghi"
+ },
  "query": [
-  {"nome": "HAVING con una funzione: la variante senza HAVING è SQL valido, e questi dati non la smascherano",
+  {
+   "nome": "HAVING con una funzione: la variante senza HAVING è SQL valido, e questi dati non la smascherano",
    "sql": "SELECT Genere, COUNT(*) AS N FROM Libri GROUP BY Genere HAVING COUNT(*) >= 2 ORDER BY COUNT(*) DESC, Genere",
-   "attesi": ["NO  HAVING dimenticato"], "vietati": ["non eseguibil"]},
-  {"nome": "BETWEEN e IN: gli estremi si controllano, l'AND di BETWEEN non si cambia",
+   "attesi": [
+    "NO  HAVING dimenticato"
+   ],
+   "vietati": [
+    "non eseguibil"
+   ]
+  },
+  {
+   "nome": "BETWEEN e IN: gli estremi si controllano, l'AND di BETWEEN non si cambia",
    "sql": "SELECT Titolo FROM Libri WHERE AnnoPubblicazione BETWEEN 1990 AND 2000 AND Genere IN ('Giallo', 'Fantasy') ORDER BY Titolo",
-   "attesi": ["NO  BETWEEN senza il primo estremo", "6 varianti"], "vietati": ["non eseguibil"]},
-  {"nome": "un apostrofo nei commenti non è codice",
+   "attesi": [
+    "NO  BETWEEN senza il primo estremo",
+    "6 varianti"
+   ],
+   "vietati": [
+    "non eseguibil"
+   ]
+  },
+  {
+   "nome": "un apostrofo nei commenti non è codice",
    "sql": "-- l'elenco dei libri con la WHERE\nSELECT ISBN, Titolo FROM Libri WHERE AnnoPubblicazione >= 2000 ORDER BY ISBN; -- fine dell'elenco",
-   "attesi": ["OK soluzione: 4 varianti, 4 smascherate"], "vietati": ["non eseguibil", "ATTENZIONE"]}
- ]
+   "attesi": [
+    "OK soluzione: 4 varianti, 4 smascherate"
+   ],
+   "vietati": [
+    "non eseguibil",
+    "ATTENZIONE"
+   ]
+  }
+ ],
+ "tabelle": {
+  "nome": "giro di chiavi esterne, 1 a 1, partecipazioni facoltative, «tutto su», tipi e vincoli",
+  "er": "titolo: Giro e facoltativi\nentita Reparto @ 0 0\n    sinistra: *CodReparto, Nome\n    tipo CodReparto: Testo fisso; lunghezza 4\n    tipo Nome: Testo; lunghezza ≤ 30; unico\nentita Impiegato @ 2 0\n    destra: *Matricola, Cognome, Paga\n    tipo Matricola: Intero; valore > 0\n    tipo Cognome: Testo; lunghezza ≤ 30\n    tipo Paga: Decimale; cifre 7,2, valore ≥ 0\nentita Camion @ 0 2\n    destra: Portata\n    tipo Portata: Intero; valore > 0\nentita Mezzo @ 1 1.5\n    destra: *Targa\n    tipo Targa: Testo fisso; lunghezza 7\nentita Rimorchio @ 0 3\n    sinistra: *Id\n    tipo Id: Intero\ngerarchia Mezzo: Camion (nt,e)\n    traduzione: tutto su\nassociazione lavora in: Impiegato (1,1) -- Reparto (1,N) @ 1 0.2\nassociazione dirige: Reparto (1,1) -- Impiegato (0,1) @ 1 -0.2\n    sopra: DataInizio\n    tipo DataInizio: Data\nassociazione traina: Camion (1,1) -- Rimorchio (0,N)\nassociazione sposa: Impiegato (0,1) -- Impiegato (0,1)\n    chiave esterna: MatricolaConiuge\ncheck Impiegati: MatricolaConiuge <> Matricola\n",
+  "schema": [
+   "Impiegati: MatricolaConiuge può essere NULL (partecipazione facoltativa a «sposa»)",
+   "Mezzi: Id_rimorchio può essere NULL",
+   "Mezzi: Portata è opzionale"
+  ],
+  "sql": [
+   "Matricola INT NOT NULL UNIQUE",
+   "MatricolaConiuge INT UNIQUE,",
+   "Nome VARCHAR(30) NOT NULL UNIQUE",
+   "Paga DECIMAL(7,2) NOT NULL",
+   "Id_rimorchio INT,",
+   "CHECK (Paga >= 0)",
+   "CHECK (MatricolaConiuge <> Matricola)",
+   "ALTER TABLE Reparti\n    ADD FOREIGN KEY (Matricola) REFERENCES Impiegati(Matricola);"
+  ]
+ }
 }

@@ -29,7 +29,7 @@ Dura un minuto e mezzo. Servono Node, PHP, un browser (Chrome o Chromium) e Play
 16. I casi difficili della produzione (`dati/casi-produzione.json`): elenchi interrotti, codice nei titoli e nelle tabelle, menù con `&` e tag, correzione delle domande CodeRunner, codici di partenza già giusti o che non terminano, ordine non unico, posizioni ripetute, tipologie tolte.
 17. Il giro completo: un backup importato e rigenerato dà le stesse domande, e il confronto dopo una modifica in Moodle propone di cambiare solo le righe modificate.
 
-18. I casi difficili di database, E/R, tracce e mappe (`dati/casi-progettazione.json`): plurali, nomi doppi nello schema, scritte sovrapposte nel diagramma, varianti sbagliate delle query, celle con «|», campi di gestione delle mappe.
+18. I casi difficili di database, E/R, tracce e mappe (`dati/casi-progettazione.json`): plurali, nomi doppi e campi facoltativi nello schema, tabelle in SQL, scritte sovrapposte nel diagramma, varianti sbagliate delle query, celle con «|», campi di gestione delle mappe.
 
 15. La griglia di valutazione con un numero di livelli diverso da cinque: fasce, livello raggiunto, descrittori, tabella (e le colonne del Word, nel controllo 13).
 

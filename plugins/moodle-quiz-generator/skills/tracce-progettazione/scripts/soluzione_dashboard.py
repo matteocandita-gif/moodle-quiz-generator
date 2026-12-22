@@ -2,7 +2,7 @@
 """Il campo «soluzione» di una traccia della dashboard «Tracce di progettazione», dal modello E/R (file .er).
 
 Uso:
-    python3 soluzione_dashboard.py MODELLO.er --png ID_ASSET [--tabelle TABELLE.sql] [--generata AAAA-MM-GG]
+    python3 soluzione_dashboard.py MODELLO.er --png ID_ASSET [--tabelle [TABELLE.sql]] [--generata AAAA-MM-GG]
                                   [--uscita FILE.json]
 
 Scrive (su schermo o in FILE.json) il JSON da mettere in `soluzione` del documento della traccia
@@ -13,8 +13,9 @@ Scrive (su schermo o in FILE.json) il JSON da mettere in `soluzione` del documen
 - documentazione e schema sono quelli di diagrammi-er (documentazione.py, schema_relazionale.py --formato=libro);
 - le query vengono dai blocchi «query:» del .er, nell'ordine; la pagina le numera da sola (1, 2, 3…),
   quindi nel .er la richiesta si scrive senza numero;
-- tabelle (solo con --tabelle) è il codice SQL dei CREATE TABLE in MySQL, già provato: serve quando la traccia
-  chiede la definizione SQL delle tabelle (testo.presentare.sql_tabelle);
+- tabelle (solo con --tabelle) è il codice SQL dei CREATE TABLE in MySQL: serve quando la traccia chiede la
+  definizione SQL delle tabelle (testo.presentare.sql_tabelle). Senza un file le genera tabelle_sql.py di
+  diagrammi-er dallo stesso modello; le tabelle si provano su MySQL prima di salvarle;
 - ID_ASSET è l'id dell'immagine del diagramma caricata come asset della pagina («-» se non c'è ancora:
   il campo png resta vuoto e la scheda mostra la soluzione senza diagramma).
 Note e avvisi degli script di diagrammi-er escono su stderr: vanno letti.
@@ -79,6 +80,12 @@ def main():
         raise SystemExit(__doc__)
     generata = opz.get("generata") or datetime.date.today().isoformat()
     tabelle = open(opz["tabelle"], encoding="utf-8").read() if opz.get("tabelle") else None
+    if "tabelle" in opz and not opz["tabelle"]:
+        import tabelle_sql
+        tabelle, avvisi, note = tabelle_sql.tabelle(open(pos[0], encoding="utf-8").read())
+        sr.NOTE.clear(), sr.AVVISI.clear()           # li ristampa lo schema relazionale
+        for x in ["NOTA: " + n for n in note] + ["AVVISO: " + av for av in avvisi]:
+            print(x, file=sys.stderr)
     s = soluzione(open(pos[0], encoding="utf-8").read(), opz["png"], generata, tabelle)
     testo = json.dumps(s, ensure_ascii=False, indent=1)
     if opz.get("uscita"):

@@ -2,7 +2,7 @@
 
 Un file di testo, una riga per elemento. Le righe vuote e quelle che cominciano con `#` non contano. Le righe **rientrate** (spazi o tab) appartengono all'entità, all'associazione o alla gerarchia della riga sopra.
 
-Una descrizione minima basta per il diagramma; le righe in più servono solo ai moduli che le usano. La colonna **Modulo** dice chi usa ogni riga: **D** diagramma, **S** schema relazionale, **Doc** documentazione.
+Una descrizione minima basta per il diagramma; le righe in più servono solo ai moduli che le usano. La colonna **Modulo** dice chi usa ogni riga: **D** diagramma, **S** schema relazionale, **Doc** documentazione, **Sql** tabelle in SQL.
 
 ```
 titolo: Noleggio veicoli
@@ -40,6 +40,7 @@ associazione con: Auto (0,1) -- Conducente (1,N)
 | `griglia: L A` | D | larghezza di una colonna e altezza di una riga, in pixel (predefinite 250 e 170) |
 | `ipotesi: …` | Doc | un'ipotesi aggiuntiva; una riga per ipotesi |
 | `vincolo: …` | Doc | un vincolo non esprimibile; una riga per vincolo |
+| `check TABELLA: ESPRESSIONE` | Sql | un `CHECK` già scritto in SQL per un vincolo che si controlla su una riga ma non sta nei tipi (`check Volontari: CodFiscaleTutor <> CodFiscale`); la tabella è quella dello schema relazionale. La riga `vincolo:` a parole resta |
 | `query: RICHIESTA` | soluzione | una query SQL della soluzione: la richiesta della traccia sulla riga, il codice sulle righe rientrate sotto (i rientri interni restano; i commenti `--` spiegano le scelte); una riga `query:` per query, nell'ordine della traccia |
 | `colori: entita=… associazioni=…` | D | da non scrivere nei diagrammi nuovi (valgono entità azzurre e associazioni bianche); solo per ridisegnare com'è una figura esistente del libro: `rosa`, `verde`, `giallo`, `arancio`, `bianco`, `azzurro` |
 
@@ -56,7 +57,7 @@ associazione con: Auto (0,1) -- Conducente (1,N)
 | `identificata da: ASSOC1, ASSOC2` | tutti | entità debole: la chiave comprende anche le chiavi delle entità collegate da queste associazioni |
 | `descrizione: …` | Doc | descrizione dell'entità |
 | `sinonimi: …` | Doc | sinonimi presenti nel testo (Utente, Stanza) |
-| `tipo ATTRIBUTO: TIPO; VINCOLI` | Doc | tipo di dato dall'elenco del libro e vincoli (`tipo PrezzoNotte: Decimale; valore > 0`); la chiave primaria si aggiunge da sola |
+| `tipo ATTRIBUTO: TIPO; VINCOLI` | Doc, Sql | tipo di dato dall'elenco del libro e vincoli (`tipo PrezzoNotte: Decimale; valore > 0`); la chiave primaria si aggiunge da sola. Diventano SQL: `lunghezza 8`, `lunghezza ≤ 30`, `cifre 5,1` (decimali; predefinito 8,2), `valori ammessi: {A, B}`, `valore ≥ 0`, `≥ DataInizio`, `successiva a DataInizio`, `unico`, `unico insieme a B` |
 | `plurale: …` | S | nome della relazione, se il plurale calcolato non va (`plurale: Compagnie`): quelli calcolati sono nelle NOTE |
 | `larghezza: N` | D | larghezza minima del rettangolo in pixel, quando su un lato arrivano più linee e i rombi devono stargli di fronte (`larghezza: 420`) |
 
@@ -76,7 +77,7 @@ associazione con: Auto (0,1) -- Conducente (1,N)
 | Riga rientrata | Modulo | Significato |
 |---|---|---|
 | `sopra: …` · `sotto: …` · `sinistra: …` · `destra: …` · `attributi: …` | tutti | attributi dell'associazione (per un rombo tra due entità in colonna usa `sinistra` o `destra`); fino a tre per lato: se le etichette non ci stanno, i gambetti si aprono a ventaglio da soli |
-| `descrizione: …` · `tipo ATTRIBUTO: TIPO; VINCOLI` | Doc | come per le entità |
+| `descrizione: …` · `tipo ATTRIBUTO: TIPO; VINCOLI` | Doc, Sql | come per le entità |
 | `chiave esterna: NOME` | S | nome della chiave esterna (1 a N, 1 a 1, ricorsiva 1 a N: `chiave esterna: id_capo`); serve sempre quando la stessa entità si collega due volte (`CodSquadraCasa`, `CodSquadraOspite`) |
 | `chiavi esterne: A, B` | S | N a N: i nomi delle due chiavi esterne, nell'ordine delle entità (obbligatori nella N a N ricorsiva: `chiavi esterne: Id_seguace, Id_seguito`) |
 | `tabella: NOME` | S | N a N: nome della relazione nuova (predefinito Plurale1_Plurale2; per le ricorsive un nome che dica il legame: `tabella: Colleghi`) |

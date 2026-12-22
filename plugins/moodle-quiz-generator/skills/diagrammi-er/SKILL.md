@@ -7,7 +7,7 @@ description: "Progettazione concettuale e logica nella notazione del libro dell'
 
 **Lingua.** Rispondi all'utente sempre in italiano, anche quando il messaggio che avvia la skill o il comando è in inglese: quando si sceglie un comando o una skill dal menù senza scrivere nulla, l'app aggiunge da sola una frase in inglese.
 
-Questa skill fa la progettazione di un database nella notazione che l'utente usa nel suo libro di quinta (capitolo 3) e in classe. Tutto parte da un'unica **descrizione testuale** del modello E/R (file `.er`); da lì quattro moduli indipendenti producono solo quello che serve.
+Questa skill fa la progettazione di un database nella notazione che l'utente usa nel suo libro di quinta (capitolo 3) e in classe. Tutto parte da un'unica **descrizione testuale** del modello E/R (file `.er`); da lì cinque moduli indipendenti producono solo quello che serve.
 
 ## I moduli: si produce solo ciò che serve
 
@@ -15,8 +15,9 @@ Questa skill fa la progettazione di un database nella notazione che l'utente usa
 |---|---|---|---|
 | **Diagramma** | `disegna_er.py` | `.drawio` (originale da ritoccare in draw.io) e `.png` | entità con attributi e chiave, associazioni con cardinalità, gerarchie, **posizioni** sulla griglia |
 | **Schema relazionale** | `schema_relazionale.py` | le relazioni in formato libro o quiz, con i vincoli | entità, chiavi, associazioni, gerarchie con la strategia di traduzione; posizioni non necessarie |
+| **Tabelle in SQL** | `tabelle_sql.py` | i `CREATE TABLE` per MySQL con chiavi, `NOT NULL`, `UNIQUE` e `CHECK`, nell'ordine giusto | in più: tipi di dato e vincoli; righe `check` per i vincoli che non stanno nei tipi |
 | **Documentazione** | `documentazione.py` | ipotesi, tabelle delle entità e delle associazioni, vincoli non esprimibili (Markdown) | in più: descrizioni, sinonimi, tipi di dato e vincoli, ipotesi, vincoli non esprimibili |
-| **Soluzione completa** | `soluzione.py` | un file solo con traccia, ipotesi, diagramma, documentazione, schema, definizione delle tabelle (`--tabelle=TABELLE.sql`, se la traccia la chiede) e query SQL (o le parti scelte con `--parti=`): **HTML** (predefinito), **Word** (`--file=docx`) o Markdown per il libro (`--file=md`, con il PNG a parte) | tutto il sopra, più la traccia (blocco `traccia:`) e le query richieste (blocchi `query:`) |
+| **Soluzione completa** | `soluzione.py` | un file solo con traccia, ipotesi, diagramma, documentazione, schema, definizione delle tabelle (`--tabelle`, se la traccia la chiede) e query SQL (o le parti scelte con `--parti=`): **HTML** (predefinito), **Word** (`--file=docx`) o Markdown per il libro (`--file=md`, con il PNG a parte) | tutto il sopra, più la traccia (blocco `traccia:`) e le query richieste (blocchi `query:`) |
 
 Regola: **produci solo quello che la richiesta chiede.** Per una domanda di quiz su un diagramma basta il diagramma, con una descrizione senza descrizioni né tipi. Per «traduci questo E/R» basta lo schema. La soluzione completa (ipotesi, diagramma, documentazione, schema) solo quando si chiede la soluzione di un esercizio o lo si dice esplicitamente. Le parti in più si aggiungono alla stessa descrizione quando servono, senza riscriverla.
 
@@ -36,7 +37,7 @@ Regola: **produci solo quello che la richiesta chiede.** Per una domanda di quiz
 
 ## Le regole di traduzione e di documentazione
 
-**Schema relazionale** (capitolo 3 del libro, applicate da `schema_relazionale.py`): ogni entità diventa una relazione al plurale con la chiave sottolineata; 1 a N: chiave esterna dalla parte con massimo 1, e gli attributi dell'associazione la seguono; 1 a 1: chiave esterna dalla parte con partecipazione obbligatoria, ed è unica (va tra i vincoli); N a N: relazione nuova con le due chiavi esterne, insieme chiave primaria; entità debole: la chiave esterna entra nella chiave, tra i primi campi; gerarchie: «tutto su», «tutto giù» o «lasciare tutto» (predefinita, perché funziona sempre), con gli avvisi dove il libro le sconsiglia. Formati: `--formato=libro` (`**Veicoli**(<u>Codice</u>, Marca, Codice_compagnia*)`) e `--formato=quiz` (`Veicoli (__Codice__, Marca, Codice_compagnia*)`, la convenzione delle tracce della dashboard dei quiz).
+**Schema relazionale** (capitolo 3 del libro, applicate da `schema_relazionale.py`): ogni entità diventa una relazione al plurale con la chiave sottolineata; 1 a N: chiave esterna dalla parte con massimo 1, e gli attributi dell'associazione la seguono (con partecipazione (0,1) «possono essere NULL», tra i vincoli); 1 a 1: chiave esterna dalla parte con partecipazione obbligatoria, ed è unica (va tra i vincoli); N a N: relazione nuova con le due chiavi esterne, insieme chiave primaria; entità debole: la chiave esterna entra nella chiave, tra i primi campi; gerarchie: «tutto su», «tutto giù» o «lasciare tutto» (predefinita, perché funziona sempre), con gli avvisi dove il libro le sconsiglia. Formati: `--formato=libro` (`**Veicoli**(<u>Codice</u>, Marca, Codice_compagnia*)`) e `--formato=quiz` (`Veicoli (__Codice__, Marca, Codice_compagnia*)`, la convenzione delle tracce della dashboard dei quiz).
 
 **Nomi delle chiavi esterne** (regola dell'utente): il nome deve dire senza ambiguità a quale campo punta. Se la chiave puntata ha già un nome chiaro (CodCliente, ISBN, Matricola) la chiave esterna si chiama allo stesso modo; se ha un nome generico (Codice, Id, Numero, Nome, Cod_f) non si ripete mai così com'è: si aggiunge l'entità puntata (Codice_compagnia, Id_dipendente); le chiavi composte prendono sempre il nome dell'entità (Nome_comune, Provincia_comune). Nelle ricorsive il nome dice il ruolo (id_capo, Id_seguace, Id_seguito): va indicato nella descrizione.
 
@@ -54,6 +55,7 @@ Regola: **produci solo quello che la richiesta chiede.** Per una domanda di quiz
 | `scripts/modello_er.py` | la lettura della descrizione, comune a tutti i moduli |
 | `scripts/disegna_er.py`, `scripts/drawio_png.py` | diagramma; `drawio_png.py` rifà il PNG da un `.drawio` ritoccato in draw.io |
 | `scripts/schema_relazionale.py` | schema relazionale |
+| `scripts/tabelle_sql.py` | `CREATE TABLE` per MySQL; quali vincoli traduce è scritto in testa allo script |
 | `scripts/documentazione.py` | documentazione |
 | `scripts/soluzione.py` | soluzione completa in un file solo: HTML (diagramma dentro il file, si stampa o si salva in PDF dal browser), Word, Markdown |
 | `references/descrizione.md` | **sempre** prima di scrivere una descrizione: il formato completo, quali righe servono a quale modulo, le regole per un diagramma leggibile |
