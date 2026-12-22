@@ -166,7 +166,7 @@ def attesa_file(p):
     p.locator("#quizSel").select_option("coi-file")
     p.click("#tab-scaletta")
     p.wait_for_timeout(200)
-    if "Claude aspetta i tuoi file" not in testo_visibile(p) or not p.locator('.actrow a[href="https://claude.ai/cowork/cse_prova"]').count():
+    if "Claude aspetta i tuoi file" not in testo_visibile(p) or not p.locator('.actrow a[href="https://claude.ai/code/session_prova"]').count():
         manca.append("un quiz che aspetta i file deve dirlo e dare il link alla chat")
         return manca
     p.click("[data-act=senza-file]")
@@ -284,8 +284,8 @@ def percorso_correzioni(p):
             manca.append("la vista «%s» è vuota" % vista)
         if vista == "riep" and p.eval_on_selector("tr[data-apri='AL-IU'] td.voto10", "x => x.textContent") != "9,59,52":
             manca.append("nel riepilogo il voto di AL IU non è 9,5 con accanto quello esatto, 9,52")
-    if "https://claude.ai/cowork/cse_prova" not in visti:
-        manca.append("il link alla chat della correzione deve aprirsi tra le chat, non in Claude Code")
+    if "https://claude.ai/code/session_prova" not in visti:
+        manca.append("il link alla chat della correzione deve essere quello salvato: l'app non apre claude.ai/cowork da una pagina")
     return manca + prova_importazione(p) + regole_correzioni(p) + salvataggi_correzioni(p)
 
 
@@ -517,8 +517,8 @@ def percorso_tracce(p):
         p.locator("[data-tab]").nth(i).click()
         p.wait_for_timeout(150)
         visti |= link_visibili(p)
-    if "https://claude.ai/cowork/cse_prova" not in visti:
-        manca.append("il link alla chat della traccia deve aprirsi tra le chat, non in Claude Code")
+    if "https://claude.ai/code/session_prova" not in visti:
+        manca.append("il link alla chat della traccia deve essere quello salvato: l'app non apre claude.ai/cowork da una pagina")
     if "piattaforma di streaming" not in p.inner_text("#main").lower():
         manca.append("nella scheda non si vede il titolo della traccia")
     manca += ipotesi_soluzione(p)

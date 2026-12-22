@@ -2,6 +2,12 @@
 
 Le novità di ogni versione di «Moodle: quiz generator». Le righe segnate **Dashboard** cambiano la pagina «Bozze dei quiz», quelle segnate **Editor mappe** la pagina «Mappe dei prerequisiti», quelle segnate **Tracce** la pagina «Tracce di progettazione», quelle segnate **Correzione verifiche** la pagina con lo stesso nome: Claude propone di aggiornarle, e quiz e mappe salvati restano.
 
+## 0.16.38 — 22/12/2026
+
+- **Dashboard** (pagina 0.14.5), **Correzione verifiche** (1.11.2) e **Tracce** (1.5.4): i link alle conversazioni tornano quelli di prima della 0.16.37. L'app di Claude non apriva i nuovi indirizzi da dentro una pagina («Impossibile aprire questo link qui»). Si aprono quindi di nuovo in Claude Code.
+- **Da fare**: aggiornare le tre pagine. Quiz, correzioni e tracce salvati restano.
+- Prove superate.
+
 ## 0.16.37 — 22/12/2026
 
 - **Dashboard** (pagina 0.14.4), **Correzione verifiche** (1.11.1) e **Tracce** (1.5.3): i link alle conversazioni con Claude ora si aprono tra le chat, non più in Claude Code. Vale anche per quelli già salvati.
