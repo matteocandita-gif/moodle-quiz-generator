@@ -579,6 +579,7 @@
       if (g.personalizzata && !rq[k] && g.righe.some(function (x) { return x.tipo === k; })) avv.push("la griglia personalizzata ha la riga del" + (k === "documentazione" ? "la documentazione" : "la definizione SQL") + ", ma la traccia non la chiede");
     });
     if (t.pdp && t.pdp.riduzioni) Object.keys(t.pdp.riduzioni).forEach(function (k) {
+      if (!t.pdp.riduzioni[k]) return; /* riduzione tolta dalla pagina: resta la chiave vuota */
       if (!/^(presentare\.(er|documentazione|relazionale|sql_tabelle)|query\.\d+|php)$/.test(k)) avv.push("riduzione PDP con una chiave sconosciuta: " + k);
       else if (/^presentare\./.test(k) && !vociPresentare(t).some(function (v) { return "presentare." + v.chiave === k; })) avv.push("riduzione PDP su una voce che la traccia non chiede: " + k);
     });

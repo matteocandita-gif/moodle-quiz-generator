@@ -33,6 +33,7 @@ header.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-con
 .ordine{display:flex;gap:6px;align-items:center;font-size:.85rem;color:var(--muted)}
 .ordine button{font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:5px 10px;cursor:pointer}
 .viste{display:flex;gap:0;border:1px solid var(--line);border-radius:7px;overflow:hidden;width:max-content;max-width:100%}
+@media (max-width:760px){.viste{flex-wrap:wrap;width:auto}.viste button{flex:1 1 auto}}
 .viste button{font:inherit;font-size:.88rem;border:0;background:var(--panel);color:var(--ink);padding:6px 14px;cursor:pointer;border-right:1px solid var(--line)}
 .viste button:last-child{border-right:0}
 .viste button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
@@ -594,9 +595,9 @@ details.somi-scartate summary{cursor:pointer;color:var(--muted);font-size:.9rem;
 /* incluso: griglia.js — fine */
 </script>
 <script>
-const VERSIONE_PAGINA="1.8.4"; /* alzala a ogni modifica della pagina: la skill propone l'aggiornamento */
+const VERSIONE_PAGINA="1.9.0"; /* alzala a ogni modifica della pagina: la skill propone l'aggiornamento */
 const DISCLAIMER_STD = "Il seguente feedback è stato scritto con l'aiuto di una IA generativa. La valutazione è stata svolta dal docente.";
-const st = { nuova:false, verifiche:{}, vid:null, domande:{}, val:{}, res:{}, resClasse:null, fb:{}, fbEsiste:false, somi:null, vista:"domanda", ordine:1, tab:null, stud:null, soloMoodle:false, nascondiRisp:false, db:null, unsub:[] };
+const st = { nuova:false, verifiche:{}, vid:null, domande:{}, val:{}, res:{}, resClasse:null, fb:{}, somi:null, vista:"domanda", ordine:1, tab:null, stud:null, soloMoodle:false, nascondiRisp:false, db:null, unsub:[] };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt = n => (n == null || n === "" || isNaN(n)) ? "—" : (Math.round(n*100)/100).toString().replace(".", ",");
@@ -666,27 +667,40 @@ const anteprima = c => /`|\*\*/.test(c||"") ? corpoHtml(c) : "";
 // Resoconto per il docente: righe «Etichetta: testo», con l'etichetta in grassetto; il codice come nei commenti.
 const resHtml = t => corpoHtml(t).replace(/<p>([A-ZÀ-Ý][^<:]{1,40}):/g, "<p><b>$1:</b>");
 const oggiISO = () => new Date().toISOString().slice(0, 10);
+// Il testo che stai scrivendo sta in bozzeRes finché non lo salvi: se la pagina si ridisegna (perché Claude scrive altre righe) resta aperto
+const bozzeRes = {};
+const chiaveRes = id => `${st.vid}|${id}|${id === "stud" ? st.stud : ""}`;
 function resocontoHtml(id, titolo, r, vuoto){
-  const t = r?.testo || "";
+  const t = r?.testo || "", bozza = bozzeRes[chiaveRes(id)], apri = bozza !== undefined;
   const quando = r?.aggiornato ? "Aggiornato il " + esc(String(r.aggiornato).slice(0,10).split("-").reverse().join("/")) + (r.modificato ? " · modificato da te" : "") : "";
   return `<section class="riquadro resoconto" aria-labelledby="t-${id}"><h3 id="t-${id}">${titolo} <span class="n">solo per te</span></h3>
     ${t ? `<div class="res-testo">${resHtml(t)}</div>` : `<p class="n">${vuoto}</p>`}
-    <textarea class="in-res" id="rt-${id}" hidden>${esc(t)}</textarea>
-    <div class="riga"><button class="btn" data-res="${id}">${t ? "Modifica" : "Scrivi"}</button><span class="n">${quando}</span><span class="salvato" id="rs-${id}"></span></div></section>`;
+    <textarea class="in-res" id="rt-${id}" ${apri ? 'style="min-height:240px"' : "hidden"}>${esc(apri ? bozza : t)}</textarea>
+    <div class="riga"><button class="btn" data-res="${id}">${apri ? "Salva" : t ? "Modifica" : "Scrivi"}</button>${apri ? `<button class="btn" data-res-no="${id}">Annulla</button>` : ""}<span class="n">${quando}</span><span class="salvato" id="rs-${id}"></span></div></section>`;
 }
 function collegaRes(id, salva){
   const b = document.querySelector(`[data-res="${id}"]`), ta = $("#rt-" + id); if (!b || !ta) return;
+  const chiave = chiaveRes(id), no = document.querySelector(`[data-res-no="${id}"]`);
+  ta.oninput = () => { bozzeRes[chiave] = ta.value; };
+  if (no) no.onclick = () => { delete bozzeRes[chiave]; render(); };
   b.onclick = async () => {
-    if (ta.hidden) { ta.hidden = false; ta.style.minHeight = "240px"; ta.focus(); b.textContent = "Salva"; return; }
+    if (ta.hidden) { bozzeRes[chiave] = ta.value; render(); $("#rt-" + id)?.focus(); return; }
     b.disabled = true;
-    try { await salva(ta.value); } catch(e){ $("#rs-" + id).textContent = "Non salvato: " + (e.code || "errore"); b.disabled = false; return; }
-    ta.blur(); render();
+    try { await salva(ta.value); } catch(e){ $("#rs-" + id).textContent = "Non salvato: " + (e.code || "errore") + ". Il testo resta qui: riprova."; b.disabled = false; return; }
+    delete bozzeRes[chiave]; ta.blur(); render();
   };
 }
 async function salvaResStud(k, testo){
   const ref = st.db.collection(`verifiche/${st.vid}/resoconti`).doc("studenti");
-  const riga = {righe: {[k]: {testo, aggiornato: oggiISO(), modificato: true}}};
-  try { await ref.update(riga); } catch(_) { await ref.set(riga); }
+  await unisci(ref, {righe: {[k]: {testo, aggiornato: oggiISO(), modificato: true}}});
+}
+// Aggiunge campi a un documento, creandolo se non c'è. set sostituisce tutto: si usa solo se il database ha risposto che il
+// documento non esiste, mai perché un update è fallito (cancellerebbe le righe degli altri studenti).
+async function unisci(ref, campi){
+  const s = await ref.get();
+  if (s.exists) return ref.update(campi);
+  if (s.metadata?.fromCache) throw {code: "unavailable"};
+  return ref.set(campi);
 }
 
 async function copia(testo, html){
@@ -702,22 +716,50 @@ async function copia(testo, html){
   }
 }
 
-const pending = {};
+/* Le modifiche fatte nelle caselle: coda con un ritardo breve, una scrittura per volta per documento. Finché il database non
+   conferma, il valore scritto qui vince su quello che arriva da fuori; se la scrittura non riesce si riprova da sola e il testo resta.
+   La chiave ha anche la verifica: «D03__AL-IU» c'è in tutte. */
+const TRANSITORI = /^(unavailable|resource_exhausted|errore)$/, MAX_PROVE = 8;
+function codaScritture(scriviDoc, segna){
+  const attesa = {}, volo = {}, catene = {};
+  const kv = (vid, id) => vid + "|" + id;
+  function metti(vid, id, campi, ms = 600, prove = 0){
+    const k = kv(vid, id); clearTimeout(attesa[k]?.t);
+    attesa[k] = {vid, id, prove, campi: {...(attesa[k]?.campi || {}), ...campi}, t: ms == null ? null : setTimeout(() => salva(k), ms)};
+  }
+  async function salva(k){
+    const p = attesa[k]; if (!p || !st.db) return !p;
+    clearTimeout(p.t); delete attesa[k]; (volo[k] ||= []).push(p.campi);
+    const doc = p.vid + "|" + p.id.split("__")[0], prima = catene[doc] || Promise.resolve();
+    const mia = prima.then(() => scriviDoc(p.vid, p.id, p.campi)); catene[doc] = mia.catch(() => {});
+    try { await mia; segna(p.vid, p.id, "Salvato"); return true; }
+    catch(e){
+      const c = e?.code || "errore", ancora = TRANSITORI.test(c) && p.prove < MAX_PROVE, dopo = attesa[k]?.campi || {};
+      metti(p.vid, p.id, {...p.campi, ...dopo}, ancora ? 5000 : null, p.prove + 1);   // ciò che hai scritto intanto vince
+      segna(p.vid, p.id, ancora ? "Non salvato (" + c + "): riprovo tra poco" : "Non salvato (" + c + "): copia il testo prima di chiudere la pagina");
+      return false;
+    } finally { volo[k] = volo[k].filter(x => x !== p.campi); }
+  }
+  return {
+    metti,
+    salva: (vid, id) => salva(kv(vid, id)),
+    sopra: (vid, id) => Object.assign({}, ...(volo[kv(vid, id)] || []), attesa[kv(vid, id)]?.campi || {}),   // da mettere sopra i dati che arrivano
+    chiavi: vid => [...new Set([...Object.keys(attesa), ...Object.keys(volo).filter(k => volo[k].length)])].filter(k => k.startsWith(vid + "|")).map(k => k.slice(vid.length + 1)),
+    async svuota(){ let tutte = true; for (const k of Object.keys(attesa)) tutte = await salva(k) && tutte; await Promise.all(Object.values(catene)); return tutte; }
+  };
+}
+const codaRighe = codaScritture((vid, id, campi) => { const [d, k] = id.split("__");
+  return st.db.collection(`verifiche/${vid}/valutazioni`).doc(d).update({righe: {[k]: campi}}); },
+  (vid, id, t) => { if (vid === st.vid) segnaSalvato(id, t); });
 function scrivi(id, campi){
   Object.assign(st.val[id], campi);
-  clearTimeout(pending[id]?.t);
-  pending[id] = { t: setTimeout(() => salvaRiga(id), 600), vid: st.vid, campi: Object.assign(pending[id]?.campi || {}, campi) };
+  codaRighe.metti(st.vid, id, campi);
   segnaSalvato(id, "…");
 }
-async function salvaRiga(id){
-  const p = pending[id]; if (!p) return;
-  clearTimeout(p.t); delete pending[id];
-  if (!st.db) return;
-  const [docId, chiave] = id.split("__");
-  try { await st.db.collection(`verifiche/${p.vid}/valutazioni`).doc(docId).update({righe: {[chiave]: p.campi}}); segnaSalvato(id, "Salvato"); }
-  catch(e){ segnaSalvato(id, "Non salvato: " + (e.code||"errore")); }
-}
-async function svuotaScritture(){ for (const id of Object.keys(pending)) await salvaRiga(id); }   // una alla volta: più righe stanno nello stesso documento
+// prima di un'operazione su tutta la verifica: se una modifica non si salva, l'operazione non parte
+async function svuotaScritture(){ if (!await codaRighe.svuota()) throw {code: "ci sono modifiche non ancora salvate, riprova tra poco"}; }
+window.addEventListener("pagehide", () => { codaRighe.svuota(); codaFb.svuota(); });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") { codaRighe.svuota(); codaFb.svuota(); } });
 
 /* ---------- rinominare o eliminare uno studente da una verifica ---------- */
 async function rinominaStudente(k, sigla){
@@ -795,20 +837,15 @@ function feedbackDi(k){
   const testo = (t ? disclaimer() + "\n\n" + testoPiano(t) + "\n\n" : "") + testoGriglia(g, punti, pdp);
   return {f, g, manca, html, testo};
 }
-const pendFb = {};
+const codaFb = codaScritture((vid, id, campi) => { const k = id.slice("fb__".length);     // «fb__» tiene in fila le scritture: è un documento solo
+  return unisci(st.db.collection(`verifiche/${vid}/resoconti`).doc("feedback"), {righe: {[k]: campi}}); },
+  (vid, id, t) => { if (vid === st.vid) segnaFb(id.slice("fb__".length), t); });
 function scriviFb(k, campi){
   st.fb[k] = {...(st.fb[k] || {}), ...campi};
-  clearTimeout(pendFb[k]?.t);
-  pendFb[k] = {vid: st.vid, campi: {...(pendFb[k]?.campi || {}), ...campi}, t: setTimeout(() => salvaFb(k), 600)};
+  codaFb.metti(st.vid, "fb__" + k, campi);
   segnaFb(k, "…");
 }
-async function salvaFb(k){
-  const p = pendFb[k]; if (!p || !st.db) return;
-  clearTimeout(p.t); delete pendFb[k];
-  const ref = st.db.collection(`verifiche/${p.vid}/resoconti`).doc("feedback"), riga = {righe: {[k]: p.campi}};
-  try { if (st.fbEsiste) await ref.update(riga); else { await ref.set(riga); st.fbEsiste = true; } segnaFb(k, "Salvato"); }
-  catch(e){ segnaFb(k, "Non salvato: " + (e.code || "errore")); }
-}
+const salvaFb = k => codaFb.salva(st.vid, "fb__" + k);
 function segnaFb(k, t){ const el = document.querySelector(`[data-fb-salv="${CSS.escape(k)}"]`); if (el) el.textContent = t; }
 async function salvaGrigliaVerifica(righe){
   const prima = info().griglia || {};
@@ -880,7 +917,7 @@ ${dove}</div>
   });
   $("#gr-auto")?.addEventListener("click", async () => {
     const v = {...info()}; delete v.griglia; st.verifiche[st.vid] = v;
-    try { await st.db.doc(`verifiche/${st.vid}`).update({griglia: {__delete__: true}}); toast("Griglia automatica"); } catch(e){ toast("Non riuscito: " + (e.code || "errore")); }
+    try { await st.db.doc(`verifiche/${st.vid}`).update({griglia: null}); toast("Griglia automatica");   /* in una pagina __delete__ non esiste: update non toglie chiavi */ } catch(e){ toast("Non riuscito: " + (e.code || "errore")); }
     render();
   });
 }
@@ -916,7 +953,7 @@ function renderElenco(){
   };
   let h = `<p class="riga" style="margin-bottom:12px"><button class="btn pieno" id="nuova">Nuova correzione</button><span class="n">dall'Excel delle risposte di Moodle, anche con i nomi: li toglie la pagina, nel tuo browser</span></p>`;
   h += attive.length ? `<div class="elenco">${attive.map(card).join("")}</div>`
-    : `<div class="vuoto">Nessuna verifica da correggere. In chat: «correggi questa verifica», con l'export «Risposte» di Moodle anonimizzato.</div>`;
+    : `<div class="vuoto">Nessuna verifica da correggere. Comincia con «Nuova correzione»: carichi l'Excel delle risposte, la pagina toglie i nomi, e poi in chat chiedi a Claude di correggerla.</div>`;
   if (tutte.length) h += `<p class="leg">Per archiviare o eliminare una verifica: aprila e vai in «Riepilogo voti».</p>`;
   if (arch.length) h += `<details class="archivio"><summary>Archiviate (${arch.length})</summary><div class="elenco" style="margin-top:10px">${arch.map(card).join("")}</div></details>`;
   $("#vista").innerHTML = h;
@@ -927,7 +964,7 @@ function renderElenco(){
 /* ---------- una verifica ---------- */
 function apri(vid){
   st.unsub.forEach(u => { try{u();}catch(_){} }); st.unsub = [];
-  st.vid = vid; st.domande = {}; st.val = {}; st.res = {}; st.resClasse = null; st.fb = {}; st.fbEsiste = false; st.somi = null; st.tab = null; st.stud = null; salvaUI();
+  st.vid = vid; st.domande = {}; st.val = {}; st.res = {}; st.resClasse = null; st.fb = {}; st.somi = null; st.tab = null; st.stud = null; salvaUI();
   if (!vid) { render(); return; }
   $("#vista").innerHTML = `<div class="vuoto">Caricamento delle correzioni…</div>`;
   const base = `verifiche/${vid}`;
@@ -936,11 +973,10 @@ function apri(vid){
   }, e => { $("#stato").textContent = "Errore nel leggere le domande: " + e.code; }));
   // Resoconti per il docente: documento «studenti» (righe: chiave → {testo, aggiornato, modificato}) e documento «classe»
   st.unsub.push(st.db.collection(base + "/resoconti").limit(10).onSnapshot(s => {
-    st.res = {}; st.resClasse = null; st.fb = {}; st.fbEsiste = false;
+    st.res = {}; st.resClasse = null; st.fb = {};
     s.docs.forEach(d => { if (d.id === "studenti") st.res = d.data().righe || {}; if (d.id === "classe") st.resClasse = d.data();
-      if (d.id === "feedback") { st.fbEsiste = true; st.fb = JSON.parse(JSON.stringify(d.data().righe || {})); } });
-    Object.entries(pendFb).forEach(([k, p]) => { st.fb[k] = {...(st.fb[k] || {}), ...p.campi}; });
-    if (document.activeElement?.classList.contains("in-res") || document.activeElement?.classList.contains("in-fb")) return;
+      if (d.id === "feedback") { st.fb = JSON.parse(JSON.stringify(d.data().righe || {})); } });
+    codaFb.chiavi(vid).forEach(id => { const k = id.slice("fb__".length); st.fb[k] = {...(st.fb[k] || {}), ...codaFb.sopra(vid, id)}; });
     if (st.vista === "studente" || st.vista === "riep" || st.vista === "feedback") render();
   }, () => {}));
   // Controllo delle somiglianze: un documento con le segnalazioni, scritto da Claude; qui si salva solo la decisione
@@ -949,7 +985,7 @@ function apri(vid){
     render();
   }, () => {}));
   st.unsub.push(st.db.collection(base + "/valutazioni").limit(200).onSnapshot(s => {
-    const attivo = document.activeElement; const focusId = attivo?.id; const sel = attivo && "selectionStart" in attivo ? [attivo.selectionStart, attivo.selectionEnd] : null;
+    const focusId = document.activeElement?.id;
     s.docChanges().forEach(ch => {
       const dId = ch.doc.id;
       Object.keys(st.val).forEach(k => { if (k.startsWith(dId + "__")) delete st.val[k]; });
@@ -957,12 +993,12 @@ function apri(vid){
       for (const [chiave, riga] of Object.entries(ch.doc.data().righe || {})) {
         const id = dId + "__" + chiave;
         const nuovo = {id, d: dId, k: chiave, ...riga};
-        if (pending[id]) Object.assign(nuovo, pending[id].campi);
+        Object.assign(nuovo, codaRighe.sopra(vid, id));
         st.val[id] = nuovo;
       }
     });
     const cambiFuori = s.docChanges().some(ch => !ch.doc.metadata.hasPendingWrites);
-    if (cambiFuori || !focusId) { render(); if (focusId) { const el=document.getElementById(focusId); if (el){ el.focus(); if (sel && "setSelectionRange" in el) try{ el.setSelectionRange(sel[0], sel[1]); }catch(_){} } } }
+    if (cambiFuori || !focusId) render();
     else { renderStato(); }
   }, e => { $("#stato").textContent = "Errore nel leggere le correzioni: " + e.code; }));
 }
@@ -1019,7 +1055,8 @@ function titoloDi(v, dom){
   return r.length > 70 ? r.slice(0, 70) + "…" : r;
 }
 const nomeDom = dom => `D${dom.n}${dom.breve && dom.breve !== "D" + dom.n ? " · " + esc(dom.breve) : ""}`;
-const varianti = dom => (dom.testi || []).length > 1;
+const quanteVarianti = dom => new Set((dom.testi || []).map(chiaveTraccia)).size;   // i menù mescolati non sono varianti
+const varianti = dom => quanteVarianti(dom) > 1;
 function cardHtml(v, dom, modo){
   const pdpChip = v.pdp && (esclusa(v) || modo !== "domanda") ? `<span class="chip muted">PDP</span>` : "";   // nella vista per domanda lo dice la posizione
   if (esclusa(v)) {
@@ -1091,7 +1128,7 @@ function renderDomanda(d){
   const azione = dom.tipo === "manuale"
     ? "In Moodle: punteggio e commento per tutti."
     : "In Moodle: solo le righe segnate «da modificare» (il punteggio automatico è diverso dalla proposta) o «commento da inserire» (stesso punteggio, con un commento per lo studente).";
-  let h = `<section class="intesta"><h2>D${dom.n} · ${esc(dom.titolo)} <span class="n">max ${fmt(dom.max)} punti${varianti(dom) ? ` · ${dom.testi.length} varianti: la traccia di ciascuno è sulla sua scheda` : ""}</span></h2>
+  let h = `<section class="intesta"><h2>D${dom.n} · ${esc(dom.titolo)} <span class="n">max ${fmt(dom.max)} punti${varianti(dom) ? ` · ${quanteVarianti(dom)} varianti: la traccia di ciascuno è sulla sua scheda` : ""}</span></h2>
     <div class="criteri">${esc(dom.criteri)}${dom.criteri?"\n":""}${azione}</div>${filtriHtml()}</section><div class="lista">`;
   if (!vis.length) h += `<div class="vuoto">${r.length ? "Niente da inserire in Moodle per questa domanda." : "Nessuna riga per questa domanda."}</div>`;
   h += vis.map(v => cardHtml(v, dom, "domanda")).join("") + `</div>`;
@@ -1204,15 +1241,12 @@ function renderRiep(){
   $("#elimina-no").onclick = () => { $("#conferma").hidden = true; };
   $("#elimina-ok").onclick = async () => {
     const vid = st.vid; const b = $("#elimina-ok"); b.disabled = true; b.textContent = "Eliminazione…";
-    const ids = new Set([...Object.keys(st.domande), ...Object.values(st.val).map(v => v.d)]);
     try {
-      for (const d of ids) {                    // i documenti annidati non si cancellano da soli
-        await st.db.collection(`verifiche/${vid}/valutazioni`).doc(d).delete();
-        await st.db.collection(`verifiche/${vid}/domande`).doc(d).delete();
+      await codaRighe.svuota(); await codaFb.svuota();
+      for (const c of ["valutazioni", "domande", "resoconti", "somiglianze"]) {   // i documenti annidati non si cancellano da soli
+        const col = st.db.collection(`verifiche/${vid}/${c}`);
+        for (const d of (await col.limit(500).get()).docs) await col.doc(d.id).delete();
       }
-      await st.db.collection(`verifiche/${vid}/resoconti`).doc("studenti").delete();
-      await st.db.collection(`verifiche/${vid}/resoconti`).doc("classe").delete();
-      await st.db.collection(`verifiche/${vid}/somiglianze`).doc("segnalazioni").delete();
       await st.db.doc(`verifiche/${vid}`).delete();
       toast("Verifica eliminata"); apri(null);
     } catch(e) { b.disabled = false; b.textContent = "Elimina definitivamente"; toast("Eliminazione non riuscita: " + (e.code||"errore")); }
@@ -2170,7 +2204,18 @@ function renderNuova(){
   });
 }
 
+// Ridisegna la vista tenendo il cursore nella casella in cui si scrive e i riquadri aperti a mano
 function render(){
+  const a = document.activeElement, id = a?.id && $("#vista").contains(a) ? a.id : null, sel = id && "selectionStart" in a ? [a.selectionStart, a.selectionEnd] : null;
+  const dove = [st.vid, st.vista, st.tab, st.stud].join("|"), prima = [...document.querySelectorAll("#vista details:not([id])")].map(d => d.open);
+  disegna();
+  const dopo = [...document.querySelectorAll("#vista details:not([id])")];
+  if (render.dove === [st.vid, st.vista, st.tab, st.stud].join("|") && render.dove === dove && dopo.length === prima.length) dopo.forEach((d, i) => { d.open = prima[i]; });
+  render.dove = [st.vid, st.vista, st.tab, st.stud].join("|");
+  const el = id && document.getElementById(id);
+  if (el && el !== document.activeElement) { el.focus({preventScroll: true}); if (sel && sel[0] != null) try { el.setSelectionRange(sel[0], sel[1]); } catch(_) {} }
+}
+function disegna(){
   if (!st.db) return;
   if (st.nuova) { renderNuova(); return; }
   if (!st.vid || !st.verifiche[st.vid]) { if (st.vid && Object.keys(st.verifiche).length && !st.verifiche[st.vid]) st.vid = null; renderElenco(); return; }
@@ -2204,6 +2249,7 @@ document.querySelectorAll("#viste button").forEach(b => b.onclick = () => { st.v
   if (!db) { $("#vista").innerHTML = `<div class="vuoto">Il database delle correzioni non è disponibile in questa vista. Apri la pagina da claude.ai con il tuo account.</div>`; $("#stato").textContent=""; return; }
   st.db = db;
   let primo = true;
+  setTimeout(() => { if (primo) { $("#stato").textContent = ""; $("#vista").innerHTML = `<div class="vuoto">Le verifiche tardano ad arrivare. Controlla la connessione: la pagina continua a provare e le mostra appena può.</div>`; } }, 10000);
   db.collection("verifiche").limit(500).onSnapshot(s => {
     st.verifiche = {}; s.docs.forEach(d => st.verifiche[d.id] = {id:d.id, ...d.data()});
     if (primo) { primo = false; if (st.vid && st.verifiche[st.vid]) { apri(st.vid); return; } st.vid = null; }

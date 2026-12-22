@@ -1,11 +1,3 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.griglia-v table.gv td,.griglia-v table.gv th{vertical-align:top}
-.griglia-v table.gv input.ctl{width:100%;min-width:12em}
-.gv-livelli{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px;padding:6px 0}
-.gv-livelli textarea{font-size:.8rem}
-.gv-pos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:8px}
-.gv-anteprima{margin-top:12px}.gv-anteprima>summary{cursor:pointer;font-weight:600}
-.gv-moodle{background:#fff;color:#000;padding:10px;border-radius:8px;overflow-x:auto;margin-top:8px}
-</style></head><body>
 <title>Bozze dei quiz Moodle</title>
 <meta name="claude:search" content="Dashboard dei quiz Moodle di un docente: scaletta e dettaglio di ogni quiz, con l'anteprima delle domande e delle loro immagini come le vede lo studente, risposte, correzione e note. Si approvano le domande, si cambiano testi e risposte, si avvia un quiz nuovo e si esporta il backup. Altri nomi: bozze dei quiz, editor di quiz, banca di domande.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Public+Sans:wght@400;500;600;700&display=swap">
@@ -476,6 +468,14 @@ button.slot:hover,button.slot[aria-expanded="true"]{border-color:var(--accent);c
 .cambi{margin:12px 0 0;background:var(--info-soft);border-left:5px solid var(--info);border-radius:6px;padding:10px 14px;font-size:14px}
 .cambi p{margin:0 0 6px}.cambi ul{margin:0 0 10px;padding-left:1.2em}
 .cambi s{color:var(--fg-3)}
+/* griglia di valutazione */
+.griglia-v table.gv td,.griglia-v table.gv th{vertical-align:top}
+.griglia-v table.gv input.ctl{width:100%;min-width:12em}
+.gv-livelli{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px;padding:6px 0}
+.gv-livelli textarea{font-size:.8rem}
+.gv-pos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:8px}
+.gv-anteprima{margin-top:12px}.gv-anteprima>summary{cursor:pointer;font-weight:600}
+.gv-moodle{background:#fff;color:#000;padding:10px;border-radius:8px;overflow-x:auto;margin-top:8px}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -1680,15 +1680,19 @@ try{const p=JSON.parse(localStorage.getItem(PREF_AP)||"{}");if(p&&typeof p==="ob
 function persist(){if(S.restoreY!=null)return;try{localStorage.setItem(PREF,JSON.stringify({view:S.view,quizId:S.quizId,sel:S.sel,y:Math.round(window.scrollY),yView:S.view}));}catch(e){}}
 let persistT=null;
 window.addEventListener("scroll",function(){clearTimeout(persistT);persistT=setTimeout(persist,300);},{passive:true});
-function toast(msg,isErr){const t=$("#toast");t.textContent=msg;t.className="toast"+(isErr?" err":"");t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){t.hidden=true;},4200);}
+function toast(msg,isErr,ms){const t=$("#toast");t.textContent=msg;t.className="toast"+(isErr?" err":"");t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){t.hidden=true;},ms||4200);}
 
 const quizPath=function(){return "quiz/"+S.quizId;};
 const rowPath=function(id){return "quiz/"+S.quizId+"/domande/"+id;};
 const chains=new Map();
+/* una scrittura per volta per documento; se il servizio non risponde riprova da sola due volte. Dà true se ha salvato, false se no */
 function save(path,patch){
-  if(!S.db)return Promise.resolve();
+  if(!S.db)return Promise.resolve(false);
   const ref=S.db.doc(path);
-  const next=(chains.get(path)||Promise.resolve()).then(function(){return ref.update(patch);}).catch(function(e){toast("Salvataggio non riuscito"+(e&&e.code?" ("+e.code+")":"")+": la modifica non è stata registrata.",true);});
+  const prova=function(attese){return ref.update(patch).catch(function(e){
+    if(!attese.length||!/^(unavailable|resource_exhausted)$/.test(e&&e.code||""))throw e;
+    return new Promise(function(ok){setTimeout(ok,attese[0]);}).then(function(){return prova(attese.slice(1));});});};
+  const next=(chains.get(path)||Promise.resolve()).then(function(){return prova([1000,3000]);}).then(function(){return true;},function(e){toast("Salvataggio non riuscito"+(e&&e.code?" ("+e.code+")":"")+": la modifica non è stata registrata.",true);return false;});
   chains.set(path,next);return next;
 }
 
@@ -1882,7 +1886,7 @@ function renderHeader(){
   if(S.view==="personalizza")$("#btnPers").setAttribute("aria-current","page");else $("#btnPers").removeAttribute("aria-current");
 }
 /* ------------------------------------------------------------------ vista iniziale e nuovo quiz */
-const VERSIONE_PAGINA="0.12.1";
+const VERSIONE_PAGINA="0.13.0";
 const PERCORSO_IMPOSTAZIONI="impostazioni/avvio";
 /* depositi delle domande (banche qbank dei corsi deposito): li scrive Claude leggendo un backup */
 const PERCORSO_DEPOSITI="impostazioni/depositi";
@@ -1940,7 +1944,7 @@ function faseLabel(f){return label(FASI,f)||"Senza fase";}
    impostazioni/preferenze  {voci: [regola…], chieste: {codice: data}} regole del plugin cambiate dal docente
    impostazioni/profilo     {materia, codice, classi}                  materia, se nei quiz c'è programmazione, classi
    impostazioni/tipologie   {proprie: [tipologia…], nascoste: ["vf"…]}  tipologie di domanda del docente e del plugin nascoste */
-const VERSIONE_PLUGIN="0.16.26"; /* versione del plugin con cui è uscita questa pagina: va nelle preferenze salvate */
+const VERSIONE_PLUGIN="0.16.27"; /* versione del plugin con cui è uscita questa pagina: va nelle preferenze salvate */
 const PERCORSO_TIPOLOGIE="impostazioni/tipologie",PERCORSO_PRESET="impostazioni/preset",PERCORSO_PREFERENZE="impostazioni/preferenze",PERCORSO_PROFILO="impostazioni/profilo";
 const TIPI_PLUGIN=Object.keys(TIPI).filter(function(t){return !TIPI[t].importato;});
 const TIPI_CODICE=["ED","V","EP","ER"];
@@ -2686,16 +2690,28 @@ function testaHTML(q,C){
     (A.hint&&A.bloccato&&mancanti()>0?'<p class="hint">'+esc(A.hint)+"</p>":"")+A.esp+
     (S.datiOpen?'<div class="tdati">'+metaHTML(q,"campi")+"</div>":"")+"</section>";
 }
+/* lo stesso avviso su più domande («B1: …», «B2: …») diventa una riga sola, con un pulsante per domanda */
+function insieme(L){
+  const per={},out=[];
+  L.forEach(function(a){
+    const r=a.id&&S.rows.find(function(x){return x.id===a.id;}),pre=r&&r.pos?r.pos+": ":"";
+    if(!pre||a.msg.indexOf(pre)!==0){out.push(a);return;}
+    const testo=a.msg.slice(pre.length),k=a.sev+"|"+testo;
+    if(!per[k]){per[k]={sev:a.sev,id:a.id,msg:a.msg,testo:testo,di:[]};out.push(per[k]);}
+    per[k].di.push({id:a.id,pos:r.pos});
+  });
+  return out.map(function(a){if(!a.di||a.di.length<2)return a;return Object.assign({},a,{msg:a.di.map(function(x){return x.pos;}).join(", ")+": "+a.testo,tutte:a.di});});
+}
 function avvisiGruppiHTML(list){
-  const L=list.filter(function(a){return !a.parte;}),grav=L.filter(function(a){return a.sev!=="info";}),note=L.filter(function(a){return a.sev==="info";});
-  const c={err:0,warn:0,info:0};list.forEach(function(a){c[a.sev]++;});S.avvCount=c;
+  const L=insieme(list.filter(function(a){return !a.parte;})),grav=L.filter(function(a){return a.sev!=="info";}),note=L.filter(function(a){return a.sev==="info";});
+  const c={err:0,warn:0,info:0};L.concat(list.filter(function(a){return a.parte;})).forEach(function(a){c[a.sev]++;});S.avvCount=c;
   const sum=[];
   if(c.err)sum.push(tag("err","err",c.err+(c.err===1?" errore":" errori")));
   const w=grav.filter(function(a){return a.sev==="warn";}).length;
   if(w)sum.push(tag("warn","warn",w+(w===1?" attenzione":" attenzioni")));
   if(note.length)sum.push(tag("info","info",note.length+(note.length===1?" nota":" note")));
   if(!sum.length)sum.push(tag("ok","check","Tutto in regola"));
-  const item=function(a){return '<li class="al2 '+a.sev+'">'+ico(a.sev==="info"?"info":a.sev)+"<p>"+esc(a.msg)+"</p>"+(a.id?'<button class="btn sm go" data-act="goto" data-id="'+esc(a.id)+'">Vai alla riga</button>':"")+"</li>";};
+  const item=function(a){return '<li class="al2 '+a.sev+'">'+ico(a.sev==="info"?"info":a.sev)+"<p>"+esc(a.msg)+"</p>"+(a.tutte?'<span class="go">'+a.tutte.map(function(x){return '<button class="btn sm" data-act="goto" data-id="'+esc(x.id)+'" title="Vai alla riga" aria-label="Vai alla riga '+esc(x.pos)+'">'+esc(x.pos)+"</button>";}).join(" ")+"</span>":a.id?'<button class="btn sm go" data-act="goto" data-id="'+esc(a.id)+'">Vai alla riga</button>':"")+"</li>";};
   const body=(grav.length?'<ul class="alist2">'+grav.map(item).join("")+"</ul>":"")+
     (note.length?'<details class="notein"'+(S.noteAvvOpen?" open":"")+' id="noteAvv"><summary>'+note.length+(note.length===1?" nota":" note")+ico("chev","chev")+'</summary><ul class="alist2">'+note.map(item).join("")+"</ul></details>":"")+
     (!grav.length&&!note.length?'<p class="alist-ok">Nessun errore né avviso.</p>':"");
@@ -3090,7 +3106,7 @@ function render(){
   renderHeader();
   main.classList.toggle("senza-codice",senzaCodice());
   if(S.error)main.innerHTML=errorHTML();
-  else if(!S.ready)main.innerHTML='<p class="empty">Caricamento…</p>';
+  else if(!S.ready)main.innerHTML='<p class="empty">'+(S.tardi?"I quiz tardano ad arrivare. Controlla la connessione: la pagina continua a provare e li mostra appena può.":"Caricamento…")+"</p>";
   else if(S.view==="home")main.innerHTML=homeHTML();
   else if(S.view==="nuovo")main.innerHTML=nuovoHTML();
   else if(S.view==="personalizza")main.innerHTML=personalizzaHTML();
@@ -3231,11 +3247,32 @@ function bozzaCambiata(){
   return CAMPI_BOZZA.some(function(k){return String(e[k]||"").replace(/\r/g,"")!==String(e.prima[k]||"").replace(/\r/g,"");});
 }
 function chiudiBozza(){S.edit=null;CAMPI_BOZZA.forEach(function(k){delete S.dirty["draft:"+k];});}
-function salvaBozza(){
-  const e=S.edit;if(!e)return;
-  const pat={traccia:e.traccia,correzione:e.correzione,docente:e.docente},rr=S.rows.find(function(x){return x.id===e.id;});
-  if(String(e.coderunner||"")!==String((rr&&rr.coderunner)||""))pat.coderunner=e.coderunner;
-  save(rowPath(e.id),pat);chiudiBozza();
+/* Si scrivono solo i campi cambiati qui: quelli che nel frattempo ha cambiato Claude restano i suoi. Se avete cambiato lo stesso
+   campo, «Salva» lo dice e chiede un secondo clic. Se il salvataggio non riesce il testo non si perde: si riapre con «Modifica». */
+const NOMI_BOZZA={traccia:"la traccia",correzione:"la correzione",coderunner:"soluzione e test",docente:"le note per il docente"};
+function salvaBozza(uscendo){
+  const e=S.edit;if(!e)return true;
+  const uguali=function(a,b){return String(a||"").replace(/\r/g,"")===String(b||"").replace(/\r/g,"");};
+  const rr=S.rows.find(function(x){return x.id===e.id;})||{},pat={},doppi=[];
+  CAMPI_BOZZA.forEach(function(k){
+    if(uguali(e[k],e.prima[k]))return;
+    pat[k]=e[k];
+    if(!uguali(rr[k],e.prima[k])&&!uguali(rr[k],e[k]))doppi.push(NOMI_BOZZA[k]);
+  });
+  if(doppi.length&&!e.conflitto&&!uscendo){
+    e.conflitto=true;toast("Mentre scrivevi Claude ha cambiato "+doppi.join(" e ")+". Premi di nuovo «Salva» per tenere la tua versione, «Annulla» per vedere la sua.",true,9000);return false;
+  }
+  const quiz=S.quizId,chiave=rowPath(e.id);
+  chiudiBozza();
+  if(!Object.keys(pat).length)return true;
+  save(chiave,pat).then(function(ok){
+    S.nonSalvate=S.nonSalvate||{};
+    if(ok){delete S.nonSalvate[chiave];if(uscendo)toast("Modifiche salvate.");return;}
+    S.nonSalvate[chiave]=e;
+    if(!S.edit&&S.quizId===quiz&&S.sel===e.id&&S.view==="dettaglio"){S.edit=e;delete S.nonSalvate[chiave];render();}
+    toast("Non sono riuscito a salvare la domanda: il tuo testo c'è ancora, con «Modifica» lo ritrovi e puoi riprovare.",true,9000);
+  });
+  return true;
 }
 function conLaBozza(prosegui){
   if(!bozzaCambiata())return prosegui();
@@ -3248,7 +3285,7 @@ avvisoBozza.addEventListener("click",function(e){
   const b=e.target.closest("[data-b]");if(!b)return;
   const prosegui=avvisoBozza.prosegui;avvisoBozza.close();
   if(b.dataset.b==="resta"||!prosegui)return;
-  if(b.dataset.b==="salva"){salvaBozza();toast("Modifiche salvate.");}else chiudiBozza();
+  if(b.dataset.b==="salva")salvaBozza(true);else chiudiBozza();
   prosegui();render();
 });
 /* chiudere la scheda: l'avviso lo mostra il browser, se la cornice in cui gira la pagina lo permette (dentro Claude può non comparire) */
@@ -3416,7 +3453,7 @@ function act(a,d){
     case "approva-riga":{const nx=daRivedere().filter(function(x){return x.id!==d.id;})[0];save(rowPath(d.id),{stato:"approvata"});if(nx&&S.soloRiv){S.sel=nx.id;}return;}
     case "prev":return stepSel(-1);
     case "next":return stepSel(1);
-    case "edit":{const r=S.rows.find(function(x){return x.id===S.sel;});if(!r)return;S.edit={id:r.id,prima:{}};CAMPI_BOZZA.forEach(function(k){S.edit[k]=S.edit.prima[k]=r[k]||"";});render();return;}
+    case "edit":{const r=S.rows.find(function(x){return x.id===S.sel;});if(!r)return;const ns=(S.nonSalvate||{})[rowPath(r.id)];if(ns){S.edit=ns;delete S.nonSalvate[rowPath(r.id)];render();return;}S.edit={id:r.id,prima:{}};CAMPI_BOZZA.forEach(function(k){S.edit[k]=S.edit.prima[k]=r[k]||"";});render();return;}
     case "cancel-edit":chiudiBozza();render();return;
     case "save-edit":if(!S.edit)return;salvaBozza();render();return;
     case "comment":{
@@ -3466,6 +3503,11 @@ main.addEventListener("input",function(e){
   if(t.dataset.nv){S.nuovo[t.dataset.nv]=t.type==="checkbox"?t.checked:t.value;if(t.dataset.nv==="tempo")S.nuovo.tempoAuto=false;if(t.dataset.nv==="tipoQuiz"){S.regEd=null;applicaTipo(S.nuovo);}if(t.dataset.nv==="area")S.nuovo.areaAuto=false;if(t.dataset.nv==="linguaggio")areaProposta(S.nuovo);if(AVANZATE.indexOf(t.dataset.nv)>=0){S.nuovo[t.dataset.nv]=valoreAvanzata(S.nuovo,t.dataset.nv,t.value);S.nuovo.avAuto=(S.nuovo.avAuto||[]).filter(function(f){return f!==t.dataset.nv;});}if(t.dataset.nv==="tipoQuiz"||t.dataset.nv==="linguaggio"||t.dataset.nv==="presetMbz"||AVANZATE.indexOf(t.dataset.nv)>=0){render();}return;}
   if(t.dataset.k)S.dirty[t.dataset.k]=t.value;
 });
+/* un testo che non si è salvato resta nella sua casella (non per menù e caselle da spuntare, che tornano al valore vero) */
+function tieni(t,p){
+  const k=t.dataset.k,v=t.value,quiz=S.quizId;if(!k||!/^(TEXTAREA|INPUT)$/.test(t.tagName)||t.type==="checkbox")return p;
+  return p.then(function(ok){if(ok||S.quizId!==quiz||Object.prototype.hasOwnProperty.call(S.dirty,k))return ok;S.dirty[k]=v;render();toast("Non salvato: il testo è ancora nella casella. Cambialo o ricopialo per riprovare.",true,9000);return ok;});
+}
 main.addEventListener("change",function(e){
   const t=e.target;
   if(scrittoPersonalizza(t))return;
@@ -3488,7 +3530,7 @@ main.addEventListener("change",function(e){
     if(t.dataset.t==="n")v=Math.max(0,num(v));
     if(t.dataset.t==="parte")v=Number(v);
     delete S.dirty[t.dataset.k];
-    return void save(rowPath(t.dataset.id),(function(){const o={};o[t.dataset.f]=v;return o;})());
+    return void tieni(t,save(rowPath(t.dataset.id),(function(){const o={};o[t.dataset.f]=v;return o;})()));
   }
   if(t.dataset.gvArea!==undefined||t.dataset.gvD!==undefined||t.dataset.gvPos!==undefined){
     const p=persGriglia();delete S.dirty[t.dataset.k];
@@ -3501,7 +3543,7 @@ main.addEventListener("change",function(e){
     const L=dbList(S.quiz),i=Number(t.dataset.db);if(!L[i])return;
     L[i][t.dataset.dbf]=t.dataset.dbf==="nome"?t.value.trim():t.value;
     delete S.dirty[t.dataset.k];
-    return void save(quizPath(),{database:L});
+    return void tieni(t,save(quizPath(),{database:L}));
   }
   if(t.dataset.q){
     let v=t.value;if(t.dataset.t==="n")v=Math.max(0,num(v));
@@ -3510,7 +3552,7 @@ main.addEventListener("change",function(e){
     if(t.dataset.q==="fase"&&v==="dettaglio-approvato")approvaRighe();
     if(t.dataset.q==="fase")return void save(quizPath(),patchFase(v));
     if(t.dataset.q==="tipoQuiz")return void save(quizPath(),patchTipo(S.quiz,v));
-    return void save(quizPath(),(function(){const o={};o[t.dataset.q]=v;return o;})());
+    return void tieni(t,save(quizPath(),(function(){const o={};o[t.dataset.q]=v;return o;})()));
   }
   if(t.dataset.sec!==undefined){
     const old=t.dataset.sec,nv=t.value.trim()||old;delete S.dirty[t.dataset.k];
@@ -3563,6 +3605,7 @@ async function init(){
   try{db=window.claude&&window.claude.use?await window.claude.use("db"):null;}catch(e){db=null;}
   if(!db){S.error="nodb";render();return;}
   S.db=db;
+  setTimeout(function(){if(!S.ready){S.tardi=true;render();}},10000);
   db.doc(PERCORSO_IMPOSTAZIONI).onSnapshot(function(snap){S.imp=snap.exists?Object.assign({},snap.data()||{}):{};render();},function(){S.imp={};render();});
   db.doc(PERCORSO_DEPOSITI).onSnapshot(function(snap){const d=snap.exists?(snap.data()||{}):{};S.depositi=Array.isArray(d.depositi)?d.depositi:[];render();},function(){S.depositi=[];render();});
   db.doc(PERCORSO_SEB).onSnapshot(function(snap){const d=snap.exists?(snap.data()||{}):{};S.sebFile=d.nome||"";render();},function(){S.sebFile="";render();});
@@ -3586,5 +3629,3 @@ async function init(){
 init();
 })();
 </script>
-
-</body></html>

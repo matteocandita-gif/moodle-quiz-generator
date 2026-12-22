@@ -2,6 +2,21 @@
 
 Le novità di ogni versione di «Moodle: quiz generator». Le righe segnate **Dashboard** cambiano la pagina «Bozze dei quiz», quelle segnate **Editor mappe** la pagina «Mappe dei prerequisiti», quelle segnate **Tracce** la pagina «Tracce di progettazione», quelle segnate **Correzione verifiche** la pagina con lo stesso nome: Claude propone di aggiornarle, e quiz e mappe salvati restano.
 
+## 0.16.27 — 22/12/2026
+
+Sesto blocco della revisione generale (fatto prima del quarto): le quattro pagine. Quasi tutto riguarda testi e scelte che si potevano perdere.
+
+- **Se Claude scrive mentre modifichi** una domanda o una traccia («Bozze dei quiz», «Tracce di progettazione»): si salvano solo le parti che hai cambiato tu, quindi quello che Claude ha scritto nel frattempo resta. Se avete cambiato la stessa parte, la pagina te lo dice e chiede un secondo clic. Prima l'ultimo salvataggio copriva tutto.
+- **Se un salvataggio non riesce**: la pagina riprova da sola e il tuo testo resta nella casella. Prima spariva, e in «Tracce di progettazione» si leggeva comunque «Traccia salvata».
+- **Tracce** (pagina 1.4.0): togliere una riduzione PDP, una frase propria o le righe della griglia ora funziona (prima tornavano da sole); la riduzione segue la sua query quando la sposti o ne togli un'altra; la conferma di eliminazione si vede; il messaggio di «Archivia» è quello giusto. Se la sessione di Claude si interrompe, **«Sblocca la traccia»** permette di riavviarla: prima restava «Claude ci lavora» per sempre.
+- **Correzione verifiche** (pagina 1.9.0): il resoconto che stai scrivendo non si chiude più quando Claude scrive altre righe; un errore nel salvarlo non può più cancellare quelli degli altri studenti; eliminando una verifica si eliminano anche i feedback; «Torna alla proposta automatica» della griglia funziona; i menù mescolati non contano come varianti nemmeno nelle verifiche già caricate; su schermi stretti si raggiungono tutte le viste.
+- **Dashboard** (pagina 0.13.0): lo stesso avviso su più domande sta in una riga sola, con un pulsante per domanda.
+- **Editor mappe** (pagina 1.0.2): cambiando mappa mentre si sta salvando non si perdono le ultime modifiche.
+- **Dati che tardano ad arrivare**: dopo dieci secondi le pagine lo dicono, invece di restare su «Caricamento».
+- **Prove**: le quattro pagine si provano anche con salvataggi falliti, salvataggi lenti e scritture di Claude in contemporanea.
+- **Da fare**: aggiornare le quattro pagine. Quiz, tracce, correzioni e mappe salvati restano.
+- Prove superate.
+
 ## 0.16.26 — 22/12/2026
 
 Terzo blocco della revisione generale: la progettazione dei quiz.

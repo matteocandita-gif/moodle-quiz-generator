@@ -1115,6 +1115,7 @@ pre.codice{background:var(--code);border:1px solid var(--line);border-radius:7px
       if (g.personalizzata && !rq[k] && g.righe.some(function (x) { return x.tipo === k; })) avv.push("la griglia personalizzata ha la riga del" + (k === "documentazione" ? "la documentazione" : "la definizione SQL") + ", ma la traccia non la chiede");
     });
     if (t.pdp && t.pdp.riduzioni) Object.keys(t.pdp.riduzioni).forEach(function (k) {
+      if (!t.pdp.riduzioni[k]) return; /* riduzione tolta dalla pagina: resta la chiave vuota */
       if (!/^(presentare\.(er|documentazione|relazionale|sql_tabelle)|query\.\d+|php)$/.test(k)) avv.push("riduzione PDP con una chiave sconosciuta: " + k);
       else if (/^presentare\./.test(k) && !vociPresentare(t).some(function (v) { return "presentare." + v.chiave === k; })) avv.push("riduzione PDP su una voce che la traccia non chiede: " + k);
     });
@@ -1152,12 +1153,12 @@ if (typeof require !== "undefined" && typeof module !== "undefined" && require.m
 <script>
 (function(){
 "use strict";
-var VERSIONE_PAGINA="1.3.1";
+var VERSIONE_PAGINA="1.4.0";
 var CONNETTORE="Claude Code Remote";
 var $=function(s){return document.querySelector(s);};
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});};
 var U=window.UsciteTraccia,GR=window.Griglia;
-var S={db:null,pronto:false,tracce:{},imp:null,vista:"elenco",id:null,tab:"traccia",filtro:"",fstato:"",nuova:null,nuovaErr:[],bozza:null,sporca:false,confermaElimina:false,avvio:null,inviando:false,modifica:"",grAperti:{}};
+var S={db:null,pronto:false,tracce:{},imp:null,vista:"elenco",id:null,tab:"traccia",filtro:"",fstato:"",nuova:null,nuovaErr:[],bozza:null,sporca:false,confermaElimina:false,avvio:null,inviando:false,modifica:"",grAperti:{},bozzaPrima:null,conflitto:false,tardi:false};
 
 /* ------------------------------------------------------------------ voci e preset (references/opzioni.md) */
 var VOCI=[
@@ -1193,10 +1194,31 @@ var MESI=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic
 /* ------------------------------------------------------------------ utilità */
 function oggi(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function fmtD(s){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(s||""));return m?Number(m[3])+" "+MESI[Number(m[2])-1]+" "+m[1]:"";}
-function toast(t){var el=document.createElement("div");el.className="toast";el.setAttribute("role","status");el.textContent=t;$("#slot-toast").append(el);setTimeout(function(){el.remove();},3200);}
-function errore(e){var c=e&&e.code;toast(c==="not_granted"||c==="invalid_argument"?"Non hai il permesso di modificare questa pagina.":"Salvataggio non riuscito"+(c?" ("+c+")":"")+": riprova.");}
+function toast(t,ms){var el=document.createElement("div");el.className="toast";el.setAttribute("role","status");el.textContent=t;$("#slot-toast").append(el);setTimeout(function(){el.remove();},ms||3200);}
+function errore(e){var c=e&&e.code;toast(c==="not_granted"||c==="invalid_argument"?"Non hai il permesso di modificare questa pagina.":"Salvataggio non riuscito"+(c?" ("+c+")":"")+": non è cambiato niente, riprova.",6000);}
 var coda={};
-function salva(id,patch){if(!S.db)return Promise.resolve();var p=(coda[id]||Promise.resolve()).then(function(){return S.db.doc("tracce/"+id).update(patch);}).catch(errore);coda[id]=p;return p;}
+/* una scrittura per volta per traccia; se il servizio non risponde riprova da sola due volte. Dà true se ha salvato, false se no:
+   chi chiama toglie la bozza o prosegue solo con true */
+function salva(id,patch){
+  if(!S.db)return Promise.resolve(false);
+  var prova=function(attese){return S.db.doc("tracce/"+id).update(patch).catch(function(e){
+    if(!attese.length||!/^(unavailable|resource_exhausted)$/.test(e&&e.code||""))throw e;
+    return new Promise(function(ok){setTimeout(ok,attese[0]);}).then(function(){return prova(attese.slice(1));});});};
+  var p=(coda[id]||Promise.resolve()).then(function(){return prova([1000,3000]);}).then(function(){return true;},function(e){errore(e);return false;});
+  coda[id]=p;return p;
+}
+/* update unisce gli oggetti e non toglie le chiavi: una chiave tolta qui va scritta null, altrimenti dopo il salvataggio ritorna */
+function conNull(prima,dopo){
+  var ogg=function(x){return x&&typeof x==="object"&&!Array.isArray(x);};
+  if(!ogg(prima)||!ogg(dopo))return dopo;
+  var o={};
+  Object.keys(dopo).forEach(function(k){o[k]=conNull(prima[k],dopo[k]);});
+  Object.keys(prima).forEach(function(k){if(!(k in dopo))o[k]=null;});
+  return o;
+}
+/* le sessioni di Claude: segnano inLavorazione all'inizio e lo tolgono alla fine; se si interrompono resta. Dopo un'ora vale come interrotta */
+function lavoro(t){if(!t||!t.inLavorazione)return"";var d=Date.parse(t.inLavorazione);return isFinite(d)&&Date.now()-d<3600000?"recente":"vecchia";}
+function oraDi(s){var d=new Date(s);return isFinite(d)?d.toLocaleString("it-IT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";}
 function inline(s){return esc(s).replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/`([^`]+)`/g,"<code>$1</code>").replace(/&lt;u&gt;(.*?)&lt;\/u&gt;/g,"<u>$1</u>");}
 /* Markdown minimo per documentazione e schema: titoli, tabelle a barre, elenchi, paragrafi */
 function md(t){
@@ -1219,7 +1241,7 @@ function opzioniDi(t){return (t&&t.opzioni)||{};}
 
 /* ------------------------------------------------------------------ elenco */
 function cartaHTML(t){
-  var st=t.inLavorazione?'<span class="st st-lavoro">Claude ci lavora</span>':'<span class="st st-'+esc(t.stato||"richiesta")+'">'+esc(NOME_STATO[t.stato]||"Richiesta")+"</span>";
+  var lv=lavoro(t),st=lv?'<span class="st st-lavoro">'+(lv==="recente"?"Claude ci lavora":"Sessione interrotta")+"</span>":'<span class="st st-'+esc(t.stato||"richiesta")+'">'+esc(NOME_STATO[t.stato]||"Richiesta")+"</span>";
   var uso=(USI.filter(function(u){return u[0]===t.uso;})[0]||[,""])[1].replace(/ \(.*\)$/,"");
   var desc=t.testo&&t.testo.realta?String(t.testo.realta).split("\n")[0]:(t.richiesta||"");
   return '<button class="carta" data-apri="'+esc(t.id)+'"><span class="meta">'+st+(t.preset&&PRESET[t.preset]?'<span class="chip preset">'+esc(PRESET[t.preset].nome)+"</span>":"")+(uso?'<span class="chip">'+esc(uso)+"</span>":"")+(t.classe?'<span class="chip">'+esc(t.classe)+"</span>":"")+"</span>"+
@@ -1272,6 +1294,15 @@ function idNuovo(n){var base=(n.classe||"tr").replace(/[^A-Za-z0-9]/g,"").toLowe
 /* ------------------------------------------------------------------ scheda */
 function bozzaDi(t){return JSON.parse(JSON.stringify({titolo:t.titolo||"",breve:t.breve||"",classe:t.classe||"",data:t.data||"",uso:t.uso||"verifica",testo:t.testo||{realta:"",presentare:{documentazione:true,sql_tabelle:false},requisiti_query:false,query:[],php:null},pdp:t.pdp||{riduzioni:{}},griglia:t.griglia||{pesi:null},verifica:t.verifica||{}}));}
 function traccia(){return S.id?S.tracce[S.id]:null;}
+function nuovaBozza(t){S.bozza=bozzaDi(t);S.bozzaPrima=bozzaDi(t);S.conflitto=false;}
+/* le riduzioni PDP delle query hanno il numero della query nella chiave: seguono la query quando si sposta o si toglie */
+function riduzioniQuery(nuovoPosto){
+  var p=S.bozza.pdp&&S.bozza.pdp.riduzioni;if(!p)return;var o={};
+  Object.keys(p).forEach(function(k){var m=/^query\.(\d+)$/.exec(k);if(!m){o[k]=p[k];return;}var i=nuovoPosto(Number(m[1])-1);if(i!=null&&p[k])o["query."+(i+1)]=p[k];});
+  S.bozza.pdp.riduzioni=o;
+}
+function togliQuery(i){S.bozza.testo.query.splice(i,1);riduzioniQuery(function(k){return k===i?null:k>i?k-1:k;});}
+function scambiaQuery(i,j){var q=S.bozza.testo.query,x=q[i];q[i]=q[j];q[j]=x;riduzioniQuery(function(k){return k===i?j:k===j?i:k;});}
 function completa(t){return Object.assign({},t,S.bozza||{});}
 /* scelta del contesto: le tre proposte di Claude e un contesto proprio */
 function proposteHTML(t){
@@ -1288,17 +1319,26 @@ function proposteHTML(t){
 function scegliContesto(t,c){
   if(!String(c||"").trim()){toast("Scrivi prima il contesto.");return;}
   S.inviando=true;render();
-  salva(t.id,{contesto:String(c).trim(),stato:"richiesta",nota:"",aggiornato:new Date().toISOString()}).then(function(){S.contestoProprio="";avvia(t.id,"Traccia da creare: "+t.id,"Claude scrive la traccia sul contesto scelto e la porta a «Da rivedere».");});
+  salva(t.id,{contesto:String(c).trim(),stato:"richiesta",nota:"",aggiornato:new Date().toISOString()}).then(function(ok){if(!ok)return nonInviato();S.contestoProprio="";avvia(t.id,"Traccia da creare: "+t.id,"Claude scrive la traccia sul contesto scelto e la porta a «Da rivedere».");});
+}
+function nonInviato(){S.inviando=false;render();}
+/* Claude ci sta lavorando, o la sua sessione si è fermata: si può sempre sbloccare la traccia e avviare di nuovo */
+function lavoroHTML(t){
+  var lv=lavoro(t);if(!lv)return"";
+  return'<div class="avviso'+(lv==="recente"?" ok":"")+'" role="status">'+(lv==="recente"?"<strong>Claude ci lavora</strong> dal "+esc(oraDi(t.inLavorazione))+": la pagina si aggiorna da sola quando ha finito. Se la sua chat si è fermata con un errore, sblocca la traccia.":
+    "<strong>La sessione si è interrotta.</strong> Claude aveva cominciato"+(oraDi(t.inLavorazione)?" il "+esc(oraDi(t.inLavorazione)):"")+" e non ha finito. Sblocca la traccia, poi avvia di nuovo quello che serviva.")+
+    ' <button class="btn piccolo" data-act="sblocca">Sblocca la traccia</button></div>';
 }
 function schedaHTML(){
   var t=traccia();
   if(!t)return'<div class="vuoto">Questa traccia non c\'è più. <button class="btn piccolo" data-act="elenco">Torna all\'elenco</button></div>';
-  if(!S.bozza)S.bozza=bozzaDi(t);
-  var st=t.inLavorazione?'<span class="st st-lavoro">Claude ci lavora</span>':"";
+  if(!S.bozza)nuovaBozza(t);
+  var st=lavoro(t)?'<span class="st st-lavoro">'+(lavoro(t)==="recente"?"Claude ci lavora":"Sessione interrotta")+"</span>":"";
   var h='<header class="testa"><div><button class="indietro" data-act="elenco">← Tutte le tracce</button><h1>'+esc(t.titolo||"Traccia in preparazione")+'</h1><p class="riga">'+st+
     (t.preset&&PRESET[t.preset]?'<span class="chip preset">'+esc(PRESET[t.preset].nome)+"</span>":"")+(t.classe?'<span class="chip">'+esc(t.classe)+"</span>":"")+'<span class="muted mini">creata il '+esc(fmtD(t.creato))+"</span></p></div>"+
     '<label class="campo"><span>Stato</span><select class="ctl" id="stato">'+STATI.map(function(s){return'<option value="'+s[0]+'"'+((t.stato||"richiesta")===s[0]?" selected":"")+">"+s[1]+"</option>";}).join("")+"</select></label></header>";
   if(S.avvio&&S.avvio.id===t.id)h+=avvioHTML();
+  h+=lavoroHTML(t);
   if(t.nota)h+='<div class="avviso">'+inline(t.nota)+"</div>";
   if(/^https:\/\/claude\.ai\//.test(String(t.sessione||"")))h+='<p class="mini muted" style="margin:0">Conversazione in cui Claude ha scritto la traccia: <a href="'+esc(t.sessione)+'" target="_blank" rel="noopener" style="color:var(--accent)">apri la chat</a>. Per continuare a parlarne, anche per chiedere la soluzione, scrivi lì.</p>';
   if((!t.testo||!t.testo.realta)&&t.stato==="contesto"&&!t.inLavorazione)return h+proposteHTML(t)+eliminaHTML(t);
@@ -1335,7 +1375,8 @@ function tracciaHTML(t){
   h+="</div>";
   h+='<div class="riga"><button class="btn primario" data-act="salva"'+(S.sporca?"":" disabled")+'>Salva le modifiche</button>'+(S.sporca?'<button class="btn" data-act="annulla">Annulla le modifiche</button><span class="mini muted">Modifiche non salvate</span>':'<span class="mini muted">Salvato</span>')+"</div>";
   h+='<section class="sezione"><h2>Chiedi a Claude</h2><p class="sub">Una modifica che tocca il modello (più difficile, un\'altra ISA, una query in più): Claude cambia prima il modello, poi il testo, prova le query e riporta la traccia a «Da rivedere».</p>'+
-    '<textarea class="ctl" id="modifica" rows="3" placeholder="Per esempio: togli l\'entità debole e aggiungi una query di secondo gradino sulle ISA">'+esc(S.modifica)+'</textarea><div class="riga"><button class="btn" data-act="chiedi"'+(S.inviando?" disabled":"")+'>Applica le modifiche</button></div></section>';
+    '<textarea class="ctl" id="modifica" rows="3" placeholder="Per esempio: togli l\'entità debole e aggiungi una query di secondo gradino sulle ISA">'+esc(S.modifica)+'</textarea><div class="riga"><button class="btn" data-act="chiedi"'+(S.inviando?" disabled":"")+'>Applica le modifiche</button></div>'+
+    (t.richiestaModifica&&!lavoro(t)?'<p class="mini muted">Modifica chiesta e non ancora applicata: «'+esc(t.richiestaModifica)+'». <button class="btn piccolo" data-act="richiedi"'+(S.inviando?" disabled":"")+">Avvia di nuovo</button></p>":"")+"</section>";
   return h;
 }
 function noteHTML(t){
@@ -1425,7 +1466,7 @@ function grigliaHTML(t,tt,g){
   return h;
 }
 function eliminaHTML(t){
-  return'<details class="riquadro"><summary>Archivia o elimina la traccia</summary><div class="dentro"><p class="mini muted">Archiviata, la traccia resta in fondo all\'elenco e si può riprendere. Eliminata, si perdono testo, note e soluzione.</p><div class="riga">'+
+  return'<details class="riquadro"'+(S.confermaElimina?" open":"")+'><summary>Archivia o elimina la traccia</summary><div class="dentro"><p class="mini muted">Archiviata, la traccia resta in fondo all\'elenco e si può riprendere. Eliminata, si perdono testo, note e soluzione.</p><div class="riga">'+
     '<button class="btn" data-act="archivia">'+(t.archiviata?"Riporta tra le tracce":"Archivia")+'</button><button class="btn pericolo" data-act="elimina-chiedi">Elimina…</button></div>'+
     (S.confermaElimina?'<div class="conferma">Eliminare definitivamente «'+esc(t.titolo||t.id)+'»? <button class="btn pericolo pieno piccolo" data-act="elimina">Elimina</button><button class="btn piccolo" data-act="elimina-no">Annulla</button></div>':"")+"</div></details>";
 }
@@ -1463,10 +1504,10 @@ async function inizia(){
 
 /* ------------------------------------------------------------------ azioni */
 function vaiHash(){try{history.replaceState(null,"",S.vista==="scheda"&&S.id?"#"+S.id:S.vista==="nuova"?"#nuova":location.pathname+location.search);}catch(e){}}
-function apri(id){S.vista="scheda";S.id=id;S.tab="traccia";S.bozza=null;S.sporca=false;S.confermaElimina=false;S.avvio=null;S.modifica="";vaiHash();render();window.scrollTo(0,0);}
+function apri(id){S.vista="scheda";S.id=id;S.tab="traccia";S.bozza=null;S.sporca=false;S.confermaElimina=false;S.avvio=null;S.modifica="";S.contestoProprio="";vaiHash();render();window.scrollTo(0,0);}
 function elenco(){if(S.sporca&&!confirmaUscita())return;S.vista="elenco";S.id=null;S.bozza=null;S.sporca=false;S.avvio=null;vaiHash();render();window.scrollTo(0,0);}
 var uscitaChiesta=false;
-function confirmaUscita(){if(uscitaChiesta){uscitaChiesta=false;return true;}uscitaChiesta=true;toast("Ci sono modifiche non salvate: salva, oppure premi di nuovo per uscire senza salvare.");return false;}
+function confirmaUscita(){if(uscitaChiesta){uscitaChiesta=false;return true;}uscitaChiesta=true;setTimeout(function(){uscitaChiesta=false;},8000);toast("Ci sono modifiche non salvate: salva, oppure premi di nuovo per uscire senza salvare.");return false;}
 function segnaSporca(){if(!S.sporca){S.sporca=true;render();}}
 async function scarica(nome,dati){
   try{var dl=await window.claude.use("downloads");if(!dl){toast("In questa vista non si possono scaricare file.");return;}
@@ -1484,9 +1525,9 @@ document.addEventListener("click",function(e){
   var a;
   if((a=e.target.closest("[data-apri]"))){apri(a.dataset.apri);return;}
   if((a=e.target.closest("[data-tab]"))){S.tab=a.dataset.tab;render();return;}
-  if((a=e.target.closest("[data-preset]"))){var n=S.nuova;n.preset=a.dataset.preset;n.opzioni=Object.assign({},PRESET[n.preset].v);if(n.preset==="esame")n.uso="esame";render();return;}
-  if((a=e.target.closest("[data-qvia]"))){S.bozza.testo.query.splice(Number(a.dataset.qvia),1);segnaSporca();render();return;}
-  if((a=e.target.closest("[data-qsu]"))){var i=Number(a.dataset.qsu),q=S.bozza.testo.query;if(i>0){var x=q[i];q[i]=q[i-1];q[i-1]=x;segnaSporca();render();}return;}
+  if((a=e.target.closest("[data-preset]"))){var n=S.nuova;n.preset=a.dataset.preset;n.opzioni=Object.assign({},PRESET[n.preset].v);if(n.preset==="esame")n.uso="esame";else if(n.uso==="esame")n.uso="verifica";render();return;}
+  if((a=e.target.closest("[data-qvia]"))){togliQuery(Number(a.dataset.qvia));segnaSporca();render();return;}
+  if((a=e.target.closest("[data-qsu]"))){var i=Number(a.dataset.qsu);if(i>0){scambiaQuery(i,i-1);segnaSporca();render();}return;}
   if(!(a=e.target.closest("[data-act]")))return;
   var t=traccia(),tt;
   switch(a.dataset.act){
@@ -1498,10 +1539,12 @@ document.addEventListener("click",function(e){
     case"salva":salvaBozza();return;
     case"annulla":S.bozza=null;S.sporca=false;render();return;
     case"chiedi":{var m=($("#modifica")||{}).value||"";if(!m.trim()){toast("Scrivi prima che cosa cambiare.");return;}
-      S.inviando=true;render();salva(t.id,{richiestaModifica:m.trim(),stato:"da-rivedere"}).then(function(){S.modifica="";avvia(t.id,"Traccia da modificare: "+t.id,"Claude applica la modifica e riporta la traccia a «Da rivedere».");});return;}
+      S.inviando=true;render();salva(t.id,{richiestaModifica:m.trim(),stato:"da-rivedere"}).then(function(ok){if(!ok)return nonInviato();S.modifica="";avvia(t.id,"Traccia da modificare: "+t.id,"Claude applica la modifica e riporta la traccia a «Da rivedere».");});return;}
+    case"richiedi":S.inviando=true;render();avvia(t.id,"Traccia da modificare: "+t.id,"Claude applica la modifica e riporta la traccia a «Da rivedere».");return;
+    case"sblocca":a.disabled=true;salva(t.id,{inLavorazione:null}).then(function(ok){if(ok)toast("Traccia sbloccata.");});return;
     case"soluzione":S.inviando=true;render();avvia(t.id,"Soluzione da generare: "+t.id,"Claude genera la soluzione e la scrive nella vista «Soluzione».");return;
     case"riavvia":S.inviando=true;render();
-      (t.stato==="contesto"?salva(t.id,{stato:"richiesta",nota:""}):Promise.resolve()).then(function(){avvia(t.id,"Traccia da creare: "+t.id,t.contesto?"Claude scrive la traccia e la porta a «Da rivedere».":"Claude propone tre contesti: li trovi qui, nella scheda.");});return;
+      (t.stato==="contesto"?salva(t.id,{stato:"richiesta",nota:""}):Promise.resolve(true)).then(function(ok){if(!ok)return nonInviato();avvia(t.id,"Traccia da creare: "+t.id,t.contesto?"Claude scrive la traccia e la porta a «Da rivedere».":"Claude propone tre contesti: li trovi qui, nella scheda.");});return;
     case"scegli-contesto":{var pr=(t.proposteContesto||[])[Number(a.dataset.i)]||{};scegliContesto(t,(pr.titolo||"")+(pr.descrizione?": "+pr.descrizione:""));return;}
     case"contesto-proprio":scegliContesto(t,S.contestoProprio);return;
     case"copia-avvio":{var ta=$("#testo-avvio");if(ta){ta.select();try{navigator.clipboard.writeText(ta.value).then(function(){toast("Frase copiata.");},function(){toast("Seleziona la frase e copiala a mano.");});}catch(_){toast("Seleziona la frase e copiala a mano.");}}return;}
@@ -1529,18 +1572,36 @@ document.addEventListener("click",function(e){
     case"gr-elimina":case"gr-su":case"gr-giu":{var rr=S.bozza.griglia.righe,gi=Number(a.dataset.i),gj=a.dataset.act==="gr-su"?gi-1:gi+1;
       if(a.dataset.act==="gr-elimina")rr.splice(gi,1);else if(gj>=0&&gj<rr.length){var tmp=rr[gi];rr[gi]=rr[gj];rr[gj]=tmp;}
       S.grAperti={};segnaSporca();render();return;}
-    case"archivia":salva(t.id,{archiviata:!t.archiviata}).then(function(){toast(t.archiviata?"Archiviata.":"Riportata tra le tracce.");});if(!t.archiviata)elenco();return;
+    case"archivia":{var va=!t.archiviata;if(va&&S.sporca&&!confirmaUscita())return;
+      salva(t.id,{archiviata:va}).then(function(ok){if(ok)toast(va?"Archiviata.":"Riportata tra le tracce.");});if(va){S.sporca=false;elenco();}return;}
     case"elimina-chiedi":S.confermaElimina=true;render();return;
     case"elimina-no":S.confermaElimina=false;render();return;
     case"elimina":S.db.doc("tracce/"+t.id).delete().then(function(){toast("Traccia eliminata.");}).catch(errore);S.sporca=false;S.confermaElimina=false;elenco();return;
   }
 });
 function salvaBozza(){
-  var t=traccia();if(!t)return;var b=S.bozza;
-  b.testo.query=(b.testo.query||[]).filter(function(q){return String(q.testo||"").trim();});
+  var t=traccia();if(!t)return;var b=S.bozza,prima=S.bozzaPrima||{},ora=bozzaDi(t),J=JSON.stringify;
+  b.testo.query=b.testo.query||[];
+  for(var k=b.testo.query.length-1;k>=0;k--)if(!String(b.testo.query[k].testo||"").trim())togliQuery(k);
   if(b.testo.php&&!String(b.testo.php.testo||"").trim())b.testo.php=null;
   if(b.griglia&&Array.isArray(b.griglia.righe))b.griglia.righe=GR.daSalvare(b.griglia.righe);
-  salva(t.id,{titolo:b.titolo,testo:b.testo,pdp:b.pdp,griglia:b.griglia,aggiornato:new Date().toISOString()}).then(function(){S.sporca=false;S.bozza=null;toast("Traccia salvata.");render();});
+  /* si scrivono solo le parti cambiate qui: quelle che nel frattempo ha cambiato Claude restano le sue */
+  var NOMI={titolo:"il titolo",testo:"il testo",pdp:"le riduzioni PDP",griglia:"la griglia"},patch={},doppie=[];
+  Object.keys(NOMI).forEach(function(f){
+    if(J(b[f])===J(prima[f]))return;
+    patch[f]=conNull(ora[f],b[f]);
+    if(J(ora[f])!==J(prima[f])&&J(ora[f])!==J(b[f]))doppie.push(NOMI[f]);
+  });
+  if(!Object.keys(patch).length){S.sporca=false;S.bozza=null;render();return;}
+  if(doppie.length&&!S.conflitto){S.conflitto=true;toast("Mentre scrivevi Claude ha cambiato "+doppie.join(" e ")+". Premi di nuovo «Salva» per tenere la tua versione, «Annulla le modifiche» per vedere la sua.",9000);return;}
+  patch.aggiornato=new Date().toISOString();
+  var id=t.id,scritta=J(b);
+  salva(id,patch).then(function(ok){
+    if(!ok||S.id!==id||!S.bozza)return;                       /* non salvata: la bozza resta nei campi */
+    if(J(S.bozza)===scritta){S.sporca=false;S.bozza=null;}    /* se intanto hai scritto altro, resta da salvare */
+    else{S.bozzaPrima=JSON.parse(scritta);S.conflitto=false;}
+    toast("Traccia salvata.");render();
+  });
 }
 document.addEventListener("input",function(e){
   var el=e.target,b=S.bozza;
@@ -1578,7 +1639,7 @@ document.addEventListener("change",function(e){
   if(el.id==="n-uso"&&S.nuova){S.nuova.uso=el.value;return;}
   if(el.id==="n-data"&&S.nuova){S.nuova.data=el.value||oggi();return;}
   if(el.id==="n-pdp"&&S.nuova){S.nuova.pdp=el.value==="sì";return;}
-  if(el.id==="stato"){var t=traccia();if(t)salva(t.id,{stato:el.value,aggiornato:new Date().toISOString()}).then(function(){toast("Stato: "+NOME_STATO[el.value]+".");});return;}
+  if(el.id==="stato"){var t=traccia();if(t){var vs=el.value;salva(t.id,{stato:vs,aggiornato:new Date().toISOString()}).then(function(ok){if(ok)toast("Stato: "+NOME_STATO[vs]+".");else render();});}return;}
   var b=S.bozza;if(!b)return;
   if(el.id==="b-doc"){b.testo.presentare=b.testo.presentare||{};b.testo.presentare.documentazione=el.checked;S.sporca=true;render();return;}
   if(el.id==="b-sql"){b.testo.presentare=b.testo.presentare||{};b.testo.presentare.sql_tabelle=el.checked;S.sporca=true;render();return;}
@@ -1590,12 +1651,20 @@ document.addEventListener("change",function(e){
 /* ------------------------------------------------------------------ render e dati */
 function render(){
   var main=$("#main");
-  if(!S.pronto){main.innerHTML=S.senzaDb?'<div class="vuoto"><strong>Le tracce non sono disponibili in questa vista.</strong><br>Apri la pagina da claude.ai, con il tuo account.</div>':'<div class="vuoto">Caricamento delle tracce…</div>';return;}
+  if(!S.pronto){main.innerHTML=S.tardi&&!S.senzaDb?'<div class="vuoto"><strong>Le tracce tardano ad arrivare.</strong><br>Controlla la connessione: la pagina continua a provare e le mostra appena può.</div>':S.senzaDb?'<div class="vuoto"><strong>Le tracce non sono disponibili in questa vista.</strong><br>Apri la pagina da claude.ai, con il tuo account.</div>':'<div class="vuoto">Caricamento delle tracce…</div>';return;}
   var att=document.activeElement,fid=att&&main.contains(att)&&att.id?att.id:null,sel=fid&&"selectionStart" in att?att.selectionStart:null;
+  /* i riquadri aperti o chiusi a mano restano come sono quando la stessa vista si ridisegna */
+  var dove=[S.vista,S.id,S.tab].join("|"),ap={},nome=function(d){return d.dataset.grd!=null||!d.firstElementChild?null:d.firstElementChild.textContent.replace(/\d+/g,"");};
+  if(render.dove===dove)[].forEach.call(main.querySelectorAll("details"),function(d){var k=nome(d);if(k)ap[k]=d.open;});
+  render.dove=dove;
   main.innerHTML=S.vista==="nuova"?nuovaHTML():S.vista==="scheda"?schedaHTML():elencoHTML();
+  [].forEach.call(main.querySelectorAll("details"),function(d){var k=nome(d);if(k&&k in ap)d.open=ap[k];});
   if(fid){var f=document.getElementById(fid);if(f&&f!==document.activeElement){f.focus();if(sel!=null)try{f.setSelectionRange(sel,sel);}catch(_){}}}
 }
-function daHash(){var h=decodeURIComponent((location.hash||"").slice(1));if(h==="nuova"){S.vista="nuova";S.nuova=S.nuova||nuovaVuota();}else if(h&&S.tracce[h]){S.vista="scheda";S.id=h;}}
+function daHash(){var h=decodeURIComponent((location.hash||"").slice(1));if(h==="nuova"){S.vista="nuova";S.nuova=S.nuova||nuovaVuota();}else if(h&&S.tracce[h]){
+    if(S.id===h&&S.vista==="scheda")return;
+    if(S.sporca&&!confirmaUscita()){vaiHash();return;}
+    S.vista="scheda";S.id=h;S.tab="traccia";S.bozza=null;S.sporca=false;S.confermaElimina=false;S.avvio=null;S.modifica="";S.contestoProprio="";}}
 window.addEventListener("hashchange",function(){daHash();render();});
 render();
 (async function(){
@@ -1603,6 +1672,7 @@ render();
   try{db=window.claude&&window.claude.use?await window.claude.use("db"):null;}catch(e){db=null;}
   if(!db){S.senzaDb=true;render();return;}
   S.db=db;
+  setTimeout(function(){if(!S.pronto){S.tardi=true;render();}},10000);
   db.doc("impostazioni/avvio").get().then(function(s){S.imp=s.exists?Object.assign({},s.data()):{};render();}).catch(function(){S.imp={};});
   var primo=true;
   db.collection("tracce").onSnapshot(function(snap){

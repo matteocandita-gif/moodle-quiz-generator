@@ -1956,7 +1956,7 @@ select { padding-right: 28px; max-width: 100%; }
 (function () {
   'use strict';
   // Versione della pagina: il plugin la confronta con quella pubblicata per proporre l'aggiornamento.
-  var VERSIONE_PAGINA = '1.0.1';
+  var VERSIONE_PAGINA = '1.0.2';
   window.VERSIONE_PAGINA = VERSIONE_PAGINA;
   var $ = function (id) { return document.getElementById(id); };
   var use = function (name) {
@@ -2076,24 +2076,30 @@ select { padding-right: 28px; max-width: 100%; }
     clearTimeout(saveTimer);
     saveTimer = setTimeout(flush, 900);
   }
+  // Dà true quando non resta niente da salvare, false se il salvataggio non è riuscito: chi cambia mappa aspetta la risposta.
+  var inCorso = Promise.resolve();
   function flush() {
     clearTimeout(saveTimer);
-    if (!dirty || !draft || !currentId || !store) { return Promise.resolve(); }
-    if (saving) { saveTimer = setTimeout(flush, 400); return Promise.resolve(); }
+    if (saving) { return inCorso.then(function (ok) { return ok ? flush() : false; }); }
+    if (!dirty || !draft || !currentId || !store) { return Promise.resolve(!dirty); }
     saving = true; dirty = false;
     var id = currentId, data = cleanGraph(draft);
     data.aggiornato = new Date().toISOString();
     draft.aggiornato = data.aggiornato;
     setStatus('Salvataggio', 'pending');
-    return store.save(id, data).then(function () {
-      saving = false;
+    inCorso = store.save(id, data).then(function () {
+      saving = false; if (graphs[id]) { graphs[id] = data; }
       if (dirty) { touch(); } else { setStatus(store.kind === 'local' ? 'Salvato in questo browser' : 'Salvato', 'ok'); }
+      return true;
     }, function (e) {
       saving = false; dirty = true;
       setStatus('Non salvato: ' + ((e && e.message) || 'errore') + '. Riprovo tra poco', 'err');
       saveTimer = setTimeout(flush, 5000);
+      return false;
     });
+    return inCorso;
   }
+  function nonCambiare() { $('pick').value = currentId || ''; note('Le ultime modifiche a questa mappa non sono ancora salvate: resto qui e riprovo tra poco.', true); }
 
   /* ---------- apertura e creazione ---------- */
   function open(id) {
@@ -2106,17 +2112,18 @@ select { padding-right: 28px; max-width: 100%; }
       $('gestione').open = false;
       renderAll();
     };
-    if (dirty) { flush().then(go); } else { go(); }
+    if (dirty || saving) { flush().then(function (ok) { if (ok) { go(); } else { nonCambiare(); } }); } else { go(); }
   }
   function createGraph(g) {
+    if (!store) { note('L\'archivio delle mappe non ha ancora risposto: riprova tra qualche secondo.', true); return; }
     var id = (LH_PRESET.slug(g.titolo) + '-' + Math.random().toString(36).slice(2, 6));
     var data = content(g);
     data.creato = data.aggiornato = new Date().toISOString();
     data.archiviato = false;
     var seen = seenSet(); seen.push(id); lsSet(LSSEEN, JSON.stringify(seen));
-    graphs[id] = data;
-    var finish = function () { open(id); };
-    flush().then(function () {
+    var finish = function () { graphs[id] = data; open(id); };
+    flush().then(function (ok) {
+      if (!ok) { nonCambiare(); return; }
       return store.save(id, data).then(finish, function (e) { note('Non riesco a creare la mappa: ' + ((e && e.message) || 'errore'), true); });
     });
   }
@@ -2425,7 +2432,7 @@ select { padding-right: 28px; max-width: 100%; }
     clearTimeout(saveTimer); dirty = false;
     currentId = null; draft = null; selected = null;
     delete graphs[id];
-    store.remove(id).then(function () { onList(graphs); note('Mappa eliminata.'); }, function (e) { note('Non riesco a eliminarla: ' + ((e && e.message) || 'errore'), true); });
+    inCorso.then(function () { return store.remove(id); }).then(function () { onList(graphs); note('Mappa eliminata.'); }, function (e) { note('Non riesco a eliminarla: ' + ((e && e.message) || 'errore'), true); });
     renderAll();
   });
   $('m-titolo').addEventListener('input', function () { if (draft) { draft.titolo = this.value; touch(); renderPick(); } });
@@ -2518,6 +2525,7 @@ select { padding-right: 28px; max-width: 100%; }
   use('downloads').then(function (d) { downloads = d; });
   use('db').then(function (db) {
     if (db) {
+      setTimeout(function () { if (!Object.keys(graphs).length && $('status').textContent === 'Caricamento') { setStatus('L\'archivio non risponde: controlla la connessione', 'err'); } }, 10000);
       store = dbStore(db, onList, function (e) { setStatus('Archivio non raggiungibile (' + ((e && e.code) || 'errore') + ')', 'err'); });
     } else {
       store = localStore(onList);

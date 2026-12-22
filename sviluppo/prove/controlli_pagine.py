@@ -88,6 +88,23 @@ def prova_importazione(p):
     return manca
 
 
+DB = "window.__db[%s]"
+
+
+def nel_db(p, percorso):
+    return p.evaluate(DB % json.dumps(percorso))
+
+
+def da_fuori(p, percorso, dati):
+    """Una scrittura fatta da Claude mentre il docente usa la pagina."""
+    p.evaluate("([k, d]) => window.__fuori(k, d)", [percorso, dati])
+    p.wait_for_timeout(250)
+
+
+def guasto(p, dove):
+    p.evaluate("d => { window.__guasto = d; }", dove)
+
+
 def testo_visibile(p):
     """Il testo della pagina, compreso quello scritto nei campi."""
     return p.inner_text("body") + "\n" + "\n".join(p.eval_on_selector_all("input, textarea", "x => x.map(e => e.value)"))
@@ -117,6 +134,33 @@ def percorso_bozze(p):
         manca.append("in una verifica l'esercizio con controllo senza «controllo:» deve avere i controlli nascosti")
     p.click("#btnPers")
     p.wait_for_timeout(200)
+    return manca + salvataggi_bozze(p)
+
+
+def salvataggi_bozze(p):
+    """Mentre il docente modifica una domanda Claude ne cambia un'altra parte, poi il salvataggio non riesce: non si perde niente."""
+    manca = []
+    p.locator("#quizSel").select_option("prova")
+    p.click("#tab-dettaglio")
+    p.wait_for_timeout(200)
+    p.locator("[data-act=edit]").first.click()
+    testo = p.input_value("[data-draft=traccia]")
+    riga = next(k for k in p.evaluate("Object.keys(window.__db)") if k.startswith("quiz/prova/domande/") and nel_db(p, k).get("traccia") == testo)
+    p.fill("[data-draft=traccia]", testo + " Aggiunta.")
+    da_fuori(p, riga, {"correzione": "Correzione nuova di Claude"})
+    p.locator("[data-act=save-edit]").first.click()
+    p.wait_for_timeout(300)
+    r = nel_db(p, riga)
+    if r["correzione"] != "Correzione nuova di Claude" or not r["traccia"].endswith("Aggiunta."):
+        manca.append("salvando la traccia si perde la correzione che Claude ha scritto nel frattempo (o la traccia)")
+    p.locator("[data-act=edit]").first.click()
+    p.fill("[data-draft=traccia]", "Testo da non perdere")
+    guasto(p, "domande")
+    p.locator("[data-act=save-edit]").first.click()
+    p.wait_for_timeout(4600)
+    if not p.locator("[data-draft=traccia]").count() or p.input_value("[data-draft=traccia]") != "Testo da non perdere":
+        manca.append("se il salvataggio di una domanda non riesce il testo scritto si perde")
+    guasto(p, None)
     return manca
 
 
@@ -131,7 +175,65 @@ def percorso_correzioni(p):
             manca.append("la vista «%s» è vuota" % vista)
         if vista == "riep" and "9,52" not in p.inner_text("#vista"):
             manca.append("nel riepilogo manca il voto 9,52 di AL IU")
-    return manca + prova_importazione(p)
+    return manca + prova_importazione(p) + salvataggi_correzioni(p)
+
+
+def salvataggi_correzioni(p):
+    manca, R = [], "verifiche/v/resoconti/"
+    vista = lambda v: (p.click('#viste button[data-vista="%s"]' % v), p.wait_for_timeout(200))
+    for doc in ("studenti", "feedback"):
+        da_fuori(p, R + doc, {"righe": {"AL-IU": {"testo": "Testo di Claude"}, "FI-RO": {"testo": "Altro testo"}}})
+    # un resoconto in scrittura resta aperto se Claude scrive altre righe, e salvarlo non tocca gli altri
+    vista("studente")
+    p.click("[data-res=stud]")
+    p.fill("#rt-stud", "Bozza mia")
+    da_fuori(p, "verifiche/v/valutazioni/D03", {"toccato": 1})
+    if not p.locator("#rt-stud").is_visible() or p.input_value("#rt-stud") != "Bozza mia":
+        manca.append("il resoconto che si sta scrivendo si perde quando Claude scrive altre righe")
+    guasto(p, "resoconti")
+    p.click("[data-res=stud]")
+    p.wait_for_timeout(200)
+    guasto(p, None)
+    if len(nel_db(p, R + "studenti")["righe"]) != 2 or p.input_value("#rt-stud") != "Bozza mia":
+        manca.append("un salvataggio non riuscito del resoconto cancella gli altri o perde il testo")
+    p.click("[data-res=stud]")
+    p.wait_for_timeout(300)
+    if not any(r["testo"] == "Bozza mia" for r in nel_db(p, R + "studenti")["righe"].values()):
+        manca.append("il resoconto non si salva")
+    # un commento che non si salva resta nella casella e si riprova da solo
+    vista("domanda")
+    casella = p.locator(".in-comm").first
+    ident = casella.get_attribute("data-id")
+    doc, chi = ident.split("__")
+    guasto(p, "valutazioni")
+    casella.fill("Commento da non perdere")
+    p.wait_for_timeout(800)
+    guasto(p, None)
+    da_fuori(p, "verifiche/v/valutazioni/" + doc, {"toccato": 2})
+    if p.input_value('[id="c-%s"]' % ident) != "Commento da non perdere":
+        manca.append("un commento non salvato per un errore si perde")
+    p.wait_for_timeout(5200)
+    if nel_db(p, "verifiche/v/valutazioni/" + doc)["righe"][chi]["commento"] != "Commento da non perdere":
+        manca.append("un commento non salvato per un errore non viene salvato di nuovo")
+    # la griglia torna a quella automatica
+    vista("feedback")
+    p.evaluate("salvaGrigliaVerifica(grBase())")
+    p.wait_for_timeout(200)
+    p.evaluate("document.querySelector('#gr-auto').click()")
+    p.wait_for_timeout(200)
+    if (nel_db(p, "verifiche/v").get("griglia") or {}).get("righe"):
+        manca.append("«Torna alla proposta automatica» non toglie la griglia salvata")
+    if p.evaluate("quanteVarianti({testi: ['Il tag è {a; b}.', 'Il tag è {b; a}.']})") != 1:
+        manca.append("i menù mescolati contano come varianti")
+    # eliminando la verifica non resta niente degli studenti
+    vista("riep")
+    p.click("#elimina")
+    p.click("#elimina-ok")
+    p.wait_for_timeout(500)
+    resti = [k for k in p.evaluate("Object.keys(window.__db)") if k.startswith("verifiche/v")]
+    if resti:
+        manca.append("eliminando la verifica restano: " + ", ".join(resti))
+    return manca
 
 
 def percorso_tracce(p):
@@ -146,8 +248,67 @@ def percorso_tracce(p):
         p.wait_for_timeout(150)
     if "piattaforma di streaming" not in p.inner_text("#main").lower():
         manca.append("nella scheda non si vede il titolo della traccia")
+    manca += salvataggi_tracce(p)
     p.evaluate("location.hash = 'nuova'")
     p.wait_for_timeout(200)
+    return manca
+
+
+def salvataggi_tracce(p):
+    manca, T = [], "tracce/t1"
+    salva = lambda attesa=300: (p.locator("[data-act=salva]").first.click(), p.wait_for_timeout(attesa))
+    scheda = lambda x: (p.click("[data-tab=%s]" % x), p.wait_for_timeout(150))
+    seconda = nel_db(p, T)["testo"]["query"][1]["testo"]
+    # riduzioni PDP: seguono la query spostata, e una riduzione tolta resta tolta
+    scheda("uscite")
+    p.fill('[data-rid="query.2"]', "Riduzione della seconda")
+    p.fill('[data-rid="query.1"]', "Riduzione da togliere")
+    salva()
+    p.fill('[data-rid="query.1"]', "")
+    salva()
+    if nel_db(p, T)["pdp"]["riduzioni"].get("query.1"):
+        manca.append("una riduzione PDP tolta torna dopo il salvataggio")
+    scheda("traccia")
+    p.click('[data-qsu="1"]')
+    salva()
+    d = nel_db(p, T)
+    if d["testo"]["query"][0]["testo"] != seconda or d["pdp"]["riduzioni"].get("query.1") != "Riduzione della seconda" or d["pdp"]["riduzioni"].get("query.2"):
+        manca.append("spostando una query la sua riduzione PDP resta sull'altra")
+    # griglia: dalle righe si torna ai pesi
+    scheda("uscite")
+    p.click("[data-act=gr-personalizza]")
+    salva()
+    p.click("[data-act=gr-pesi]")
+    salva()
+    if nel_db(p, T)["griglia"].get("righe"):
+        manca.append("«Torna alla griglia dai pesi» non toglie le righe salvate")
+    # Claude cambia un'altra parte; poi il salvataggio non riesce
+    scheda("traccia")
+    p.fill("#b-realta", "Una realtà nuova")
+    da_fuori(p, T, {"titolo": "Titolo di Claude"})
+    salva()
+    d = nel_db(p, T)
+    if d["titolo"] != "Titolo di Claude" or d["testo"]["realta"] != "Una realtà nuova":
+        manca.append("salvando la traccia si perde quello che Claude ha cambiato nel frattempo")
+    p.fill("#b-titolo", "Titolo da non perdere")
+    guasto(p, "tracce/")
+    salva(4600)
+    guasto(p, None)
+    if p.input_value("#b-titolo") != "Titolo da non perdere" or "Traccia salvata" in p.inner_text("#slot-toast"):
+        manca.append("se il salvataggio della traccia non riesce si perde il testo o si legge «Traccia salvata»")
+    salva()
+    # sessione interrotta, e conferma di eliminazione visibile
+    da_fuori(p, T, {"inLavorazione": "2026-01-01T10:00:00Z"})
+    if not p.locator("[data-act=sblocca]").count():
+        return manca + ["una traccia con la sessione interrotta non si può sbloccare"]
+    p.click("[data-act=sblocca]")
+    p.wait_for_timeout(200)
+    if nel_db(p, T)["inLavorazione"]:
+        manca.append("«Sblocca la traccia» non toglie inLavorazione")
+    p.locator("summary", has_text="Archivia o elimina").click()
+    p.click("[data-act=elimina-chiedi]")
+    if not p.locator(".conferma").is_visible():
+        manca.append("la conferma di eliminazione resta nascosta")
     return manca
 
 
@@ -155,7 +316,19 @@ def percorso_mappe(p):
     prima = leggi(SKILL / "mappe-prerequisiti" / "references" / "esempio-html.json")
     testo = p.content()
     titoli = [n.get("titolo") or n.get("t") or "" for n in prima["nodi"]]
-    return [] if any(t and t in testo for t in titoli) else ["la mappa di esempio non viene disegnata"]
+    manca = [] if any(t and t in testo for t in titoli) else ["la mappa di esempio non viene disegnata"]
+    # si scrive durante un salvataggio lento e si cambia subito mappa
+    p.evaluate("() => { window.__lento = 500; }")
+    p.select_option("#pick", "html")
+    p.wait_for_timeout(200)
+    p.fill("#m-desc", "Prima")
+    p.wait_for_timeout(1000)
+    p.fill("#m-desc", "Scritta durante il salvataggio")
+    p.select_option("#pick", "altra")
+    p.wait_for_timeout(1800)
+    if nel_db(p, "gerarchie/html")["descrizione"] != "Scritta durante il salvataggio" or p.input_value("#m-titolo") != "Un'altra mappa":
+        manca.append("cambiando mappa durante un salvataggio si perde quello che si è scritto")
+    return manca
 
 
 PAGINE = [
@@ -166,7 +339,9 @@ PAGINE = [
                                 aggiornato="2026-12-22T10:00:00", archiviata=False)}, percorso_tracce),
     ("Mappe dei prerequisiti", "mappe-prerequisiti/assets/editor.html",
      lambda: {"gerarchie/html": dict(leggi(SKILL / "mappe-prerequisiti" / "references" / "esempio-html.json"),
-                                     creato="2026-12-22T10:00:00", aggiornato="2026-12-22T10:00:00", archiviato=False)}, percorso_mappe),
+                                     creato="2026-12-22T10:00:00", aggiornato="2026-12-22T10:00:00", archiviato=False),
+              "gerarchie/altra": {"titolo": "Un'altra mappa", "descrizione": "", "vincoli": True, "nodi": [{"id": "v1", "titolo": "Voce", "sotto": "", "tipo": "scrivere", "pre": []}],
+                                  "creato": "2026-12-21T10:00:00", "aggiornato": "2026-12-21T10:00:00", "archiviato": False}}, percorso_mappe),
 ]
 
 

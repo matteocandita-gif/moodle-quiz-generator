@@ -1,5 +1,7 @@
 /* Il database delle pagine, finto e in memoria: serve a controlli_pagine.py per aprire le pagine senza claude.ai.
-   I dati iniziali stanno in window.__seme = {"collezione/documento": {…}}. Come quello vero dà documenti congelati. */
+   I dati iniziali stanno in window.__seme = {"collezione/documento": {…}}. Come quello vero dà documenti congelati, update unisce gli oggetti
+   (non toglie chiavi) e fallisce con invalid_argument se il documento non c'è.
+   Per provare i guasti: window.__guasto e window.__lento (millisecondi che impiega set); window.__fuori scrive come farebbe Claude. */
 (function () {
   var dati = window.__seme || {}, ascolti = [], n = 0;
   window.__db = dati;
@@ -21,12 +23,15 @@
     ascolti.forEach(function (a) { if (a.p === p || a.p === padre) setTimeout(a.f, 0); });
   }
   function ascolta(p, f) { var a = { p: p, f: f }; ascolti.push(a); setTimeout(f, 0); return function () { ascolti = ascolti.filter(function (x) { return x !== a; }); }; }
+  /* window.__guasto: un pezzo di percorso; le scritture lì falliscono */
+  function guasto(p) { return window.__guasto && p.indexOf(window.__guasto) >= 0; }
+  window.__fuori = function (p, d) { dati[p] = p in dati ? fondi(dati[p], copia(d)) : copia(d); avvisa(p); };
   function doc(p) {
     return {
       id: p.split("/").pop(), path: p,
       get: function () { return Promise.resolve(foto(p)); },
-      set: function (d) { dati[p] = copia(d); avvisa(p); return Promise.resolve(); },
-      update: function (d) { if (!(p in dati)) return Promise.reject({ code: "not-found" }); dati[p] = fondi(dati[p], copia(d)); avvisa(p); return Promise.resolve(); },
+      set: function (d) { if (guasto(p)) return Promise.reject({ code: "unavailable" }); var x = copia(d), q = function () { dati[p] = x; avvisa(p); }; if (window.__lento) return new Promise(function (ok) { setTimeout(function () { q(); ok(); }, window.__lento); }); q(); return Promise.resolve(); },
+      update: function (d) { if (guasto(p)) return Promise.reject({ code: "unavailable" }); if (!(p in dati)) return Promise.reject({ code: "invalid_argument" }); dati[p] = fondi(dati[p], copia(d)); avvisa(p); return Promise.resolve(); },
       delete: function () { delete dati[p]; avvisa(p); return Promise.resolve(); },
       onSnapshot: function (ok) { return ascolta(p, function () { ok(foto(p)); }); }
     };
