@@ -2,6 +2,30 @@
 
 Le novità di ogni versione di «Moodle: quiz generator». Le righe segnate **Dashboard** cambiano la pagina «Bozze dei quiz», quelle segnate **Editor mappe** la pagina «Mappe dei prerequisiti», quelle segnate **Tracce** la pagina «Tracce di progettazione», quelle segnate **Correzione verifiche** la pagina con lo stesso nome: Claude propone di aggiornarle, e quiz e mappe salvati restano.
 
+## 1.0.0 — 22/12/2026
+
+La prima versione completa: chiude la revisione generale del plugin. Il percorso intero, dalla richiesta al quiz ripristinato in Moodle, è stato provato con un quiz vero.
+
+**Nuovo in questa versione**
+
+- **Copie PDP anche senza la banca condivisa**: le riduzioni («L'esercizio che segue non è da svolgere…») e le dichiarazioni sulle mappe e sul tempo stanno in una banca delle domande di Moodle. I docenti di informatica del Salvemini usano quella del deposito delle terze; chi non può accedervi, o insegna un'altra materia, ora può crearsi la sua: «preparami la banca per le copie PDP», e Claude dà il file da importare e i passi. La stessa banca contiene la «Domanda per note e correzioni». La spiegazione è nella guida, «Studenti con PDP».
+- **Prove**: da 24 a 25 controlli automatici.
+
+**Se arrivi da una versione di prima di dicembre**, le novità più utili:
+
+- **Personalizza** (l'ingranaggio in alto a destra): le regole del plugin si cambiano, e valgono solo per te. Puoi creare i tuoi tipi di quiz e le tue tipologie di domanda.
+- **Altre materie**: chi non insegna informatica nasconde la programmazione.
+- **Correzione delle verifiche**: regole, criteri della singola verifica e griglie di valutazione tue.
+- **Immagini e file** dei quiz si caricano e si vedono nella dashboard.
+- **JavaScript sulla pagina (DOM)**: esercizi corretti da soli.
+- **Meno testo perso**: se Claude scrive mentre modifichi, o un salvataggio non riesce, le tue modifiche restano.
+
+**Da fare**
+
+- Chi ha già la 0.16.38: niente, le pagine non cambiano.
+- Chi ha una versione precedente: aggiornare il plugin, poi scrivere in chat «aggiorna le dashboard dei quiz». Quiz, tracce, correzioni e mappe salvati restano.
+- Prove superate.
+
 ## 0.16.38 — 22/12/2026
 
 - **Dashboard** (pagina 0.14.5), **Correzione verifiche** (1.11.2) e **Tracce** (1.5.4): i link alle conversazioni tornano quelli di prima della 0.16.37. L'app di Claude non apriva i nuovi indirizzi da dentro una pagina («Impossibile aprire questo link qui»). Si aprono quindi di nuovo in Claude Code.

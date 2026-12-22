@@ -408,6 +408,61 @@ def controllo_pdp():
     return []
 
 
+def controllo_banca_verifiche():
+    """La banca di servizio che il docente importa in Moodle ha i nomi che crea_pdp.py cerca, e dal suo backup si fanno
+    la domanda delle note e una copia PDP e una PEI con tutte le riduzioni disponibili."""
+    d = nuova_cartella("banca")
+    xml = SKILL / "materiali-moodle/assets/banca-verifiche.xml"
+    ok, msg = lancia("materiali-moodle", "controlla_xml.py", xml)
+    if not ok:
+        return [fallito("Controllo di banca-verifiche.xml", msg)]
+    domande = [(q.get("type"), q.findtext("name/text").strip(), q.findtext("questiontext/text").strip(), q.findtext("defaultgrade"))
+               for q in ET.parse(xml).getroot().iter("question")]
+    problemi = ["banca-verifiche.xml: «%s» vale %s punti, deve valerne 0.\n%s" % (n, v, CORREGGI) for _, n, _, v in domande if float(v)]
+    # il backup della banca, con la struttura di quello che dà Moodle
+    voci = "".join('<question_bank_entry id="%d"><questioncategoryid>704</questioncategoryid><question_version><question_versions id="%d">'
+                   '<version>1</version><questions><question id="%d"><name>%s</name><questiontext>%s</questiontext><qtype>%s</qtype>'
+                   '<defaultmark>0.0000000</defaultmark><stamp>moodle.example+%d+x</stamp></question></questions></question_versions>'
+                   '</question_version></question_bank_entry>' % (i, i, i, n, t.replace("&", "&amp;").replace("<", "&lt;"), tipo, i)
+                   for i, (tipo, n, t, _) in enumerate(domande, 7000))
+    cat = ('<question_category id="%d"><name>%s</name><contextid>701</contextid><contextlevel>70</contextlevel>'
+           '<contextinstanceid>702</contextinstanceid><stamp>moodle.example+70%d+c</stamp><parent>%d</parent>'
+           '<question_bank_entries>%s</question_bank_entries></question_category>')
+    file = {"questions.xml": "<question_categories>%s%s</question_categories>" % (cat % (703, "top", 3, 0, ""), cat % (704, "Banca", 4, 703, voci)),
+            "moodle_backup.xml": "<moodle_backup><information><original_course_fullname>Corso di prova</original_course_fullname><contents><activities>"
+                                 "<activity><moduleid>702</moduleid><title>Banca di prova</title></activity></activities></contents></information></moodle_backup>"}
+    with tarfile.open(d / "banca.mbz", "w:gz") as t:
+        for nome, testo in file.items():
+            ti = tarfile.TarInfo(nome)
+            ti.size = len(testo.encode("utf-8"))
+            t.addfile(ti, io.BytesIO(testo.encode("utf-8")))
+    for argomenti in (["pdp.json"], ["note.json", "--nomi=Domanda per note e correzioni"]):
+        ok, msg = lancia("materiali-moodle", "crea_pdp.py", "--prepara-banca", d / "banca.mbz", d / argomenti[0], *argomenti[1:])
+        if not ok:
+            return problemi + [fallito("Lettura della banca di servizio", msg)]
+    nomi = set(leggi(d / "pdp.json")["domande"])
+    attesi = {"Dichiarazione - Solo mappe concettuali", "Dichiarazione - Tempo aggiuntivo e mappe", "Dichiarazione - Generica"} | {
+        "Riduzione contenuti %s -%d" % (s, k) for s, n in (("PDP", 7), ("PEI", 6)) for k in range(1, n + 1)}
+    if nomi != attesi:
+        problemi.append("Nella banca di servizio mancano o sono in più: %s.\n%s" % (", ".join(sorted(nomi ^ attesi)), CORREGGI))
+    # stessa banca per le note e per le riduzioni: la categoria c'è già quando arriva la copia PDP
+    ok, msg = _genera("verprova", d, "--banca-note=%s" % (d / "note.json"))
+    if not ok:
+        return problemi + [fallito("Verifica con la domanda delle note della banca di servizio", msg)]
+    for opzioni in ([], ["--pei"], ["--dichiarazione=tempo"], ["--dichiarazione=generica"]):
+        ok, msg = lancia("materiali-moodle", "crea_pdp.py", d / "verprova.mbz", d / "pdp.json", d / "copia.mbz", "--togli=T1", *opzioni)
+        if not ok:
+            problemi.append(fallito("Copia con la banca di servizio %s" % opzioni, msg))
+            continue
+        punti = [p for _, p in sorted(_slot(d / "copia.mbz"))]
+        with tarfile.open(d / "copia.mbz") as t:
+            categorie = [c.get("id") for c in ET.fromstring(t.extractfile("questions.xml").read()).iter("question_category")]
+        if punti != [0, 0, 0, 0, 0, 60] or categorie.count("704") != 1:
+            problemi.append("Copia con la banca di servizio %s: punti %s, categoria della banca %d volte.\n%s"
+                            % (opzioni, punti, categorie.count("704"), CORREGGI))
+    return problemi
+
+
 def _slot(mbz):
     with tarfile.open(mbz) as t:
         nome = next(n for n in t.getnames() if n.endswith("quiz.xml"))

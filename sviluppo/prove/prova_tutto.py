@@ -187,6 +187,7 @@ CONTROLLI = [
     ("Importazione di un backup", skill.controllo_importazione),
     ("Importare, rigenerare e confrontare con Moodle", skill.controllo_giro_completo),
     ("Copia PDP e domanda delle note", skill.controllo_pdp),
+    ("Banca delle domande di servizio per le verifiche", skill.controllo_banca_verifiche),
     ("Correzione di una verifica, su una classe inventata", skill.controllo_correzione),
     ("Diagrammi E/R, documentazione e schema relazionale", skill.controllo_diagrammi),
     ("Griglia di valutazione con livelli diversi da cinque", skill.controllo_griglia),

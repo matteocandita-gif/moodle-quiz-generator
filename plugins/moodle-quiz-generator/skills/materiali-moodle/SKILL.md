@@ -86,7 +86,7 @@ Leggi solo i file che servono alla richiesta:
 | File | Leggilo quando |
 |---|---|
 | `references/strumenti-dashboard.md` | esporti o scrivi il database della dashboard: strumenti di questa app, salvataggio su file, caricamento da file |
-| `references/verifiche.md` | generi una verifica o la sua copia PDP: «Copia PDP», «Domanda delle note», «Safe Exam Browser», «Verifiche ripetibili» |
+| `references/verifiche.md` | generi una verifica o la sua copia PDP, o il docente deve preparare la banca con le riduzioni PDP: «Copia PDP», «La banca delle domande di servizio», «Domanda delle note», «Safe Exam Browser», «Verifiche ripetibili» |
 | `references/depositi.md` | il quiz ha `deposito`, o c'è un deposito da registrare: «Depositi», «Registrare un deposito» |
 | `references/righe-coderunner.md` | il quiz ha domande CodeRunner o corrispondenze: «Righe CodeRunner», «Corrispondenze»; o `genera_quiz.py` si ferma e devi capire a che passo |
 | `references/interfaccia-html-sito.md` | il quiz ha un «Sito con l'editor» o un «Sito PHP con l'editor», o l'utente chiede di installare o aggiornare l'interfaccia `html_sito` sul server Moodle |

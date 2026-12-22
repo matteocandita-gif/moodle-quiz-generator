@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Domande di servizio per le verifiche, da importare in una propria «Banca delle domande» di Moodle:
+     riduzioni PDP e PEI, dichiarazioni, domanda delle note. I nomi non si cambiano: crea_pdp.py cerca quelli.
+     Istruzioni: references/verifiche.md, «La banca delle domande di servizio». -->
+<quiz>
+  <question type="essay">
+    <name>
+      <text>Domanda per note e correzioni</text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p><strong>Spazio per le note.</strong> Se vuoi segnalare qualcosa al docente, scrivilo qui. Questa domanda non dà punti.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text></text>
+    </generalfeedback>
+    <defaultgrade>0.0000000</defaultgrade>
+    <penalty>0.0000000</penalty>
+    <hidden>0</hidden>
+    <idnumber></idnumber>
+    <responseformat>editor</responseformat>
+    <responserequired>0</responserequired>
+    <responsefieldlines>5</responsefieldlines>
+    <minwordlimit></minwordlimit>
+    <maxwordlimit></maxwordlimit>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxbytes>0</maxbytes>
+    <filetypeslist></filetypeslist>
+    <graderinfo format="html">
+      <text></text>
+    </graderinfo>
+    <responsetemplate format="html">
+      <text></text>
+    </responsetemplate>
+  </question>
+  <question type="essay">
+    <name>
+      <text>Dichiarazione - Solo mappe concettuali</text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p><strong>Scrivi qui sotto se stai usando o no delle mappe concettuali.</strong></p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text></text>
+    </generalfeedback>
+    <defaultgrade>0.0000000</defaultgrade>
+    <penalty>0.0000000</penalty>
+    <hidden>0</hidden>
+    <idnumber></idnumber>
+    <responseformat>editor</responseformat>
+    <responserequired>1</responserequired>
+    <responsefieldlines>2</responsefieldlines>
+    <minwordlimit></minwordlimit>
+    <maxwordlimit></maxwordlimit>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxbytes>0</maxbytes>
+    <filetypeslist></filetypeslist>
+    <graderinfo format="html">
+      <text></text>
+    </graderinfo>
+    <responsetemplate format="html">
+      <text></text>
+    </responsetemplate>
+  </question>
+  <question type="essay">
+    <name>
+      <text>Dichiarazione - Tempo aggiuntivo e mappe</text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Per questa verifica hai a disposizione del tempo aggiuntivo, che ti comunica il docente. Scrivi qui sotto: «Ho a disposizione … minuti in più».</p>
+<p><strong>Scrivi anche se stai usando o no delle mappe concettuali.</strong></p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text></text>
+    </generalfeedback>
+    <defaultgrade>0.0000000</defaultgrade>
+    <penalty>0.0000000</penalty>
+    <hidden>0</hidden>
+    <idnumber></idnumber>
+    <responseformat>editor</responseformat>
+    <responserequired>1</responserequired>
+    <responsefieldlines>3</responsefieldlines>
+    <minwordlimit></minwordlimit>
+    <maxwordlimit></maxwordlimit>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxbytes>0</maxbytes>
+    <filetypeslist></filetypeslist>
+    <graderinfo format="html">
+      <text></text>
+    </graderinfo>
+    <responsetemplate format="html">
+      <text></text>
+    </responsetemplate>
+  </question>
+  <question type="essay">
+    <name>
+      <text>Dichiarazione - Generica</text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p><strong>Scrivi qui sotto eventuali commenti sulla consegna della verifica.</strong></p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text></text>
+    </generalfeedback>
+    <defaultgrade>0.0000000</defaultgrade>
+    <penalty>0.0000000</penalty>
+    <hidden>0</hidden>
+    <idnumber></idnumber>
+    <responseformat>editor</responseformat>
+    <responserequired>1</responserequired>
+    <responsefieldlines>2</responsefieldlines>
+    <minwordlimit></minwordlimit>
+    <maxwordlimit></maxwordlimit>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxbytes>0</maxbytes>
+    <filetypeslist></filetypeslist>
+    <graderinfo format="html">
+      <text></text>
+    </graderinfo>
+    <responsetemplate format="html">
+      <text></text>
+    </responsetemplate>
+  </question>
+  <question type="description">
+    <name>
+      <text>Riduzione contenuti PDP -1</text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p><strong>L'esercizio che segue non è da svolgere, per riduzione dei contenuti come da PDP.</strong></p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text></text>
+    </generalfeedback>
+    <defaultgrade>0.0000000</defaultgrade>
+    <penalty>0.0000000</penalty>
+    <hidden>0</hidden>
+    <idnumber></idnumber>
+  </question>
+  <question type="description">
+    <name>
+      <text>Riduzione contenuti PDP -2</text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p><strong>L'esercizio che segue non è da svolgere, per riduzione dei contenuti come da PDP.</strong></p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text></text>
+    </generalfeedback>
+    <defaultgrade>0.0000000</defaultgrade>
+    <penalty>0.0000000</penalty>
+    <hidden>0</hidden>
+    <idnumber></idnumber>
+  </question>
+  <question type="description">
+    <name>
+      <text>Riduzione contenuti PDP -3</text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p><strong>L'esercizio che segue non è da svolgere, per riduzione dei contenuti come da PDP.</strong></p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text></text>
+    </generalfeedback>
+    <defaultgrade>0.0000000</defaultgrade>
+    <penalty>0.0000000</penalty>
+    <hidden>0</hidden>
+    <idnumber></idnumber>
+  </question>
+  <question type="description">
+    <name>
+      <text>Riduzione contenuti PDP -4</text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p><strong>L'esercizio che segue non è da svolgere, per riduzione dei contenuti come da PDP.</strong></p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text></text>
+    </generalfeedback>
+    <defaultgrade>0.0000000</defaultgrade>
+    <penalty>0.0000000</penalty>
+    <hidden>0</hidden>
+    <idnumber></idnumber>
+  </question>
+  <question type="description">
+    <name>
+      <text>Riduzione contenuti PDP -5</text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p><strong>L'esercizio che segue non è da svolgere, per riduzione dei contenuti come da PDP.</strong></p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text></text>
+    </generalfeedback>
+    <defaultgrade>0.0000000</defaultgrade>
+    <penalty>0.0000000</penalty>
+    <hidden>0</hidden>
+    <idnumber></idnumber>
+  </question>
+  <question type="description">
+    <name>
+      <text>Riduzione contenuti PDP -6</text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p><strong>L'esercizio che segue non è da svolgere, per riduzione dei contenuti come da PDP.</strong></p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text></text>
+    </generalfeedback>
+    <defaultgrade>0.0000000</defaultgrade>
+    <penalty>0.0000000</penalty>
+    <hidden>0</hidden>
+    <idnumber></idnumber>
+  </question>
+  <question type="description">
+    <name>
+      <text>Riduzione contenuti PDP -7</text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p><strong>L'esercizio che segue non è da svolgere, per riduzione dei contenuti come da PDP.</strong></p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text></text>
+    </generalfeedback>
+    <defaultgrade>0.0000000</defaultgrade>
+    <penalty>0.0000000</penalty>
+    <hidden>0</hidden>
+    <idnumber></idnumber>
+  </question>
+  <question type="description">
+    <name>
+      <text>Riduzione contenuti PEI -1</text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p><strong>L'esercizio che segue non è da svolgere, per riduzione dei contenuti come da PEI.</strong></p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text></text>
+    </generalfeedback>
+    <defaultgrade>0.0000000</defaultgrade>
+    <penalty>0.0000000</penalty>
+    <hidden>0</hidden>
+    <idnumber></idnumber>
+  </question>
+  <question type="description">
+    <name>
+      <text>Riduzione contenuti PEI -2</text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p><strong>L'esercizio che segue non è da svolgere, per riduzione dei contenuti come da PEI.</strong></p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text></text>
+    </generalfeedback>
+    <defaultgrade>0.0000000</defaultgrade>
+    <penalty>0.0000000</penalty>
+    <hidden>0</hidden>
+    <idnumber></idnumber>
+  </question>
+  <question type="description">
+    <name>
+      <text>Riduzione contenuti PEI -3</text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p><strong>L'esercizio che segue non è da svolgere, per riduzione dei contenuti come da PEI.</strong></p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text></text>
+    </generalfeedback>
+    <defaultgrade>0.0000000</defaultgrade>
+    <penalty>0.0000000</penalty>
+    <hidden>0</hidden>
+    <idnumber></idnumber>
+  </question>
+  <question type="description">
+    <name>
+      <text>Riduzione contenuti PEI -4</text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p><strong>L'esercizio che segue non è da svolgere, per riduzione dei contenuti come da PEI.</strong></p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text></text>
+    </generalfeedback>
+    <defaultgrade>0.0000000</defaultgrade>
+    <penalty>0.0000000</penalty>
+    <hidden>0</hidden>
+    <idnumber></idnumber>
+  </question>
+  <question type="description">
+    <name>
+      <text>Riduzione contenuti PEI -5</text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p><strong>L'esercizio che segue non è da svolgere, per riduzione dei contenuti come da PEI.</strong></p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text></text>
+    </generalfeedback>
+    <defaultgrade>0.0000000</defaultgrade>
+    <penalty>0.0000000</penalty>
+    <hidden>0</hidden>
+    <idnumber></idnumber>
+  </question>
+  <question type="description">
+    <name>
+      <text>Riduzione contenuti PEI -6</text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p><strong>L'esercizio che segue non è da svolgere, per riduzione dei contenuti come da PEI.</strong></p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text></text>
+    </generalfeedback>
+    <defaultgrade>0.0000000</defaultgrade>
+    <penalty>0.0000000</penalty>
+    <hidden>0</hidden>
+    <idnumber></idnumber>
+  </question>
+</quiz>

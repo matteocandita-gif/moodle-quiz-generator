@@ -34,6 +34,13 @@ Si lavora in due posti: la **dashboard** «Bozze dei quiz» (una pagina tua, pri
 
 **Studenti con PDP.** La copia ridotta o con tempo aggiuntivo si fa su richiesta, dopo aver provato il quiz: chiedila in chat.
 
+La copia ridotta usa alcune domande già pronte («Riduzione contenuti PDP», le dichiarazioni sulle mappe e sul tempo), che devono stare in una **banca delle domande** di Moodle a cui puoi accedere. Si prepara una volta sola:
+
+- **se la tua scuola ha una banca condivisa** con queste domande e puoi aprirla, fanne il backup e allegalo in chat: «usa questa banca per le copie PDP»;
+- **altrimenti creane una tua**: scrivi in chat «preparami la banca per le copie PDP». Claude ti dà un file da importare in una «Banca delle domande» di un tuo corso; poi gli alleghi il backup di quella banca. Puoi cambiare i testi delle domande, non i nomi.
+
+La stessa banca contiene la «Domanda per note e correzioni», lo spazio in cima alla verifica dove poi incolli il feedback.
+
 ## Ho corretto il quiz in Moodle
 
 Capita di sistemare una domanda direttamente in Moodle. Prima di rigenerare il quiz o di scrivere altre varianti, riporta le modifiche nella dashboard, altrimenti la prossima generazione le perde:

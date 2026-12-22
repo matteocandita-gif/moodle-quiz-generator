@@ -210,7 +210,7 @@ def main():
             con_note = True
         else:
             print("AVVISO: manca la banca della domanda delle note (%s): la verifica esce senza. "
-                  "Si prepara con crea_pdp.py --prepara-banca … --nomi=\"Domanda per note e correzioni\"" % bnote)
+                  "Come prepararla: references/verifiche.md, «La banca delle domande di servizio»" % bnote)
     print("FATTO: %s e %s" % (finale, os.path.join(usc, base + ".mbz")))
     if "--pdp" in sys.argv:
         if not imp.get("banca"):
@@ -223,7 +223,8 @@ def main():
             raise SystemExit("ERRORE: nessuna posizione segnata «tolta nella PDP» nella dashboard.")
         banca = opz.get("banca-pdp") or os.path.join(export, "impostazioni", "pdp.json")
         if not os.path.exists(banca):
-            raise SystemExit("ERRORE: manca la banca delle descrizioni PDP (%s)" % banca)
+            raise SystemExit("ERRORE: manca la banca delle descrizioni PDP (%s). Come prepararla: "
+                             "references/verifiche.md, «La banca delle domande di servizio»" % banca)
         cmd = [os.path.join(QUI, "crea_pdp.py"), os.path.join(usc, base + ".mbz"), banca,
                os.path.join(usc, base + "-PDP.mbz"), "--togli=" + ",".join(togli)]
         if "--pdp-pei" in sys.argv:
