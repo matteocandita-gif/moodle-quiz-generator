@@ -2,6 +2,12 @@
 
 Le novità di ogni versione di «Moodle: quiz generator». Le righe segnate **Dashboard** cambiano la pagina «Bozze dei quiz», quelle segnate **Editor mappe** la pagina «Mappe dei prerequisiti», quelle segnate **Tracce** la pagina «Tracce di progettazione», quelle segnate **Correzione verifiche** la pagina con lo stesso nome: Claude propone di aggiornarle, e quiz e mappe salvati restano.
 
+## 0.16.35 — 22/12/2026
+
+- **Dashboard** (pagina 0.14.2): se nel modulo «Nuovo quiz» spunti «Ho dei file da allegare», Claude non scrive la scaletta finché non li riceve, ma la pagina diceva solo «In attesa della scaletta». Ora dice «Claude aspetta i tuoi file», dà il link alla chat in cui allegarli e ha il pulsante «Procedi senza file».
+- **Da fare**: aggiornare la pagina «Bozze dei quiz» (0.14.2). I quiz salvati restano.
+- Prove superate.
+
 ## 0.16.34 — 22/12/2026
 
 Gli esercizi di JavaScript sulla pagina (DOM) si correggono da soli. Finora i controlli leggevano lo script senza eseguirlo, e un esercizio sbagliato poteva prendere tutti i punti.

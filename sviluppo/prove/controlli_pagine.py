@@ -30,6 +30,10 @@ def seme_quiz():
     casi = leggi(DATI / "casi-produzione.json")
     s["quiz/casi"] = casi["quiz"]
     s.update({"quiz/casi/domande/r%02d" % i: r for i, r in enumerate(casi["righe"], 1)})
+    # un quiz appena avviato con «Ho dei file da allegare»: la sessione è ferma finché non li riceve
+    s["quiz/coi-file"] = {"titolo": "Quiz con i file", "tipoQuiz": "ED", "lezione": "X1", "classe": "quarta", "area": "Prova", "argomento": "Prova",
+                          "tempo": 105, "richiesta": "Richiesta inventata", "materiale": True, "fase": "richiesta", "note": "", "creato": "2026-12-22T17:00:00Z",
+                          "chat": [{"url": "https://claude.ai/code/session_prova", "quando": "2026-12-22T17:01:00Z", "cosa": "in attesa dei file"}]}
     return s
 
 
@@ -141,9 +145,26 @@ def percorso_bozze(p):
     p.wait_for_timeout(200)
     if not p.locator('ol[start="3"]').count() or "a || b" not in p.locator("td code").all_inner_texts():
         manca.append("nell'anteprima un elenco interrotto deve riprendere dal suo numero, e `a || b` restare in una cella")
+    manca += attesa_file(p)
     p.click("#btnPers")
     p.wait_for_timeout(200)
     return manca + salvataggi_bozze(p)
+
+
+def attesa_file(p):
+    """Con dei file da allegare la pagina deve dire che Claude aspetta il docente, dare il link alla chat e lasciare procedere senza."""
+    manca, Q = [], "quiz/coi-file"
+    p.locator("#quizSel").select_option("coi-file")
+    p.click("#tab-scaletta")
+    p.wait_for_timeout(200)
+    if "Claude aspetta i tuoi file" not in testo_visibile(p) or not p.locator('.actrow a[href="https://claude.ai/code/session_prova"]').count():
+        manca.append("un quiz che aspetta i file deve dirlo e dare il link alla chat")
+        return manca
+    p.click("[data-act=senza-file]")
+    p.wait_for_timeout(300)
+    if nel_db(p, Q)["materiale"] is not False or "Claude aspetta i tuoi file" in testo_visibile(p):
+        manca.append("«Procedi senza file» non toglie l'attesa dei file")
+    return manca
 
 
 def griglia_bozze(p):

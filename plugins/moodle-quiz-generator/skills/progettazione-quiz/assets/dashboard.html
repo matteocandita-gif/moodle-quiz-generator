@@ -1961,7 +1961,7 @@ function renderHeader(){
   if(S.view==="personalizza")$("#btnPers").setAttribute("aria-current","page");else $("#btnPers").removeAttribute("aria-current");
 }
 /* ------------------------------------------------------------------ vista iniziale e nuovo quiz */
-const VERSIONE_PAGINA="0.14.1";
+const VERSIONE_PAGINA="0.14.2";
 const PERCORSO_IMPOSTAZIONI="impostazioni/avvio";
 /* depositi delle domande (banche qbank dei corsi deposito): li scrive Claude leggendo un backup */
 const PERCORSO_DEPOSITI="impostazioni/depositi";
@@ -2019,7 +2019,7 @@ function faseLabel(f){return label(FASI,f)||"Senza fase";}
    impostazioni/preferenze  {voci: [regola…], chieste: {codice: data}} regole del plugin cambiate dal docente
    impostazioni/profilo     {materia, codice, classi}                  materia, se nei quiz c'è programmazione, classi
    impostazioni/tipologie   {proprie: [tipologia…], nascoste: ["vf"…]}  tipologie di domanda del docente e del plugin nascoste */
-const VERSIONE_PLUGIN="0.16.30"; /* versione del plugin con cui è uscita questa pagina: va nelle preferenze salvate */
+const VERSIONE_PLUGIN="0.16.35"; /* versione del plugin con cui è uscita questa pagina: va nelle preferenze salvate */
 const PERCORSO_TIPOLOGIE="impostazioni/tipologie",PERCORSO_PRESET="impostazioni/preset",PERCORSO_PREFERENZE="impostazioni/preferenze",PERCORSO_PROFILO="impostazioni/profilo";
 const TIPI_PLUGIN=Object.keys(TIPI).filter(function(t){return !TIPI[t].importato;});
 const TIPI_CODICE=["ED","V","EP","ER"];
@@ -2453,7 +2453,7 @@ function ordineAuto(ch){
 }
 function aperta(k,def){return S.ap[k]===undefined?def:!!S.ap[k];}
 function statoQuiz(q){
-  if(q.fase==="richiesta")return tag("info","info",q.inLavorazione?"Claude sta scrivendo la scaletta":"In attesa della scaletta");
+  if(q.fase==="richiesta")return tagAttesa(q);
   if(q.fase!=="dettaglio-approvato"||q.archiviato)return tag(q.fase==="dettaglio-approvato"?"ok":"plain",q.fase==="dettaglio-approvato"?"check":"info",faseLabel(q.fase));
   if(esportato(q))return tag("ok","check","Esportato");
   if(espInCorso(q))return tag("info","info","Esportazione in corso");
@@ -2557,18 +2557,27 @@ function nuovoHTML(){
 function testoAvvio(id,titolo){return "Avvia il quiz «"+titolo+"» (id "+id+") dalla dashboard «Bozze dei quiz»: segui progettazione-quiz fino alla scaletta.";}
 function avvioHTML(st){
   const t=testoAvvio(st.id,st.titolo);
-  if(st.ok)return '<div class="rivbox okbox" role="status"><div class="rivt">'+ico("check")+"<strong>Sessione avviata</strong></div><p>Claude sta preparando la scaletta di «"+esc(st.titolo)+"» in una nuova sessione, che trovi tra le tue sessioni di Claude (ti arriva anche la notifica quando finisce). Le righe compaiono qui da sole: puoi aprire il quiz e aspettare."+(st.materiale?" Hai indicato dei file da allegare: aprila e allegali lì.":"")+'</p><div class="actrow"><button class="btn primary" data-act="apri-quiz" data-id="'+esc(st.id)+'">Apri il quiz</button></div></div>';
+  if(st.ok)return '<div class="rivbox okbox" role="status"><div class="rivt">'+ico("check")+"<strong>Sessione avviata</strong></div><p>"+(st.materiale?"Hai indicato dei file da allegare: la scaletta di «"+esc(st.titolo)+"» parte quando li alleghi nella nuova sessione. Apri il quiz: tra poco c'è il link alla chat.":"Claude sta preparando la scaletta di «"+esc(st.titolo)+"» in una nuova sessione, che trovi tra le tue sessioni di Claude (ti arriva anche la notifica quando finisce). Le righe compaiono qui da sole: puoi aprire il quiz e aspettare.")+'</p><div class="actrow"><button class="btn primary" data-act="apri-quiz" data-id="'+esc(st.id)+'">Apri il quiz</button></div></div>';
   return '<div class="rivbox" role="status"><div class="rivt">'+ico("warn")+"<strong>Quiz salvato, sessione non avviata</strong></div><p>"+esc(st.motivo||"Non sono riuscito ad avviare la sessione da qui.")+" Copia questa frase e incollala in una chat con Claude: legge tutto dalla dashboard.</p>"+
     '<textarea class="ctl mono copia" readonly id="testoAvvio">'+esc(t)+'</textarea><div class="actrow"><button class="btn primary" data-act="copia-avvio">Copia</button><button class="btn" data-act="riprova-avvio" data-id="'+esc(st.id)+'">Riprova ad avviare</button><button class="btn" data-act="apri-quiz" data-id="'+esc(st.id)+'">Apri il quiz</button></div></div>';
+}
+/* con «Ho dei file da allegare» la sessione non scrive niente finché non riceve i file: va detto, con il link alla chat */
+function aspettaFile(q){return q.fase==="richiesta"&&!!q.materiale&&!q.inLavorazione;}
+function tagAttesa(q){return aspettaFile(q)?tag("warn","warn","Claude aspetta i tuoi file"):tag("info","info",q.inLavorazione?"Claude sta scrivendo la scaletta":"In attesa della scaletta");}
+function fileHTML(q){
+  const c=chatValide(q)[0];
+  return '<div class="rivbox" role="status"><div class="rivt">'+ico("warn")+"<strong>Claude aspetta i tuoi file</strong></div><p>Nel modulo hai indicato dei file da allegare: la scaletta parte quando li alleghi "+(c?"nella chat di questo quiz.":"nella chat che si è appena aperta tra le tue sessioni di Claude; tra poco qui compare il link.")+" Se non servono, procedi senza.</p>"+
+    '<div class="actrow">'+(c?'<a class="btn primary" href="'+esc(c.url)+'" target="_blank" rel="noopener">Apri la chat e allega i file</a>':"")+
+    '<button class="btn" data-act="senza-file" data-id="'+esc(q.id)+'"'+(S.inviando?" disabled":"")+">Procedi senza file</button></div></div>";
 }
 function richiestaHTML(q,rows){
   if(!q.richiesta)return "";
   const attesa=q.fase==="richiesta";
   const st=S.avvio&&S.avvio.id===q.id&&!S.avvio.ok?S.avvio:null;
-  return '<details class="panel"'+(attesa?" open":"")+'><summary>Richiesta iniziale'+(attesa?" "+tag("info","info",q.inLavorazione?"Claude sta scrivendo la scaletta":"In attesa della scaletta"):"")+ico("chev","chev")+'</summary><div class="panel-body">'+
+  return '<details class="panel"'+(attesa?" open":"")+'><summary>Richiesta iniziale'+(attesa?" "+tagAttesa(q):"")+ico("chev","chev")+'</summary><div class="panel-body">'+
     '<p class="muted">'+esc([q.classe&&("classe "+q.classe),q.linguaggio&&label(LINGUAGGI,q.linguaggio),q.varianti>1&&(q.varianti+" varianti"),q.avanzata&&("parte avanzata: "+q.avanzata),q.materiale&&"con file da allegare"].filter(Boolean).join(" · "))+"</p>"+
     '<div class="md">'+md(q.richiesta)+"</div>"+
-    (attesa&&!rows.length?(st?avvioHTML(st):'<div class="actrow"><button class="btn" data-act="riprova-avvio" data-id="'+esc(q.id)+'">Avvia di nuovo la sessione</button><span class="hint" style="max-width:60ch">Se la scaletta non arriva entro qualche minuto, controlla la sessione tra le tue sessioni di Claude, oppure avviala di nuovo.</span></div>'):"")+
+    (attesa&&!rows.length?(st?avvioHTML(st):aspettaFile(q)?fileHTML(q):'<div class="actrow"><button class="btn" data-act="riprova-avvio" data-id="'+esc(q.id)+'">Avvia di nuovo la sessione</button><span class="hint" style="max-width:60ch">Se la scaletta non arriva entro qualche minuto, controlla la sessione tra le tue sessioni di Claude, oppure avviala di nuovo.</span></div>'):"")+
     "</div></details>";
 }
 function idNuovo(n){
@@ -2712,7 +2721,7 @@ function metaHTML(q,modo){
   const bloccato=q.fase==="dettaglio-revisione"&&(manc>0||nRiv>0);
   if(nx&&bloccato)btn='<button class="btn primary" disabled aria-disabled="true">'+ico("check")+esc(nx[1])+"</button>";
   else if(nx)btn='<button class="btn primary" data-act="approve">'+ico("check")+esc(S.confirmApprove&&errs?"Ci sono "+errs+(errs===1?" errore":" errori")+": "+nx[1].toLowerCase()+" comunque":nx[1])+"</button>";
-  else if(q.fase==="richiesta")btn='<span class="tag info">'+ico("info")+"In attesa della scaletta</span>";
+  else if(q.fase==="richiesta")btn=tagAttesa(q);
   else if(q.fase==="dettaglio-approvato")btn='<span class="tag ok">'+ico("check")+"Pronto per la parte tecnica</span>"+'<button class="btn primary" data-act="esporta"'+(S.esportando||espInCorso(q)?" disabled":"")+">"+ico("open")+(S.esportando?"Invio in corso…":espInCorso(q)?"Esportazione in corso":q.esportazione?"Esporta di nuovo":"Esporta")+"</button>";
   else btn='<span class="tag ok">'+ico("check")+"Pronto per la parte tecnica</span>";
   let extra="";
@@ -3499,6 +3508,8 @@ function act(a,d){
       if(v&&!/^trig_[A-Za-z0-9]+$/.test(v)){toast("L'id deve cominciare con trig_ ed essere fatto solo di lettere e cifre.",true);return;}
       const doc=Object.assign({},S.imp||{});doc.trigger=v;
       S.db.doc(PERCORSO_IMPOSTAZIONI).set(doc).then(function(){S.impBozza=null;toast(v?"Avvio automatico salvato.":"Avvio automatico tolto.");},function(e){toast("Non sono riuscito a salvare"+(e&&e.code?" ("+e.code+")":"")+".",true);});return;}
+    case "senza-file":{const q=S.quizzes.find(function(x){return x.id===d.id;});if(!q||S.inviando)return;S.inviando=true;render();
+      save("quiz/"+q.id,{materiale:false}).then(function(ok){if(ok)return avviaSessione(q.id,q.titolo||q.id,false);S.inviando=false;render();});return;}
     case "riprova-avvio":{const q=S.quizzes.find(function(x){return x.id===d.id;});if(!q)return;S.inviando=true;avviaSessione(q.id,q.titolo||q.id,!!q.materiale);return;}
     case "esporta":{const q=S.quizzes.find(function(x){return x.id===S.quizId;});if(q)esporta(q);return;}
     case "scarica-quiz":case "copia-quiz":{const q=S.quizzes.find(function(x){return x.id===S.quizId;});if(q)scaricaQuiz(q,a==="copia-quiz");return;}
