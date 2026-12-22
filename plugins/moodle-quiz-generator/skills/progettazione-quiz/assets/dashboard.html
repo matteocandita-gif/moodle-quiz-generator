@@ -594,7 +594,7 @@ button.slot:hover,button.slot[aria-expanded="true"]{border-color:var(--accent);c
   <div class="vi"><img id="vediImgI" alt=""></div>
   <p id="vediImgP"></p>
 </dialog>
-<input type="file" id="fileImg" accept=".png,.jpg,.jpeg,.gif,.svg,.webp" hidden>
+<input type="file" id="fileImg" accept=".png,.jpg,.jpeg,.gif,.svg,.webp,.zip,.html,.htm,.css,.js,.txt,.pdf,.docx,.xlsx" hidden>
 
 <script>
 /* incluso: griglia.js — inizio */
@@ -1245,7 +1245,7 @@ function mdBlocchi(L){
   const LI=/^\s*(?:[-*]|\d+[.)])\s+/,TB=/^\s*\|.*\|\s*$/,HD=/^(#{1,3})\s+(.*)$/,FN=/^```/,BX=/^:::(\w+)\s*(.*)$/;
   const SEP=/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
   /* [testo](sito-scuola.zip): file da scaricare allegato alla domanda (in Moodle un link che scarica il file); [testo](https://…): un sito */
-  const fmt=function(x){return x.replace(/(^|[^!])\[([^\]\n]+)\]\(([^)\s]+)\)/g,function(m,p,t,f){return p+(/^https?:\/\//.test(f)?'<a href="'+f+'" target="_blank" rel="noopener">'+t+"</a>":'<span class="flink" title="In Moodle: link per scaricare il file '+f+', allegato alla domanda">&#11015; '+t+' <small>('+f+')</small></span>');}).replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/__(.+?)__/g,"<u>$1</u>").replace(/(^|[^*\w])\*([^*\s][^*]*)\*(?![*\w])/g,"$1<em>$2</em>");};
+  const fmt=function(x){return x.replace(/(^|[^!])\[([^\]\n]+)\]\(([^)\s]+)\)/g,function(m,p,t,f){return p+(/^https?:\/\//.test(f)?'<a href="'+f+'" target="_blank" rel="noopener">'+t+"</a>":'<span class="flink" title="In Moodle: link per scaricare il file '+f+', allegato alla domanda">&#11015; '+t+' <small>('+f+')</small></span>'+fileMancaHTML(f));}).replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/__(.+?)__/g,"<u>$1</u>").replace(/(^|[^*\w])\*([^*\s][^*]*)\*(?![*\w])/g,"$1<em>$2</em>");};
   /* un grassetto che contiene un codice in linea (**dentro `<body>`**) diventa segnaposto prima di separare il codice */
   const inl=function(t){t=t.replace(IMG_MD,function(m,alt,nome){immMD.push({nome:nome,alt:alt});return "\u0004"+(immMD.length-1)+"\u0004";}).replace(/\*\*(?=\S)([^\n]+?)\*\*/g,function(m,c){return c.indexOf("`")>=0&&!/\s$/.test(c)?"\u0002"+c+"\u0003":m;});
     let res="",last=0;t.replace(/`([^`\n]+)`/g,function(m,c,idx){res+=fmt(esc(t.slice(last,idx)))+"<code>"+esc(c)+"</code>";last=idx+m.length;return m;});
@@ -1926,7 +1926,7 @@ function avvisi(q,rows,C){
     if(!prefDi("E10",q))[[5,"il debugging"],[6,"l'esercizio guidato"],[7,"l'esercizio finale"]].forEach(function(x){if(!rows.some(function(r){return Number(r.parte)===x[0];}))add("warn","Manca "+x[1]+".");});
     const secs={};if(!prefDi("E10",q))rows.forEach(function(r){(secs[r.sezione]=secs[r.sezione]||[]).push(r);});
     Object.keys(secs).forEach(function(s){const rs=secs[s];const i4=rs.findIndex(function(r){return Number(r.parte)===4;}),i5=rs.findIndex(function(r){return Number(r.parte)===5;});if(i4>=0&&i5>=0&&i5<i4)add("warn",s+": il debugging ("+rs[i5].pos+") viene prima del completamento ("+rs[i4].pos+").",rs[i5].id);});
-    rows.forEach(function(r){if(Number(r.parte)===5&&r.tipologia&&["trova_errore","debug_msg","debug_silenzioso","esercizio_controllo"].indexOf(tb(r.tipologia))<0)add("warn",r.pos+": è nella parte «Debugging», ma non è una domanda di debugging. Se è una domanda di comprensione, la sua parte è «Completamento».",r.id);});
+    rows.forEach(function(r){if(Number(r.parte)===5&&r.tipologia&&["trova_errore","debug_msg","debug_silenzioso","esercizio_controllo","sito_html","sito_php"].indexOf(tb(r.tipologia))<0)add("warn",r.pos+": è nella parte «Debugging», ma non è una domanda di debugging. Se è una domanda di comprensione, la sua parte è «Completamento».",r.id);});
     const SO={"quanti-dove":2,"solo-quanti":1,"nulla":0},deb=rows.filter(function(r){return Number(r.parte)===5;});
     const noS=deb.filter(function(r){return !(r.sostegno in SO);});
     if(noS.length)add("info","Sostegno non deciso per "+noS.map(function(r){return r.pos;}).join(", ")+".",noS[0].id);
@@ -1961,7 +1961,7 @@ function renderHeader(){
   if(S.view==="personalizza")$("#btnPers").setAttribute("aria-current","page");else $("#btnPers").removeAttribute("aria-current");
 }
 /* ------------------------------------------------------------------ vista iniziale e nuovo quiz */
-const VERSIONE_PAGINA="0.14.2";
+const VERSIONE_PAGINA="0.14.3";
 const PERCORSO_IMPOSTAZIONI="impostazioni/avvio";
 /* depositi delle domande (banche qbank dei corsi deposito): li scrive Claude leggendo un backup */
 const PERCORSO_DEPOSITI="impostazioni/depositi";
@@ -2019,7 +2019,7 @@ function faseLabel(f){return label(FASI,f)||"Senza fase";}
    impostazioni/preferenze  {voci: [regola…], chieste: {codice: data}} regole del plugin cambiate dal docente
    impostazioni/profilo     {materia, codice, classi}                  materia, se nei quiz c'è programmazione, classi
    impostazioni/tipologie   {proprie: [tipologia…], nascoste: ["vf"…]}  tipologie di domanda del docente e del plugin nascoste */
-const VERSIONE_PLUGIN="0.16.35"; /* versione del plugin con cui è uscita questa pagina: va nelle preferenze salvate */
+const VERSIONE_PLUGIN="0.16.36"; /* versione del plugin con cui è uscita questa pagina: va nelle preferenze salvate */
 const PERCORSO_TIPOLOGIE="impostazioni/tipologie",PERCORSO_PRESET="impostazioni/preset",PERCORSO_PREFERENZE="impostazioni/preferenze",PERCORSO_PROFILO="impostazioni/profilo";
 const TIPI_PLUGIN=Object.keys(TIPI).filter(function(t){return !TIPI[t].importato;});
 const TIPI_CODICE=["ED","V","EP","ER"];
@@ -2926,7 +2926,7 @@ async function eliminaQuiz(){
     const snap=await S.db.collection("quiz/"+id+"/domande").get();
     for(const d of snap.docs){await S.db.doc("quiz/"+id+"/domande/"+d.id).delete();}
     await S.db.doc("quiz/"+id).delete();
-    for(const x of (S.img||[]).filter(function(y){return y.quiz===id;})){await S.db.doc("immagini/"+x.id).delete();await togliFile(x.asset,x.id);}
+    for(const x of (S.img||[]).filter(function(y){return y.quiz===id;})){await S.db.doc("immagini/"+x.id).delete();await togliPezzi(x.parti);await togliFile(x.asset,x.id);}
     const t=(S.quizzes.find(function(q){return q.id===id;})||{}).titolo||id;
     S.delQuiz=null;S.deleting=false;S.sel=null;S.edit=null;S.dirty={};
     toast("Quiz «"+t+"» eliminato.");
@@ -3230,10 +3230,18 @@ function render(){
 /* ------------------------------------------------------------------ immagini delle tracce
    I file stanno nella capacità «assets» della pagina; l'indice è la collezione «immagini», un documento per immagine di
    ogni quiz: {quiz, nome, asset, sha256, byte, w, h, quando}. Sono una copia per l'anteprima: il backup si genera dalla
-   cartella del computer, e immagini_dashboard.py confronta le impronte (sha256) e avvisa se i file sono diversi. */
+   cartella del computer, e immagini_dashboard.py confronta le impronte (sha256) e avvisa se i file sono diversi.
+   I file da scaricare citati come [testo](sito.zip) non possono stare negli «assets», che non accettano gli .zip: il loro
+   contenuto va in base64 nella collezione «allegati», a pezzi {quiz, nome, n, contenuto} perché un documento del database ha un
+   limite di peso, e nell'indice c'è «parti», gli id dei pezzi in ordine, al posto di «asset». */
 const TIPI_IMG={png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",gif:"image/gif",svg:"image/svg+xml",webp:"image/webp"};
 const estensione=function(n){return String(n||"").split(".").pop().toLowerCase();};
 const idImmagine=function(quiz,nome){return quiz+"--"+String(nome).replace(/[^A-Za-z0-9_-]/g,"_");};
+const TIPI_FILE=["zip","html","htm","css","js","txt","pdf","docx","xlsx"],PEZZO=180000,MAX_ALLEGATO=2*1024*1024;   /* PEZZO è multiplo di 3: ogni pezzo in base64 si legge da solo */
+const LINK_FILE=/(?:^|[^!])\[[^\]\n]+\]\(([^)\s]+)\)/g;
+/* un'immagine o un file già nella dashboard */
+function caricato(nome){return immagineDi(nome)||(S.img||[]).find(function(x){return x.quiz===S.quizId&&x.nome===nome&&Array.isArray(x.parti)&&x.parti.length;})||null;}
+function fileMancaHTML(nome){return !S.img||caricato(nome)?"":' <span class="warnt"><small>non caricato</small></span>'+(S.assets?' <button type="button" class="lnk" data-act="img-carica" data-nome="'+esc(nome)+'">Carica</button>':"");}
 function immagineDi(nome){return (S.img||[]).find(function(x){return x.quiz===S.quizId&&x.nome===nome&&/^[\w-]{8,80}$/.test(x.asset||"");})||null;}
 function immagineHTML(nome,alt){
   const x=immagineDi(nome);
@@ -3245,11 +3253,12 @@ function immagineHTML(nome,alt){
   return '<span class="imgno"><b>'+(!S.img?"Immagine":x?"Immagine non trovata":"Immagine non caricata")+"</b> <code>"+esc(nome)+"</code>"+(alt?" <span>"+esc(alt)+"</span>":"")+
     (S.assets&&S.img?' <button type="button" class="lnk" data-act="img-carica" data-nome="'+esc(nome)+'">Carica</button>':"")+"</span>";
 }
-/* immagini citate nel quiz: nelle tracce e tra quelle fornite ai siti con l'editor («immagini:» in === options) */
+/* immagini e file da scaricare citati nel quiz: nelle tracce e tra quelle fornite ai siti con l'editor («immagini:» in === options) */
 function immaginiCitate(){
   const s=new Set();
   S.rows.forEach(function(r){
     String(r.traccia||"").replace(IMG_MD,function(m,alt,nome){s.add(nome);return m;});
+    String(r.traccia||"").replace(LINK_FILE,function(m,f){if(!/^[a-z]+:/i.test(f)&&(TIPI_IMG[estensione(f)]||TIPI_FILE.indexOf(estensione(f))>=0))s.add(f);return m;});
     const m=String(r.coderunner||"").match(/^immagini\s*:\s*(.+)$/m);
     if(m)m[1].split(/[,;]/).forEach(function(x){if(x.trim())s.add(x.trim());});
   });
@@ -3257,8 +3266,8 @@ function immaginiCitate(){
 }
 function rigaImmagini(){
   const C=immaginiCitate();if(!C.length||!S.img)return "";
-  const n=C.filter(immagineDi).length;
-  return '<span class="dimg">Immagini: '+(n<C.length?'<b class="warnt">'+n+" di "+C.length+"</b> caricate":C.length+" di "+C.length)+(S.assets?' · <button class="lnk" data-act="img-tutte" title="Scegli i file del quiz: la pagina li abbina per nome">'+(S.caricando?"Carico…":"Carica file")+"</button>":"")+"</span>";
+  const n=C.filter(caricato).length,conFile=C.some(function(x){return !TIPI_IMG[estensione(x)];});
+  return '<span class="dimg">'+(conFile?"Immagini e file: ":"Immagini: ")+(n<C.length?'<b class="warnt">'+n+" di "+C.length+"</b> "+(conFile?"caricati":"caricate"):C.length+" di "+C.length)+(S.assets?' · <button class="lnk" data-act="img-tutte" title="Scegli i file del quiz: la pagina li abbina per nome">'+(S.caricando?"Carico…":"Carica file")+"</button>":"")+"</span>";
 }
 const vediImg=$("#vediImg"),fileImg=$("#fileImg");
 function vediImmagine(nome){
@@ -3297,17 +3306,34 @@ async function togliFile(asset,tranne){
   try{await S.assets.delete(asset);}catch(e){}
 }
 const ERRORI_IMG={too_large:"il file è troppo grande",unsupported_type:"il formato non è accettato",quota_or_state:"lo spazio della pagina è finito",rate_limited:"troppi caricamenti: riprova tra poco",upstream_auth:"ricarica la pagina e riprova"};
+/* prima i pezzi nuovi, poi l'indice, per ultimi si tolgono i pezzi vecchi: se si interrompe a metà il file di prima resta intero */
+async function caricaAllegato(quiz,nome,f,sha,prima){
+  const b=new Uint8Array(await f.arrayBuffer()),id=idImmagine(quiz,nome),segno=(sha||Date.now().toString(16)).slice(0,12),parti=[];
+  for(let i=0;i<b.length;i+=PEZZO){
+    let t="";const p=b.subarray(i,i+PEZZO);for(let k=0;k<p.length;k+=8192)t+=String.fromCharCode.apply(null,p.subarray(k,k+8192));
+    const pid=id+"--"+segno+"-"+parti.length;
+    await S.db.doc("allegati/"+pid).set({quiz:quiz,nome:nome,n:parti.length,contenuto:btoa(t)});parti.push(pid);
+  }
+  await S.db.doc("immagini/"+id).set({quiz:quiz,nome:nome,parti:parti,sha256:sha,byte:f.size,quando:new Date().toISOString()});
+  if(prima)await togliPezzi((prima.parti||[]).filter(function(x){return parti.indexOf(x)<0;}));
+}
+async function togliPezzi(parti){for(const x of parti||[]){try{await S.db.doc("allegati/"+x).delete();}catch(e){}}}
 async function caricaImmagini(files,nome){
   const quiz=S.quizId,C=immaginiCitate(),estranei=[],errori=[];let fatte=0,uguali=0;
   S.caricando=true;render();
   for(const f of files){
     const n=nome||f.name;
     if(!nome&&C.indexOf(n)<0){estranei.push(f.name);continue;}
-    if(!TIPI_IMG[estensione(f.name)]||TIPI_IMG[estensione(f.name)]!==TIPI_IMG[estensione(n)]){errori.push(f.name+": serve un file ."+estensione(n));continue;}
+    const allegato=TIPI_FILE.indexOf(estensione(n))>=0;
+    if(allegato?estensione(f.name)!==estensione(n):!TIPI_IMG[estensione(f.name)]||TIPI_IMG[estensione(f.name)]!==TIPI_IMG[estensione(n)]){errori.push(f.name+": serve un file ."+estensione(n));continue;}
     try{
       const sha=await impronta(await f.arrayBuffer()),prima=(S.img||[]).find(function(x){return x.quiz===quiz&&x.nome===n;});
       if(sha&&prima&&prima.sha256===sha&&!(S.imgRotte||{})[prima.asset]){uguali++;continue;}
-      const gia=(S.img||[]).find(function(x){return sha&&x.sha256===sha&&!(S.imgRotte||{})[x.asset];});
+      if(allegato){
+        if(!f.size||f.size>MAX_ALLEGATO){errori.push(n+": "+(f.size?"supera i 2 MB, allegalo in chat a Claude quando generi il backup":"il file è vuoto"));continue;}
+        await caricaAllegato(quiz,n,f,sha,prima);fatte++;continue;
+      }
+      const gia=(S.img||[]).find(function(x){return sha&&x.asset&&x.sha256===sha&&!(S.imgRotte||{})[x.asset];});
       const asset=gia?gia.asset:(await S.assets.upload(f,{type:TIPI_IMG[estensione(f.name)]})).id;
       const m=await misure(f),id=idImmagine(quiz,n);
       await S.db.doc("immagini/"+id).set({quiz:quiz,nome:n,asset:asset,sha256:sha,byte:f.size,w:m.w,h:m.h,quando:new Date().toISOString()});
@@ -3317,11 +3343,11 @@ async function caricaImmagini(files,nome){
   }
   S.caricando=false;render();
   const M=[];
-  if(fatte)M.push(fatte===1?"Immagine caricata":fatte+" immagini caricate");
-  if(uguali)M.push(uguali===1?"una era già uguale":uguali+" erano già uguali");
+  if(fatte)M.push(fatte===1?"File caricato":fatte+" file caricati");
+  if(uguali)M.push(uguali===1?"uno era già uguale":uguali+" erano già uguali");
   if(estranei.length)M.push((estranei.length===1?"un file non è citato":estranei.length+" file non sono citati")+" nel quiz ("+estranei.slice(0,3).join(", ")+(estranei.length>3?"…":"")+")");
-  if(errori.length)M.push("non caricate: "+errori.slice(0,3).join("; "));
-  if(fatte&&nome)M.push("se l'hai cambiata solo qui, aggiorna anche il file nella cartella delle immagini");
+  if(errori.length)M.push("non caricati: "+errori.slice(0,3).join("; "));
+  if(fatte&&nome)M.push("se l'hai cambiato solo qui, aggiorna anche il file nella cartella delle immagini");
   const t=M.join(" · ");toast(t.charAt(0).toUpperCase()+t.slice(1)+".",!!errori.length||(!fatte&&!uguali));
 }
 

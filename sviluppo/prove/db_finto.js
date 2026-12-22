@@ -65,5 +65,11 @@
     return c;
   }
   var db = { doc: doc, collection: collezione };
-  window.claude = { use: function (nome) { return Promise.resolve(nome === "db" ? db : null); } };
+  /* i file caricati nella pagina: come quelli veri, rifiutano gli .zip */
+  var TIPI = /^(image\/(png|jpeg|gif|webp|svg\+xml)|application\/(pdf|json)|text\/(csv|markdown|plain|css|javascript))$/;
+  var assets = {
+    upload: function (b, o) { var t = (o && o.type) || b.type; return TIPI.test(t) ? Promise.resolve({ id: "assetfinto" + (++n), url: "", sizeBytes: b.size, contentType: t }) : Promise.reject({ code: "unsupported_type" }); },
+    delete: function () { return Promise.resolve({ deleted: true }); }
+  };
+  window.claude = { use: function (nome) { return Promise.resolve(nome === "db" ? db : nome === "assets" ? assets : null); } };
 })();

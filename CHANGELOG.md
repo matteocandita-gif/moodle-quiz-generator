@@ -2,6 +2,16 @@
 
 Le novità di ogni versione di «Moodle: quiz generator». Le righe segnate **Dashboard** cambiano la pagina «Bozze dei quiz», quelle segnate **Editor mappe** la pagina «Mappe dei prerequisiti», quelle segnate **Tracce** la pagina «Tracce di progettazione», quelle segnate **Correzione verifiche** la pagina con lo stesso nome: Claude propone di aggiornarle, e quiz e mappe salvati restano.
 
+## 0.16.36 — 22/12/2026
+
+Due difetti trovati provando un quiz completo, dalla richiesta fino a Moodle.
+
+- **Dashboard** (pagina 0.14.3): anche i **file da scaricare** che un quiz dà agli studenti (per esempio la cartella di un sito in `.zip`) si caricano nella pagina, come le immagini: «Carica» accanto al file, nel Dettaglio. Prima non si poteva, e «Esporta» non riusciva a generare il backup di questi quiz. Al massimo 2 MB per file.
+- **Dashboard**: un debug fatto con il «Sito con l'editor» (HTML, CSS, JavaScript sulla pagina, PHP) non viene più segnalato come «non è una domanda di debugging».
+- **«Esporta»** prende immagini e file dalla dashboard; se ne manca uno non genera il backup e dice quale.
+- **Da fare**: aggiornare la pagina «Bozze dei quiz» (0.14.3). È cambiato anche il testo dell'attività programmata «Avvia quiz dalla dashboard»: Claude lo aggiorna insieme alla pagina. I quiz salvati restano.
+- **Prove**: da 23 a 24 controlli automatici. Prove superate.
+
 ## 0.16.35 — 22/12/2026
 
 - **Dashboard** (pagina 0.14.2): se nel modulo «Nuovo quiz» spunti «Ho dei file da allegare», Claude non scrive la scaletta finché non li riceve, ma la pagina diceva solo «In attesa della scaletta». Ora dice «Claude aspetta i tuoi file», dà il link alla chat in cui allegarli e ha il pulsante «Procedi senza file».

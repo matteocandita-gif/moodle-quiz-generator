@@ -5,6 +5,7 @@ I dati di prova stanno in dati/ e sono inventati: nessuna risposta di studenti v
 """
 import base64
 import copy
+import hashlib
 import io
 import json
 import pathlib
@@ -180,6 +181,41 @@ def _casi(cambia=None):
     (d / "immagini-quiz").mkdir()
     (d / "immagini-quiz" / "figura.png").write_bytes(base64.b64decode(PIXEL))
     return d
+
+
+def controllo_file_dashboard():
+    """Immagini e file da scaricare: dalla cartella alla dashboard e ritorno, con gli errori detti chiaramente."""
+    d, manca = _casi(lambda righe: righe[0].update(traccia=righe[0]["traccia"] + "\n\n[Il sito](sito-prova.zip) e [un link](https://example.com/a.zip)")), []
+    zip_ = b"PK" + bytes(range(256)) * 1500
+    (d / "immagini-quiz" / "sito-prova.zip").write_bytes(zip_)
+    s = ("materiali-moodle", "immagini_dashboard.py", d, "casi")
+    ok, msg = lancia(*s, d / "immagini-quiz", "--carica=%s" % (d / "carica.json"), "--scrivi=%s" % (d / "x"))
+    gruppi = leggi(d / "carica.json")
+    if ok or "prima --carica" not in msg or [x["name"] for g in gruppi for x in g] != ["figura.png"]:
+        manca.append("lo .zip non va tra i file per upload_asset, e senza gli id delle immagini ci si ferma: " + msg)
+    sha = hashlib.sha256(base64.b64decode(PIXEL)).hexdigest()
+    (d / "ids.txt").write_text(sha[:12] + " abcdef0123456789\n", encoding="utf-8")
+    ok, msg = lancia(*s, d / "immagini-quiz", "--ids=%s" % (d / "ids.txt"), "--scrivi=%s" % d)          # i documenti finiscono nell'esportazione, come se fossero stati scritti
+    if not ok or len(list((d / "allegati").glob("*.json"))) != 3 or msg.find('"allegati/') > msg.find('"immagini/casi--sito-prova_zip"'):
+        manca.append("i documenti dello .zip devono essere tre pezzi e poi l'indice: " + msg[-400:])
+        return [fallito("File nella dashboard", "\n".join(manca))]
+    ok, msg = lancia(*s, d / "nuova", "--prendi")
+    if ok or "read_asset l'asset abcdef0123456789" not in msg:
+        manca.append("se un'immagine non è stata scaricata va detto quale asset serve: " + msg)
+    (d / "scaricate").mkdir()
+    (d / "scaricate" / "blob-1.bin").write_bytes(base64.b64decode(PIXEL))
+    ok, msg = lancia(*s, d / "nuova", "--prendi", "--scaricate=%s" % (d / "scaricate"))
+    if not ok or (d / "nuova" / "sito-prova.zip").read_bytes() != zip_ or not (d / "nuova" / "figura.png").is_file():
+        manca.append("le copie della dashboard non tornano identiche: " + msg)
+    ok, msg = lancia("materiali-moodle", "genera_quiz.py", d, "casi", d / "uscita", "--nome=casi", "--immagini=%s" % (d / "nuova"))
+    if not ok or "sono uguali a quelli della cartella" not in msg or "sito-prova.zip" not in (d / "uscita" / "casi.xml").read_text(encoding="utf-8"):
+        manca.append("con i file presi dalla dashboard il backup deve generarsi: " + msg[-400:])
+    p = sorted((d / "allegati").glob("*.json"))[1]
+    scrivi(p, dict(leggi(p), contenuto=base64.b64encode(b"altro").decode()))
+    ok, msg = lancia(*s, d / "terza", "--prendi", "--scaricate=%s" % (d / "scaricate"))
+    if ok or "rovinata" not in msg or (d / "terza" / "sito-prova.zip").exists():
+        manca.append("una copia rovinata non deve essere usata: " + msg)
+    return [fallito("File nella dashboard", "\n".join(manca))] if manca else []
 
 
 def _produci(d, uscita, *opzioni):

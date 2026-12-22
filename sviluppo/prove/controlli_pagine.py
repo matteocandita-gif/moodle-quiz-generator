@@ -5,8 +5,13 @@ una modifica. Non controlla l'aspetto: per quello servono gli occhi.
 """
 import html
 import json
+import os
+import pathlib
 import re
 import shutil
+import subprocess
+import sys
+import tempfile
 
 from controlli_skill import DATI, EXPORT, PROVE, SKILL, leggi
 
@@ -30,6 +35,10 @@ def seme_quiz():
     casi = leggi(DATI / "casi-produzione.json")
     s["quiz/casi"] = casi["quiz"]
     s.update({"quiz/casi/domande/r%02d" % i: r for i, r in enumerate(casi["righe"], 1)})
+    # un file da scaricare e un debug fatto con l'editor del sito
+    s["quiz/con-zip"] = dict(s["quiz/prova"], titolo="Quiz con uno zip")
+    s["quiz/con-zip/domande/r01"] = dict(s["quiz/prova/domande/r15"], pos="A1", ordine=10, pag=1, traccia="Scaricare [la cartella](sito-prova.zip).\n\nIl tag è {1:SHORTANSWER:=li}.")
+    s["quiz/con-zip/domande/r02"] = dict(s["quiz/prova/domande/r36"], pos="A2", ordine=20, pag=2, tipologia="sito_html", parte=5, sostegno="nulla")
     # un quiz appena avviato con «Ho dei file da allegare»: la sessione è ferma finché non li riceve
     s["quiz/coi-file"] = {"titolo": "Quiz con i file", "tipoQuiz": "ED", "lezione": "X1", "classe": "quarta", "area": "Prova", "argomento": "Prova",
                           "tempo": 105, "richiesta": "Richiesta inventata", "materiale": True, "fase": "richiesta", "note": "", "creato": "2026-12-22T17:00:00Z",
@@ -145,7 +154,7 @@ def percorso_bozze(p):
     p.wait_for_timeout(200)
     if not p.locator('ol[start="3"]').count() or "a || b" not in p.locator("td code").all_inner_texts():
         manca.append("nell'anteprima un elenco interrotto deve riprendere dal suo numero, e `a || b` restare in una cella")
-    manca += attesa_file(p)
+    manca += attesa_file(p) + file_da_scaricare(p)
     p.click("#btnPers")
     p.wait_for_timeout(200)
     return manca + salvataggi_bozze(p)
@@ -164,6 +173,46 @@ def attesa_file(p):
     p.wait_for_timeout(300)
     if nel_db(p, Q)["materiale"] is not False or "Claude aspetta i tuoi file" in testo_visibile(p):
         manca.append("«Procedi senza file» non toglie l'attesa dei file")
+    return manca
+
+
+def file_da_scaricare(p):
+    """Uno .zip citato in una traccia si carica nella pagina, si sostituisce e lo script lo riprende identico."""
+    manca, I = [], "immagini/con-zip--sito-prova_zip"
+    p.locator("#quizSel").select_option("con-zip")
+    p.click("#tab-scaletta")
+    p.wait_for_timeout(200)
+    if "non è una domanda di debugging" in p.text_content("#main"):
+        manca.append("un debug fatto con il «Sito con l'editor» non va segnalato")
+    p.click("#tab-dettaglio")
+    p.wait_for_timeout(200)
+    if "non caricato" not in testo_visibile(p) or "0 di 1" not in testo_visibile(p):
+        manca.append("un file da scaricare che non è nella dashboard va segnalato")
+    d, vecchi = pathlib.Path(tempfile.mkdtemp()), []
+    for giro, byte in enumerate((400000, 200000)):                    # tre pezzi, poi due
+        contenuto = b"PK" + os.urandom(byte)
+        (d / "sito-prova.zip").write_bytes(contenuto)
+        p.locator("#fileImg").evaluate("e => { e.value = ''; e.dataset.nome = 'sito-prova.zip'; }")
+        p.locator("#fileImg").set_input_files(str(d / "sito-prova.zip"))
+        p.wait_for_timeout(700)
+        db = p.evaluate("() => window.__db")
+        pezzi = [k for k in db if k.startswith("allegati/con-zip--")]
+        if I not in db or len(pezzi) != 3 - giro or set(pezzi) & set(vecchi):
+            manca.append("caricando uno .zip i pezzi nel database non tornano: %s" % pezzi)
+            return manca
+        vecchi = pezzi
+        for k in [I, "quiz/con-zip/domande/r01"] + pezzi:
+            f = d / ("export%d" % giro) / (k + ".json")
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text(json.dumps(db[k]), encoding="utf-8")
+        r = subprocess.run([sys.executable, str(SKILL / "materiali-moodle" / "scripts" / "immagini_dashboard.py"), str(d / ("export%d" % giro)),
+                            "con-zip", str(d / ("cartella%d" % giro)), "--prendi"], capture_output=True, text=True)
+        preso = d / ("cartella%d" % giro) / "sito-prova.zip"
+        if r.returncode or not preso.is_file() or preso.read_bytes() != contenuto:
+            manca.append("lo .zip caricato nella pagina non si riprende identico: %s" % (r.stdout + r.stderr).strip()[-300:])
+    if "non caricato" in testo_visibile(p) or "1 di 1" not in testo_visibile(p):
+        manca.append("dopo il caricamento il file risulta ancora mancante")
+    shutil.rmtree(d, ignore_errors=True)
     return manca
 
 
