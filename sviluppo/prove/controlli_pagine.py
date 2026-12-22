@@ -441,9 +441,24 @@ def percorso_tracce(p):
         p.wait_for_timeout(150)
     if "piattaforma di streaming" not in p.inner_text("#main").lower():
         manca.append("nella scheda non si vede il titolo della traccia")
+    manca += ipotesi_soluzione(p)
     manca += salvataggi_tracce(p)
     p.evaluate("location.hash = 'nuova'")
     p.wait_for_timeout(200)
+    return manca
+
+
+def ipotesi_soluzione(p):
+    """Le ipotesi stanno sia nel campo sia in testa alla documentazione: nella vista «Soluzione» si vedono una volta."""
+    da_fuori(p, "tracce/t1", {"soluzione": {
+        "generata": "2026-12-22T10:00:00Z", "ipotesi": ["Un film ha una sola lingua."], "schema": "Film(**codice**, titolo)", "query": [],
+        "documentazione": "## Ipotesi aggiuntive\n\n- Un film ha una sola lingua.\n- Un abbonamento ha una sola carta.\n\n"
+                          "## Entità\n\n| Entità | Descrizione |\n|---|---|\n| Film | Un film del catalogo |\n"}})
+    p.click("[data-tab=soluzione]")
+    p.wait_for_timeout(200)
+    testo, manca = p.inner_text("#main"), []
+    if [testo.count(x) for x in ("Un film ha una sola lingua", "Un abbonamento ha una sola carta", "Un film del catalogo")] != [1, 1, 1]:
+        manca.append("nella vista «Soluzione» le ipotesi si ripetono, o manca una parte della documentazione")
     return manca
 
 

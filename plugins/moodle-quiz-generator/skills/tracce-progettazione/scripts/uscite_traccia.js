@@ -381,6 +381,15 @@
     });
     return { ipotesi: ip, resto: resto };
   }
+  /* lo stesso Markdown senza la sezione delle ipotesi: la pagina le mostra una volta sola, a parte */
+  function senzaIpotesi(testo) {
+    var dentro = false;
+    return String(testo || "").split("\n").filter(function (r) {
+      var h = /^#{1,4}\s+(.*)$/.exec(r) || /^\*\*([^*]+)\*\*\s*$/.exec(r);
+      if (h && !/\(/.test(h[1])) dentro = /^ipotesi/i.test(h[1]);
+      return !dentro;
+    }).join("\n");
+  }
   function datiSoluzione(t) {
     var s = t.soluzione || {}, d = dividiIpotesi(mdBlocchi(s.documentazione));
     var ipotesi = (s.ipotesi || []).concat(d.ipotesi.filter(function (x) { return (s.ipotesi || []).indexOf(x) < 0; }));
@@ -589,7 +598,7 @@
     return { errori: err, avvisi: avv };
   }
 
-  return { PRESENTARE: PRESENTARE, frasePredefinita: frasePredefinita, vociPresentare: vociPresentare, richieste: richieste, html: html, docx: docx, docxSoluzione: docxSoluzione, htmlSoluzione: htmlSoluzione, htmlSoluzioneMoodle: htmlSoluzioneMoodle, fileDocx: fileDocx, griglia: griglia, righePredefinite: righePredefinite, fasce: G.fasce, distribuisci: distribuisci, nomeFile: nomeFile, controlla: controlla, pezzi: pezzi };
+  return { PRESENTARE: PRESENTARE, frasePredefinita: frasePredefinita, vociPresentare: vociPresentare, richieste: richieste, html: html, docx: docx, docxSoluzione: docxSoluzione, htmlSoluzione: htmlSoluzione, htmlSoluzioneMoodle: htmlSoluzioneMoodle, fileDocx: fileDocx, griglia: griglia, righePredefinite: righePredefinite, fasce: G.fasce, distribuisci: distribuisci, nomeFile: nomeFile, controlla: controlla, pezzi: pezzi, datiSoluzione: datiSoluzione, senzaIpotesi: senzaIpotesi };
 });
 
 /* ------------------------------------------------------------------ uso da riga di comando */

@@ -1,6 +1,6 @@
 # Moodle: quiz generator
 
-Plugin per Claude che prepara i quiz Moodle di informatica del triennio SIA: esercitazioni con spiegazione, verifiche di programmazione e di teoria, ripassi. Si parte da una richiesta a parole; Claude propone la scaletta e scrive le domande in una dashboard dove le rivedi e le approvi; alla fine ricevi il backup `.mbz` del quiz, da ripristinare nel corso Moodle con pagine, sezioni, punti e impostazioni già a posto.
+Plugin per Claude che prepara i quiz Moodle di informatica del triennio SIA: esercitazioni con spiegazione, verifiche di programmazione e di teoria, ripassi. Chi insegna un'altra materia può nascondere la programmazione e creare i suoi tipi di quiz. Si parte da una richiesta a parole; Claude propone la scaletta e scrive le domande in una dashboard dove le rivedi e le approvi; alla fine ricevi il backup `.mbz` del quiz, da ripristinare nel corso Moodle con pagine, sezioni, punti e impostazioni già a posto.
 
 Crea anche le **tracce di progettazione** di database per le quinte, con difficoltà regolabile, soluzione, Word della verifica con griglia e HTML per Moodle, nella pagina «Tracce di progettazione».
 
@@ -17,9 +17,9 @@ Le domande coprono Cloze, risposta multipla, vero/falso, risposta breve, aperta,
 
 ## Installazione
 
-1. In Claude apri **Customize** → **Plugins** → **Add marketplace** e scrivi l'indirizzo del repository: `matteocandita-gif/moodle-quiz-generator`.
-2. Nella scheda **Discover** scegli «Moodle: quiz generator» e premi **Install**.
-3. In una chat nuova scrivi «installa la dashboard dei quiz» (oppure usa il comando `installa-dashboard`). Claude pubblica la tua dashboard «Bozze dei quiz», privata, e crea l'attività che avvia i quiz.
+1. In Claude apri **Customize** → **Plugins** (in alcune versioni dell'app **Plugins** è direttamente nella barra laterale), poi **Add** → **Add marketplace**, e scrivi l'indirizzo del repository: `matteocandita-gif/moodle-quiz-generator`.
+2. Nella scheda **Discover** scegli «Moodle: quiz generator» e premi **Add**.
+3. In una chat nuova scrivi «installa la dashboard dei quiz» (oppure usa il comando `installa-dashboard`). Claude pubblica la tua dashboard «Bozze dei quiz», privata, crea l'attività che avvia i quiz e ti chiede che cosa insegni.
 4. Apri la dashboard dal link che ti dà Claude. La prima volta che premi «Inizia», la pagina ti chiede di autorizzare il connettore Claude Code Remote: accetta.
 
 Gli aggiornamenti arrivano dal repository: nella scheda del marketplace usa **Check for updates**, oppure attiva **Sync automatically**. Se una versione nuova cambia la pagina della dashboard, Claude ti propone di aggiornarla: i tuoi quiz restano.
@@ -68,7 +68,7 @@ Le regole didattiche (punti, tempi, struttura delle verifiche, stile delle doman
 |---|---|
 | `progettazione-quiz` | Punto di partenza di ogni quiz: tipo, scaletta e tracce nella dashboard |
 | `materiali-moodle` | Dal database della dashboard al Moodle XML e al backup `.mbz`; domande singole, pagine di teoria, lettura e importazione di backup |
-| `verifiche-programmazione` | Regole delle verifiche di programmazione JavaScript, SQL e PHP |
+| `verifiche-programmazione` | Regole delle verifiche di programmazione JavaScript, SQL, PHP, HTML e CSS |
 | `domande-coderunner-js` | Domande CodeRunner JavaScript |
 | `domande-coderunner-sql` | Domande CodeRunner SQL, con il database SQLite allegato |
 | `domande-php-mysqli-mock` | Domande CodeRunner PHP con database simulato |

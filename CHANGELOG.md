@@ -2,6 +2,13 @@
 
 Le novità di ogni versione di «Moodle: quiz generator». Le righe segnate **Dashboard** cambiano la pagina «Bozze dei quiz», quelle segnate **Editor mappe** la pagina «Mappe dei prerequisiti», quelle segnate **Tracce** la pagina «Tracce di progettazione», quelle segnate **Correzione verifiche** la pagina con lo stesso nome: Claude propone di aggiornarle, e quiz e mappe salvati restano.
 
+## 0.16.33 — 22/12/2026
+
+- **Tracce** (pagina 1.5.2): nella vista «Soluzione» le ipotesi aggiuntive comparivano due volte, da sole e in testa alla documentazione. Ora si vedono una volta, come nel Word e nell'HTML.
+- **README**: istruzioni di installazione con i nomi attuali dei pulsanti di Claude, e un cenno per chi non insegna informatica.
+- **Da fare**: aggiornare la pagina «Tracce di progettazione» (1.5.2). Le tracce salvate restano.
+- Prove superate.
+
 ## 0.16.32 — 22/12/2026
 
 - **Tabelle in SQL dal modello** (nuovo, `tabelle_sql.py` di `diagrammi-er`): quando una traccia chiede la definizione delle tabelle, i `CREATE TABLE` per MySQL si generano dal modello E/R, nell'ordine giusto, con chiavi, `NOT NULL`, `UNIQUE` e `CHECK`. Prima Claude li scriveva ogni volta a mano. Un vincolo che non sa tradurre lo segnala.

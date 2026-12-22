@@ -992,6 +992,15 @@ pre.codice{background:var(--code);border:1px solid var(--line);border-radius:7px
     });
     return { ipotesi: ip, resto: resto };
   }
+  /* lo stesso Markdown senza la sezione delle ipotesi: la pagina le mostra una volta sola, a parte */
+  function senzaIpotesi(testo) {
+    var dentro = false;
+    return String(testo || "").split("\n").filter(function (r) {
+      var h = /^#{1,4}\s+(.*)$/.exec(r) || /^\*\*([^*]+)\*\*\s*$/.exec(r);
+      if (h && !/\(/.test(h[1])) dentro = /^ipotesi/i.test(h[1]);
+      return !dentro;
+    }).join("\n");
+  }
   function datiSoluzione(t) {
     var s = t.soluzione || {}, d = dividiIpotesi(mdBlocchi(s.documentazione));
     var ipotesi = (s.ipotesi || []).concat(d.ipotesi.filter(function (x) { return (s.ipotesi || []).indexOf(x) < 0; }));
@@ -1200,7 +1209,7 @@ pre.codice{background:var(--code);border:1px solid var(--line);border-radius:7px
     return { errori: err, avvisi: avv };
   }
 
-  return { PRESENTARE: PRESENTARE, frasePredefinita: frasePredefinita, vociPresentare: vociPresentare, richieste: richieste, html: html, docx: docx, docxSoluzione: docxSoluzione, htmlSoluzione: htmlSoluzione, htmlSoluzioneMoodle: htmlSoluzioneMoodle, fileDocx: fileDocx, griglia: griglia, righePredefinite: righePredefinite, fasce: G.fasce, distribuisci: distribuisci, nomeFile: nomeFile, controlla: controlla, pezzi: pezzi };
+  return { PRESENTARE: PRESENTARE, frasePredefinita: frasePredefinita, vociPresentare: vociPresentare, richieste: richieste, html: html, docx: docx, docxSoluzione: docxSoluzione, htmlSoluzione: htmlSoluzione, htmlSoluzioneMoodle: htmlSoluzioneMoodle, fileDocx: fileDocx, griglia: griglia, righePredefinite: righePredefinite, fasce: G.fasce, distribuisci: distribuisci, nomeFile: nomeFile, controlla: controlla, pezzi: pezzi, datiSoluzione: datiSoluzione, senzaIpotesi: senzaIpotesi };
 });
 
 /* ------------------------------------------------------------------ uso da riga di comando */
@@ -1231,7 +1240,7 @@ if (typeof require !== "undefined" && typeof module !== "undefined" && require.m
 <script>
 (function(){
 "use strict";
-var VERSIONE_PAGINA="1.5.1";
+var VERSIONE_PAGINA="1.5.2";
 var CONNETTORE="Claude Code Remote";
 var $=function(s){return document.querySelector(s);};
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});};
@@ -1475,8 +1484,9 @@ function soluzioneHTML(t){
     '<button class="btn primario" data-act="sol-word">Scarica Word</button><button class="btn" data-act="sol-html">Scarica HTML</button><button class="btn" data-act="sol-moodle">Copia HTML per Moodle</button></div></section>';
   h+='<div class="foglio">';
   if(s.png)h+='<div class="blocco"><div class="blocco-t"><h3>Diagramma E/R</h3></div><div class="diagramma"><img src="'+esc(urlPng(s))+'" alt="Diagramma E/R della soluzione"></div></div>';
-  if(s.ipotesi&&s.ipotesi.length)h+='<div class="blocco"><div class="blocco-t"><h3>Ipotesi aggiuntive</h3></div><ul class="lista-note">'+s.ipotesi.map(function(x){return"<li>"+inline(x)+"</li>";}).join("")+"</ul></div>";
-  if(s.documentazione)h+='<div class="blocco md"><div class="blocco-t"><h3>Documentazione</h3></div>'+md(s.documentazione)+"</div>";
+  var ip=U.datiSoluzione(t).ipotesi,docu=U.senzaIpotesi(s.documentazione);
+  if(ip.length)h+='<div class="blocco"><div class="blocco-t"><h3>Ipotesi aggiuntive</h3></div><ul class="lista-note">'+ip.map(function(x){return"<li>"+inline(x)+"</li>";}).join("")+"</ul></div>";
+  if(docu.trim())h+='<div class="blocco md"><div class="blocco-t"><h3>Documentazione</h3></div>'+md(docu)+"</div>";
   if(s.schema)h+='<div class="blocco md"><div class="blocco-t"><h3>Schema relazionale</h3></div>'+md(s.schema)+"</div>";
   if(s.tabelle)h+='<div class="blocco"><div class="blocco-t"><h3>Definizione delle tabelle in SQL</h3></div><pre class="codice">'+esc(s.tabelle)+"</pre></div>";
   if(s.query&&s.query.length)h+='<div class="blocco"><div class="blocco-t"><h3>Query</h3></div>'+s.query.map(function(q,i){return'<p><strong>'+(i+1)+".</strong> "+inline(q.richiesta)+'</p><pre class="codice">'+esc(q.sql)+"</pre>";}).join("")+"</div>";
