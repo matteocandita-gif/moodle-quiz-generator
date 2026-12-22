@@ -1,5 +1,7 @@
 # Controllo delle somiglianze
 
+Il controllo si fa dopo ogni correzione, salvo che il docente l'abbia spento nelle sue regole (K15, `preferenze-correzione.md`).
+
 Un passaggio automatico della correzione: aiuta l'utente a trovare gli studenti che potrebbero aver copiato. Si fa sempre, senza che l'utente lo chieda, con i punteggi già caricati. Il risultato sta nel pannello **Copiature** della dashboard, intitolato «Somiglianze da controllare», e in una riga del messaggio di consegna.
 
 Sono **indizi da controllare, non prove**. Il controllo non dice chi ha copiato da chi, non distingue la copia da una fonte comune (un sito, un'IA) e non vede le copie di codice corretto e breve. **Non cambia punteggi e commenti**, e nei commenti agli studenti non se ne parla mai.

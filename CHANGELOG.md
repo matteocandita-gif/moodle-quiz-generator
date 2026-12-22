@@ -2,6 +2,19 @@
 
 Le novità di ogni versione di «Moodle: quiz generator». Le righe segnate **Dashboard** cambiano la pagina «Bozze dei quiz», quelle segnate **Editor mappe** la pagina «Mappe dei prerequisiti», quelle segnate **Tracce** la pagina «Tracce di progettazione», quelle segnate **Correzione verifiche** la pagina con lo stesso nome: Claude propone di aggiornarle, e quiz e mappe salvati restano.
 
+## 0.16.28 — 22/12/2026
+
+La correzione delle verifiche diventa personalizzabile, prima parte: le regole del docente e il metro della singola verifica. Chi non cambia niente corregge come prima.
+
+- **Correzione verifiche** (pagina 1.10.0), **«Personalizza»**: l'ingranaggio in alto a destra mostra le regole con cui Claude valuta e scrive i commenti, e permette di cambiarle: griglia generale del codice, formattazione (punti e soglia, oppure «Non la valuto»), recuperi, sintassi per gli studenti PDP, somiglianze; quando scrivere il commento, quanto lungo, «tu» o forma impersonale, frase sull'uso dell'IA (si può riscrivere, non togliere). Si possono aggiungere regole proprie, a parole. Senza domande di programmazione le regole sul codice spariscono.
+- **Metro della verifica**: prima di proporre i voti Claude riassume i criteri di quella verifica e chiede solo ciò che manca. Quelli che valgono solo lì restano scritti nella verifica (vista «Per domanda») e contano più delle regole generali. Se li cambi dopo le proposte la pagina lo segnala, e in chat basta scrivere «riapplica il metro della verifica».
+- **La prima volta** Claude propone, una volta sola, le regole che si cambiano più spesso.
+- **Un voto solo**: il riepilogo mostrava il voto esatto (6,4) e la griglia quello al mezzo voto (6,5). Ora il voto è ovunque al mezzo voto, con quello esatto accanto in piccolo; anche media, sufficienti, grafico e tabella finale contano il voto arrotondato. Chi ha bisogno di un altro arrotondamento lo chiede in chat.
+- **Regole dalle tue correzioni**: se cambi più volte i punteggi per lo stesso motivo, Claude può proporti di farne una regola. Non la salva mai da solo.
+- I conti continua a farli lo script, con i valori scelti dal docente.
+- **Da fare**: aggiornare la pagina «Correzione verifiche». Verifiche, punteggi e commenti salvati non cambiano.
+- Prove superate.
+
 ## 0.16.27 — 22/12/2026
 
 Sesto blocco della revisione generale (fatto prima del quarto): le quattro pagine. Quasi tutto riguarda testi e scelte che si potevano perdere.

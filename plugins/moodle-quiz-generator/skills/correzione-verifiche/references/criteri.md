@@ -1,5 +1,7 @@
 # Criteri di punteggio e di commento
 
+Sono le regole **predefinite**: le preferenze del docente e il metro della verifica vengono prima (`preferenze-correzione.md`, con i codici delle regole). `regole.py` stampa quelle in vigore.
+
 ## La griglia generale
 
 Si applica a ogni domanda di scrittura di codice, dentro la griglia specifica della riga (campo `correzione` della dashboard), quando questa non dice già come dare i punti parziali:
@@ -45,11 +47,11 @@ Per gli studenti PDP gli errori di sintassi pesano **la metà**, in ogni verific
 
 ## I conti li fa lo script
 
-Per queste regole non fare i conti a mano: nel file dei voti scrivi le parti e il punteggio lo calcola `prepara_revisione.py` (`{"base": 18, "sintassi": 4, "formattazione": 2, "commento": "…"}`, con `"recupero": true` accanto a `criteri` se è un recupero). `sintassi` si scrive solo nei recuperi e per gli studenti PDP (la metà la calcola lo script); per gli altri è già nella `base`, con la griglia generale.
+Per queste regole non fare i conti a mano, nemmeno quando il docente ha cambiato soglie e pesi (lo script li legge dalle sue regole): nel file dei voti scrivi le parti e il punteggio lo calcola `prepara_revisione.py` (`{"base": 18, "sintassi": 4, "formattazione": 2, "commento": "…"}`, con `"recupero": true` accanto a `criteri` se è un recupero e il metro della verifica non lo dice già). `sintassi` si scrive solo nei recuperi e per gli studenti PDP (la metà la calcola lo script); per gli altri è già nella `base`, con la griglia generale.
 
-## Casi già decisi dall'utente
+## Casi già decisi
 
-Riprendili tali e quali se si ripresentano. Se una verifica nuova li contraddice, chiedi.
+Sono i casi incontrati correggendo verifiche vere: riprendili tali e quali se si ripresentano, salvo una regola diversa del docente. Se una verifica nuova li contraddice, chiedi. Che cosa succede (MySQL accetta un confronto che SQLite rifiuta) è un fatto tecnico e vale per tutti; quanto vale l'errore lo può cambiare il docente.
 
 - **Data confrontata con un numero** (`DataAssunzione < 2018`, `DataIscrizione = 2025`): MySQL lo accetta convertendo la data, SQLite no, e il correttore restituisce zero righe. È un errore di sintassi con la logica giusta: fino all'80% (4,5 su 6).
 - **Date senza apici o in formato italiano** (`2025-01-01`, `01-01-2025`, `2025/01/01` senza apici): errore di sintassi, fino all'80% se il resto è giusto.
@@ -72,7 +74,7 @@ Riprendili tali e quali se si ripresentano. Se una verifica nuova li contraddice
 
 L'utente lo incolla in Moodle per lo studente, che lo legge alla restituzione.
 
-- **Solo se il punteggio non è pieno.** Con il punteggio pieno il campo resta vuoto, salvo che l'utente chieda per quella domanda un commento positivo anche lì.
+- **Solo se il punteggio non è pieno.** Con il punteggio pieno il campo resta vuoto, salvo che l'utente chieda per quella domanda un commento positivo anche lì, o lo voglia sempre (regola C01).
 - **Breve e fattuale**: due o quattro frasi. Prima che cosa è giusto, in poche parole, poi ciò che manca o è sbagliato e **la forma corretta**, cioè la condizione, la clausola o il passaggio giusto, scritto in chiaro. Niente lodi generiche, niente «ottimo lavoro ma».
 - **Prima l'errore commesso, poi la forma corretta.** La forma corretta da sola non basta: per molti studenti va detto in modo esplicito che cosa hanno sbagliato nel loro codice, altrimenti non sanno dove guardare.
   - **Nominare l'errore**: una frase breve dice che cosa è sbagliato in quel codice («hai usato male le parentesi»); se serve, si cita tra apici inversi il pezzo scritto dallo studente.
@@ -93,7 +95,7 @@ L'utente lo incolla in Moodle per lo studente, che lo legge alla restituzione.
 - **Testo semplice, con il codice tra apici inversi**: niente altro Markdown (a parte il grassetto, sotto) e niente elenchi, ma ogni pezzo di codice (istruzioni, condizioni, nomi di variabili e di funzioni, testo stampato riportato esattamente) va tra apici inversi: `let i = 0`, `i < voti.length`, `$_GET["giorno"]`. La pagina lo copia in Moodle come codice (`<code>`) e sotto il commento ne mostra l'anteprima; le parole comuni che sono anche nomi di variabili si marcano solo quando indicano la variabile.
 - **Blocchi di codice**: quando la correzione ha più di due istruzioni (una funzione con il corpo, un ciclo, un `if` con i rami, un programma) si scrive come blocco, tra una riga ```js e una riga ```, con gli a capo e i rientri, non tutta su una riga. Le spiegazioni brevi possono stare nel blocco come commenti in linea (`// si conta`), oppure si riscrive la frase che introduce il blocco. La pagina lo copia in Moodle come `<pre><code>`.
 - **Grassetto: etichette e poche parole chiave**, tra `**` e `**`, per guidare la lettura senza appesantire. In grassetto vanno le etichette all'inizio del paragrafo («**Richiesta 2:**», «**Primo errore:**», «**Frammento A:**», «**Sintassi:**», «**Manca la richiesta 3:**», «**Risposta appena impostata:**»), il giudizio breve nella prima frase («Output e differenza **corretti**.») e al massimo due o tre parole chiave per paragrafo, quelle che dicono l'errore («**che non esiste**», «**riporta la somma a zero a ogni giro**»). Mai dentro il codice, né in linea né nei blocchi, e non nella riga «Clicca su «Mostra/Nascondi soluzione dell'autore»…». La pagina lo copia in Moodle come `<b>`; nella copia come testo semplice gli asterischi si tolgono.
-- **La frase sull'IA non va nel commento**: la aggiunge la pagina, in corsivo, quando si copia («Il seguente feedback è stato scritto con l'aiuto di una IA generativa. La valutazione è stata svolta dal docente.»). Se l'utente vuole un'altra frase, si cambia con `--disclaimer` di `prepara_revisione.py`.
+- **La frase sull'IA non va nel commento**: la aggiunge la pagina, in corsivo, quando si copia («Il seguente feedback è stato scritto con l'aiuto di una IA generativa. La valutazione è stata svolta dal docente.»). Se l'utente vuole un'altra frase, la cambia in «Personalizza» (regola C08); per una sola verifica c'è il campo `disclaimer` del suo documento.
 - **Risposta non svolta**: «Risposta non svolta.» Se c'è solo lo schema: «Risposta appena impostata: …» e che cosa manca.
 - **Domande CodeRunner non svolte o completamente sbagliate** (fino al 20% del massimo, oppure con il codice di un'altra domanda): ogni domanda CodeRunner ha la soluzione dell'autore, quindi niente soluzione intera nel commento. Una o due frasi sull'errore principale (e l'eventuale «Sintassi:»), poi a capo: «Clicca su «Mostra/Nascondi soluzione dell'autore» per vedere un esempio di soluzione corretta.» Per gli errori puntuali, invece, il commento li indica e riporta il pezzo di codice giusto.
 - Tono neutro e rispettoso: si parla della risposta e di ciò che lo studente ha fatto, anche in seconda persona («hai usato male le parentesi»), mai di come è lui: niente giudizi come «non hai capito».

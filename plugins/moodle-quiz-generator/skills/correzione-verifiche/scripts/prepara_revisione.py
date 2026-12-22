@@ -3,7 +3,7 @@
 
 Uso:
     python3 prepara_revisione.py LAVORO --id=v5r-5q --titolo="V5R · 5Q SIA" --sottotitolo="Verifica di ripasso SQL e PHP"
-                                 [--quiz=ID_DASHBOARD_QUIZ] [--disclaimer="…"] [--solo=D11]
+                                 [--quiz=ID_DASHBOARD_QUIZ] [--regole=EXPORT] [--solo=D11]
     python3 prepara_revisione.py LAVORO --id=prova-5q --unisci=VERIFICA   (verifica creata con «Nuova correzione»)
 
 LAVORO   la cartella di leggi_export.py, con dati.json, esiti.json (se c'è) e voti/DNN.json:
@@ -15,7 +15,8 @@ LAVORO   la cartella di leggi_export.py, con dati.json, esiti.json (se c'è) e v
          base = punteggio senza guardare la formattazione, formattazione = punti da togliere (regola dell'80%).
          In un recupero ("recupero": true accanto a "criteri") base = sola logica e "sintassi" = la somma dei punti
          degli errori di sintassi. Per uno studente PDP «sintassi» si può scrivere in ogni verifica, e pesa la metà:
-         la metà la calcola lo script, dalle righe con pdp della verifica (--unisci). Le regole sono in references/criteri.md.
+         la metà la calcola lo script, dalle righe con pdp della verifica (--unisci). Le regole sono in references/criteri.md;
+         soglie e pesi diversi vengono dalle preferenze del docente e dal metro della verifica (--regole).
          Una domanda senza file voti resta «in attesa» (punteggio vuoto), tranne le domande chiuse di cui
          esegui_risposte.py ha calcolato il punteggio: lì la proposta è il punteggio automatico, senza commento.
 
@@ -28,6 +29,11 @@ Scrive in LAVORO/revisione/:
 - domande/DNN.json        un documento per domanda (collezione «verifiche/ID/domande»)
 - valutazioni/DNN.json    le righe degli studenti di quella domanda («verifiche/ID/valutazioni»)
 e stampa i gruppi di voci da passare a db_write_files (strumenti-dashboard.md, «Scrivere da file»).
+
+--regole=EXPORT  la cartella esportata con impostazioni/preferenze (le preferenze del docente per la correzione) e, se la
+         verifica c'è già nella dashboard, verifiche/ID (il suo metro). Con --unisci non serve: si cercano nella stessa cartella.
+         Per una verifica nuova il metro si scrive in LAVORO/metro.json ({"recupero": false, "voci": […]}) e finisce nel
+         documento della verifica. Formato in references/preferenze-correzione.md.
 
 --griglia=FILE  la griglia per competenze della verifica, salvata nella dashboard «Bozze dei quiz»: FILE è il
          documento del quiz (db_get di quiz/<id>, con il campo «griglia») o la griglia stessa ({"righe": […]}).
@@ -56,19 +62,19 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dati_dashboard import stampa_gruppi  # noqa: E402
+from regole import cerca, combina, leggi_regole  # noqa: E402
 
 CRITERI_CHIUSA = "Domanda a correzione automatica: il punteggio è quello di Moodle, ricalcolato dalle risposte."
-DISCLAIMER = ("Il seguente feedback è stato scritto con l'aiuto di una IA generativa. "
-              "La valutazione è stata svolta dal docente.")
 
 
-def punti_da_parti(v, massimo, recupero=False, pdp=False):
+def punti_da_parti(v, massimo, recupero=False, pdp=False, regole=None):
     """Il punteggio di un esercizio di codice dalle sue parti, con le regole di criteri.md.
 
     Recupero: gli errori di sintassi si sommano e si tolgono dall'alto, per intero finché il punteggio è sopra l'80%
     del massimo, a metà tra l'80% e il 60%, un quarto sotto il 60%.
     Studenti PDP: gli errori di sintassi pesano la metà, in ogni verifica.
     Formattazione: conta solo se il resto arriva all'80%, e non porta mai sotto l'80%.
+    Metà, soglia della formattazione e mezzi punti sono i valori predefiniti: valgono quelli di «regole» (regole.py).
     """
     ignote = set(v) - {"base", "sintassi", "formattazione", "commento"}
     if ignote or "base" not in v:
@@ -76,15 +82,16 @@ def punti_da_parti(v, massimo, recupero=False, pdp=False):
     if v.get("sintassi") and not recupero and not pdp:
         sys.exit("«sintassi» si scrive a parte solo in un recupero («recupero»: true) o per uno studente PDP; nelle altre verifiche gli errori di "
                  "sintassi sono già nella base, con la griglia generale.")
-    punti, resto = float(v["base"]), float(v.get("sintassi") or 0)
+    r = (regole or combina())["valori"]
+    punti, resto, soglia_f = float(v["base"]), float(v.get("sintassi") or 0), r["K12"]["soglia"] / 100
     if pdp:
-        resto /= 2
+        resto *= r["K16"]["pdp"] / 100
     for soglia, peso in ((0.8, 1), (0.6, 0.5), (0, 0.25)) if recupero else ((0, 1),):
         tolti = min(resto * peso, max(0, punti - soglia * massimo))
         punti, resto = punti - tolti, resto - tolti / peso
-    if punti >= 0.8 * massimo - 1e-9:
-        punti = max(0.8 * massimo, punti - float(v.get("formattazione") or 0))
-    passo = 2 if massimo >= 5 else 10                 # mezzi punti, o decimi negli esercizi piccoli
+    if r["K12"]["punti"] and punti >= soglia_f * massimo - 1e-9:
+        punti = max(soglia_f * massimo, punti - float(v.get("formattazione") or 0))
+    passo = round(1 / r["K02"]["passo"]) if massimo >= 5 else 10                 # mezzi punti, o decimi negli esercizi piccoli
     return math.floor(punti * passo + 0.5 + 1e-9) / passo
 
 
@@ -124,6 +131,20 @@ def main():
         griglia = {"righe": [{"area": r.get("area", ""), "tipo": r.get("tipo", "personale"), "descrittori": r.get("descrittori"),
                               "pos": list(r.get("pos") or [])} for r in g["righe"]],
                    "origine": "bozze", "aggiornata": datetime.date.today().isoformat()}
+    p_metro = os.path.join(lavoro, "metro.json")
+    if esistente and os.path.exists(p_metro):
+        sys.exit("La verifica è già nella dashboard: il metro si salva lì (update di verifiche/ID, campo «metro») e si rilegge, "
+                 "così vale anche ciò che cambia il docente dalla pagina. Togli metro.json.")
+    metro = json.load(open(p_metro, encoding="utf-8")) if os.path.exists(p_metro) else None
+    dove = opz.get("regole") or opz.get("unisci")
+    regole = leggi_regole(dove, vid, metro) if dove else combina(None, metro)
+    for a in regole["avvisi"]:
+        print("ATTENZIONE:", a)
+    if esistente and cerca(dove, f"verifiche/{vid}") is None:
+        print(f"ATTENZIONE: manca verifiche/{vid} nell'esportazione, quindi non so se la verifica ha un suo metro. Leggilo (get su file) e rilancia.")
+    if dove and cerca(dove, "impostazioni/preferenze") is None:
+        print("Nessuna preferenza del docente per la correzione nell'esportazione: valgono le regole del plugin.")
+    scaglioni = regole["valori"]["N02"]["recupero"] == "scaglioni"
     out = os.path.join(lavoro, "revisione")
     for d in ("domande", "valutazioni"):
         os.makedirs(os.path.join(out, d), exist_ok=True)
@@ -147,8 +168,12 @@ def main():
         massimo = dom.get("punti") if dom.get("note") else (dom.get("punti") or prop.get("max") or gia_dom.get("max"))
         if massimo is None:
             sys.exit(f"{did}: punti sconosciuti (riga della dashboard non abbinata): mettili in voti/{did}.json come «max».")
+        if prop.get("recupero") and not scaglioni:
+            sys.exit(f"voti/{did}.json: «recupero» non si può usare, perché il docente valuta i recuperi come le altre verifiche (N02). "
+                     "Togli «recupero» e metti gli errori di sintassi già nella base, con la griglia generale.")
+        recupero = bool(prop.get("recupero", regole["recupero"] and scaglioni))
         pdp = {c for c, x in ((esistenti["valutazioni"].get(did) or {}).get("righe", {}) if esistenti else {}).items() if x.get("pdp")}
-        voti = {c: [punti_da_parti(v, float(massimo), bool(prop.get("recupero")), c in pdp), v.get("commento") or ""] if isinstance(v, dict) else v
+        voti = {c: [punti_da_parti(v, float(massimo), recupero, c in pdp, regole), v.get("commento") or ""] if isinstance(v, dict) else v
                 for c, v in voti.items()}
         pos = re.sub(r"[a-z]$", "", dom.get("pos") or f"D{k}")   # la posizione senza la lettera della variante: T1, non T1a
         doc_dom = {"n": int(k), "breve": pos, "titolo": dom.get("titolo") or f"Domanda {k}",
@@ -202,7 +227,7 @@ def main():
 
     if not solo and not esistente:
         json.dump({"titolo": opz["titolo"], "sottotitolo": opz.get("sottotitolo", ""), "quiz": opz.get("quiz", ""),
-                   "studenti": len(dati["studenti"]), "disclaimer": opz.get("disclaimer", DISCLAIMER),
+                   "studenti": len(dati["studenti"]), "disclaimer": opz.get("disclaimer", ""), **({"metro": metro} if metro else {}),
                    "creato": datetime.date.today().isoformat(), "archiviata": False,
                    "avanzamento": {"righe": 0, "fatte": 0, "ins": 0, "insF": 0}, **({"griglia": griglia} if griglia else {})},
                   open(os.path.join(out, "verifica.json"), "w", encoding="utf-8"), ensure_ascii=False)

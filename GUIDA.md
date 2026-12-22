@@ -64,7 +64,7 @@ Le regole con cui Claude prepara i quiz (punti, tempi, struttura delle verifiche
 - **per sempre**: «d'ora in poi nelle mie verifiche la parte base vale 80 punti e quella avanzata 20», «non raddoppiare le domande nelle esercitazioni», «i miei quiz si chiamano …». Se non è chiaro se vale solo per quel quiz, Claude te lo chiede;
 - **per vederle o tornare indietro**: «quali sono le mie preferenze?», «torna alla regola del plugin sui distrattori».
 
-Le preferenze stanno nella tua dashboard, quindi valgono in ogni chat e restano quando il plugin si aggiorna; gli altri docenti non le vedono. Per ora riguardano i quiz: la correzione delle verifiche arriverà con una delle prossime versioni.
+Le preferenze stanno nella tua dashboard, quindi valgono in ogni chat e restano quando il plugin si aggiorna; gli altri docenti non le vedono. Queste riguardano i quiz; per la **correzione delle verifiche** ci sono regole a parte, nella dashboard «Correzione verifiche» (sotto, «Le tue regole di correzione»).
 
 Nella pagina, il pulsante **Personalizza** (l'ingranaggio in alto a destra, sempre visibile) mostra le regole che si cambiano più spesso e quelle che hai già cambiato: puoi modificarle o tornare a quelle del plugin anche da lì. La prima volta che usi un tipo di quiz, la pagina ti propone le sue regole principali: premi «Vanno bene così» o cambiale subito.
 
@@ -109,6 +109,20 @@ Dopo la verifica Claude propone punteggi e commenti; tu rivedi e li riporti in M
    Nel pannello **Copiature** trovi le eventuali segnalazioni: solo casi solidi, da controllare, non prove. **Risposte simili** sono gli stessi errori rari o le stesse stranezze in due o più studenti: guarda anche se erano vicini in aula. **Risposte fuori linea** sono le risposte stranamente corrette di chi sbaglia la stessa cosa nel resto della verifica: apri il log delle risposte in Moodle. Per ognuna scegli «Da approfondire» o «Scartata». Non cambiano punteggi e commenti.
 7. In Moodle: **Valutazione manuale**, tentativi ordinati per cognome (nella dashboard «A → Z» o «Z → A» come in Moodle). Copia punteggio e commento («Copia commento per Moodle» aggiunge la frase sull'IA in corsivo). Nelle domande automatiche cambi solo le righe «da modificare». Se preferisci studente per studente: vista per studente e, in Moodle, revisione del tentativo → «Commenta o modifica la valutazione». Se mentre inserisci cambi qualche punteggio, alla fine scarica da Moodle l'export **Valutazioni** (Risultati → Valutazioni) e trascinalo nel riquadro **Importa valutazioni** di «Importa da Moodle»: i tuoi punteggi tornano nella dashboard, la proposta di Claude resta visibile sulla scheda, e Claude vede in un colpo solo che cosa hai cambiato. I commenti non sono nell'export.
 8. Alla fine chiedi «la tabella dei voti»: Claude rilegge la dashboard e calcola totali e media. Dal riepilogo archivi la verifica (resta consultabile in fondo all'elenco) o la elimini, con una conferma.
+
+### Le tue regole di correzione
+
+Ogni docente valuta a modo suo. In «Correzione verifiche», **Personalizza** (l'ingranaggio in alto a destra) mostra come Claude valuta e scrive i commenti, e ti fa cambiare le regole principali:
+
+- **valutazione**: quanto vale una risposta con la logica giusta ma con errori di sintassi, se e quando conta la formattazione del codice, i recuperi, gli studenti PDP, il controllo delle somiglianze;
+- **commenti**: quando scriverli, quanto lunghi, «tu» o forma impersonale, la frase sull'uso dell'IA (si può riscrivere, non togliere);
+- **altre regole**: scrivile lì, o dille in chat («d'ora in poi lo stesso errore in più domande toglilo una volta sola»).
+
+Se nelle tue verifiche non c'è programmazione, togli la spunta in alto: le regole sul codice spariscono. La prima volta che correggi, Claude ti propone le regole più importanti; se vanno bene non devi fare niente.
+
+**Il metro della verifica.** Prima di proporre i voti Claude riassume i criteri di quella verifica e ti chiede ciò che manca. I criteri che valgono solo lì («è un recupero», «gli errori nelle date non tolgono punti») restano scritti nel riquadro **Metro della verifica**, nella vista «Per domanda», e contano più delle tue regole generali. Se li cambi dopo le proposte, scrivi in chat «riapplica il metro della verifica».
+
+**Il voto** è arrotondato al mezzo voto, con quello esatto accanto in piccolo.
 
 Se preferisci non usare la dashboard per il caricamento, puoi allegare in chat l'Excel anonimizzato da te: elimina le colonne con email o username, metti in due colonne nuove `=STRINGA.ESTRAI(A2;1;2)` e `=STRINGA.ESTRAI(B2;1;2)` (A = Cognome, B = Nome), incollale su Cognome e Nome con **Incolla speciale → Valori** ed elimina le colonne nuove. Una riga dimenticata si aggiunge dopo, con **Importa da Moodle** dentro la verifica.
 

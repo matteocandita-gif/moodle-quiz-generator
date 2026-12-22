@@ -150,7 +150,7 @@ Il valore sta nel file indicato, e solo lì: qui c'è l'indice. I codici non si 
 | N03 | HTML e CSS: esercizi brevi nell'editor, conclusivi su file | `tracce-html.md` | |
 | N04 | quiz sull'uso dell'IA | `tracce-ia.md` | |
 
-Le regole della correzione delle verifiche, delle tracce di progettazione e dei diagrammi non si salvano ancora come preferenze: si cambiano verifica per verifica o traccia per traccia.
+Le regole della **correzione delle verifiche** (codici K e C) stanno nella dashboard «Correzione verifiche», con un documento loro: se il docente ne vuole cambiare una, segui la skill `correzione-verifiche` (`preferenze-correzione.md`), non scriverla qui. Quelle delle tracce di progettazione e dei diagrammi non si salvano ancora come preferenze: si cambiano traccia per traccia.
 
 ## Regole predefinite cambiate
 

@@ -176,6 +176,36 @@ input.sigla-in{font-family:var(--f-mono);width:6.5em;font-size:.9rem;padding:2px
 .somi .btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 details.somi-scartate{margin-top:18px}
 details.somi-scartate summary{cursor:pointer;color:var(--muted);font-size:.9rem;margin-bottom:8px}
+.dx{display:grid;gap:4px;justify-items:end}
+.pers{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:4px 0;font:inherit;font-size:.85rem;color:var(--muted);cursor:pointer}
+.pers:hover{color:var(--accent)}
+.pers svg{width:16px;height:16px}
+.pz{display:grid;gap:14px;margin-top:16px}
+.pz label.riga,.metro label.riga{flex-wrap:nowrap;align-items:flex-start}
+.pz label.riga input,.metro label.riga input{margin-top:.3em}
+.pz .riquadro{margin-top:0}
+.pz h3{font-size:1.05rem}
+.regs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:10px;align-items:start}
+.reg{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:grid;gap:7px;min-width:0;align-content:start}
+.reg.mia{border-color:var(--accent)}
+.reg p{font-size:.9rem;overflow-wrap:anywhere}
+.reg p.n{font-size:.8rem}
+.reg textarea,.pz-nuova textarea,.metro textarea{min-height:76px}
+.campi{display:grid;gap:6px}
+.campi label{display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:.88rem}
+.campi input{width:5em;font:inherit;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);text-align:right}
+.scelta{font:inherit;font-size:.88rem;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);max-width:100%}
+.voci{list-style:none;margin:0;padding:0;display:grid}
+.voci li{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-size:.9rem}
+.voci li:first-child{border-top:0}
+.voci li>span:first-child{flex:1 1 260px;min-width:0;overflow-wrap:anywhere}
+.metro{margin-top:0}
+.metro summary{cursor:pointer;font-size:.88rem}
+.metro[open] summary{margin-bottom:8px}
+.metro .corpo{display:grid;gap:10px}
+.metro .generali{margin:0;padding-left:18px;font-size:.85rem;color:var(--muted);display:grid;gap:3px}
+.metro .generali b{font-weight:500;color:var(--ink)}
+.esatto{font-weight:400;margin-left:5px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:7px 14px;border-radius:6px;font-size:.85rem;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
@@ -260,7 +290,8 @@ details.somi-scartate summary{cursor:pointer;color:var(--muted);font-size:.9rem;
       <p class="sub" id="sottotitolo">Le verifiche da correggere, con le proposte di punteggio e commento da riportare in Moodle.</p>
       <p class="chat" id="chatVer" hidden></p>
     </div>
-    <div class="stato" id="stato">Caricamento…</div>
+    <div class="dx"><button class="pers" id="apriPers" type="button" title="Le tue regole per valutare e per scrivere i commenti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/><circle cx="12" cy="12" r="6.6"/></svg>Personalizza</button>
+      <div class="stato" id="stato">Caricamento…</div></div>
   </header>
   <div class="comandi" id="comandi" hidden>
     <div class="viste" id="viste" role="group" aria-label="Vista">
@@ -290,7 +321,7 @@ details.somi-scartate summary{cursor:pointer;color:var(--muted);font-size:.9rem;
      descrittori  i cinque descrittori dei livelli, o null (le righe delle singole query hanno solo le fasce)
      tipo         una chiave libera, che dice da dove viene la riga (entita, query, aperta, teoria…)
    Le fasce dei livelli non si salvano: si calcolano dai punti con fasce(max).
-   Il voto è il punteggio diviso il totale, per 10, arrotondato al mezzo voto.
+   Il voto è il punteggio diviso il totale, per 10, arrotondato al mezzo voto (o al passo che il docente ha scelto).
 
    Nel browser il modulo è window.Griglia; in Node require("./griglia.js"). Nessuna libreria esterna. */
 (function (root, factory) {
@@ -453,10 +484,11 @@ details.somi-scartate summary{cursor:pointer;color:var(--muted);font-size:.9rem;
     return { righe: out, totale: totale };
   }
 
-  /* il voto da un punteggio: punti / totale × 10, al mezzo voto più vicino */
-  function voto(punti, totale) {
+  /* il voto da un punteggio: punti / totale × 10, al mezzo voto più vicino; passo: un altro arrotondamento, 0 = esatto */
+  function voto(punti, totale, passo) {
     if (!(totale > 0)) return null;
-    return Math.round(punti / totale * 10 * 2) / 2;
+    var v = punti / totale * 10, p = passo == null ? 0.5 : passo;
+    return p ? Math.floor(v / p + 0.5 + 1e-9) * p : v;
   }
 
   /* problemi di una griglia, per gli avvisi delle pagine e degli script */
@@ -550,7 +582,8 @@ details.somi-scartate summary{cursor:pointer;color:var(--muted);font-size:.9rem;
   /* Stili negli attributi: l'editor di Moodle toglie i <style>. Incollando con Chrome toglie anche gli stili in
      linea: bordi e sfondi sono ripetuti negli attributi (border, bgcolor) e il livello raggiunto è segnato anche
      nel testo (✔ e grassetto), che resta in ogni caso. opz.pdp: copia PDP (colonne Classe e PDP,
-     esercizi tolti barrati); opz.punti: {indice riga → punti dello studente}, per la griglia compilata. */
+     esercizi tolti barrati); opz.punti: {indice riga → punti dello studente}, per la griglia compilata;
+     opz.passoVoto: l'arrotondamento del voto (come in voto). */
   function escH(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
   var num = function (v) { return String(Math.round(v * 100) / 100).replace(".", ","); };
   function htmlTabella(g, opz) {
@@ -581,7 +614,7 @@ details.somi-scartate summary{cursor:pointer;color:var(--muted);font-size:.9rem;
       var cellaP = (p != null ? "<strong>" + num(p) + "</strong> / " : "") + (pdp && r.max !== r.maxPdp ? '<span style="text-decoration:line-through;">' + num(r.max) + "</span> " + num(r.maxPdp) : num(max));
       h += '<td style="' + B + 'text-align:center;vertical-align:middle;">' + cellaP + "</td></tr>";
     });
-    var votoS = punti ? voto(totS, totM) : null;
+    var votoS = punti ? voto(totS, totM, opz.passoVoto) : null;
     h += '</tbody><tfoot><tr><td colspan="6" style="' + B + 'text-align:right;"><strong>Totale</strong>' + (votoS != null ? " — voto <strong>" + num(votoS) + "</strong>" : "") +
       '</td><td style="' + B + 'text-align:center;"><strong>' + (punti ? num(totS) + " / " : "") + num(totM) + "</strong></td></tr></tfoot></table>";
     return h;
@@ -595,9 +628,9 @@ details.somi-scartate summary{cursor:pointer;color:var(--muted);font-size:.9rem;
 /* incluso: griglia.js — fine */
 </script>
 <script>
-const VERSIONE_PAGINA="1.9.0"; /* alzala a ogni modifica della pagina: la skill propone l'aggiornamento */
-const DISCLAIMER_STD = "Il seguente feedback è stato scritto con l'aiuto di una IA generativa. La valutazione è stata svolta dal docente.";
-const st = { nuova:false, verifiche:{}, vid:null, domande:{}, val:{}, res:{}, resClasse:null, fb:{}, somi:null, vista:"domanda", ordine:1, tab:null, stud:null, soloMoodle:false, nascondiRisp:false, db:null, unsub:[] };
+const VERSIONE_PAGINA="1.10.0"; /* alzala a ogni modifica della pagina: la skill propone l'aggiornamento */
+const VERSIONE_PLUGIN="0.16.28"; /* versione del plugin con cui è uscita questa pagina: va nelle preferenze salvate */
+const st = { nuova:false, verifiche:{}, vid:null, domande:{}, val:{}, res:{}, resClasse:null, fb:{}, somi:null, pref:{}, profilo:{}, prefPronte:false, pers:false, vista:"domanda", ordine:1, tab:null, stud:null, soloMoodle:false, nascondiRisp:false, db:null, unsub:[] };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt = n => (n == null || n === "" || isNaN(n)) ? "—" : (Math.round(n*100)/100).toString().replace(".", ",");
@@ -607,7 +640,66 @@ try { const s = JSON.parse(localStorage.getItem(CHIAVE_UI)||"{}"); Object.assign
 function salvaUI(){ try{ localStorage.setItem(CHIAVE_UI, JSON.stringify({vid:st.vid, vista:st.vista, ordine:st.ordine, soloMoodle:st.soloMoodle, nascondiRisp:st.nascondiRisp})); }catch(e){} }
 
 const info = () => st.verifiche[st.vid] || {};
-const disclaimer = () => info().disclaimer || DISCLAIMER_STD;
+/* ---------- regole di correzione del docente ----------
+   Tre strati, dal più debole: regole del plugin (PREDEFINITE), preferenze del docente (impostazioni/preferenze, vista
+   «Personalizza»), metro della verifica (campo «metro» della verifica). Formato e codici in references/preferenze-correzione.md.
+   PREDEFINITE è uguale a quello di scripts/regole.py: si cambiano insieme (lo controllano le prove), con criteri.md. */
+const PREDEFINITE = {
+  "K01": {"sintassi": 80, "lievi": 60, "gravi": 40},
+  "K02": {"passo": 0.5},
+  "K03": {"voto": "mezzo"},
+  "K12": {"punti": 2, "su": 15, "soglia": 80},
+  "K15": {"somiglianze": true},
+  "K16": {"pdp": 50},
+  "N02": {"recupero": "scaglioni"},
+  "C01": {"quando": "non-pieno"},
+  "C02": {"lungo": "breve"},
+  "C05": {"persona": "tu"},
+  "C08": {"frase": "Il seguente feedback è stato scritto con l'aiuto di una IA generativa. La valutazione è stata svolta dal docente."}
+};
+const VOTI_PASSO = {mezzo: 0.5, quarto: 0.25, decimo: 0.1, intero: 1, esatto: 0};
+const alPerc = n => (n === 8 || n === 11 || (n >= 80 && n < 90) ? "all'" : "al ") + fmt(n) + "%";
+/* Le regole con una scheda in «Personalizza». dice: la regola in parole, dai suoi valori (vale anche per quella predefinita);
+   codice: solo per chi ha domande di programmazione; campi: numeri; scelta: un menù; frase: un testo libero */
+const REGOLE = [
+  {cod: "K01", gruppo: "v", codice: true, titolo: "Griglia generale del codice",
+   campi: [["sintassi", "Logica giusta, errori di sintassi (%)"], ["lievi", "Errori lievi (%)"], ["gravi", "Errori gravi o risposta molto incompleta (%)"]],
+   controlla: v => v.sintassi <= 100 && v.sintassi >= v.lievi && v.lievi >= v.gravi ? "" : "Le percentuali devono scendere, da 100 in giù.",
+   dice: v => `Risposta corretta 100%. Logica giusta con errori di sintassi: fino ${alPerc(v.sintassi)}. Errori lievi: fino ${alPerc(v.lievi)}. Errori gravi o risposta molto incompleta: fino ${alPerc(v.gravi)}. Non svolta: 0.`},
+  {cod: "K12", gruppo: "v", codice: true, titolo: "Formattazione del codice", no: ["Non la valuto", {punti: 0}],
+   campi: [["punti", "Punti da togliere al massimo"], ["su", "su un esercizio da (punti)"], ["soglia", "Solo se il resto arriva almeno al (%)"]],
+   controlla: v => v.su > 0 && v.punti <= v.su && v.soglia <= 100 ? "" : "Controlla i numeri: i punti non possono superare quelli dell'esercizio, la soglia va da 0 a 100.",
+   dice: v => v.punti > 0 ? `Ordine, rientri e a capo valgono ${fmt(v.punti)} punti su ${fmt(v.su)}, ${v.soglia > 0 ? `solo se il resto dell'esercizio arriva ${alPerc(v.soglia)}: la detrazione non porta mai sotto` : "qualunque sia il resto del punteggio"}.` : "La formattazione del codice non toglie punti."},
+  {cod: "N02", gruppo: "v", codice: true, titolo: "Verifiche di recupero", scelta: ["recupero", [["scaglioni", "Conta di più la logica"], ["altre", "Come le altre verifiche"]]],
+   dice: v => v.recupero === "scaglioni" ? "Nei recuperi conta di più la logica: gli errori di sintassi si sommano e pesano per intero sopra l'80%, a metà tra il 60% e l'80%, un quarto sotto." : "I recuperi si valutano come le altre verifiche, con la griglia generale."},
+  {cod: "K16", gruppo: "v", codice: true, titolo: "Sintassi per gli studenti PDP", campi: [["pdp", "Quanto pesa rispetto agli altri studenti (%)"]],
+   controlla: v => v.pdp <= 100 ? "" : "Scrivi un numero da 0 a 100.",
+   dice: v => v.pdp === 0 ? "Per gli studenti PDP gli errori di sintassi non tolgono punti." : v.pdp === 100 ? "Per gli studenti PDP gli errori di sintassi pesano come per gli altri." : `Per gli studenti PDP gli errori di sintassi pesano ${v.pdp === 50 ? "la metà" : "il " + fmt(v.pdp) + "%"} rispetto agli altri.`},
+  {cod: "K15", gruppo: "v", titolo: "Somiglianze tra le risposte", scelta: ["somiglianze", [[true, "Controllale sempre"], [false, "Non controllarle"]]],
+   dice: v => v.somiglianze ? "Dopo ogni correzione Claude cerca le risposte troppo simili e te le segnala. Non cambiano i punteggi." : "Claude non cerca le somiglianze tra le risposte."},
+  {cod: "C01", gruppo: "c", titolo: "Quando scriverlo", scelta: ["quando", [["non-pieno", "Solo se il punteggio non è pieno"], ["sempre", "Sempre, anche con il punteggio pieno"]]],
+   dice: v => v.quando === "sempre" ? "Il commento c'è sempre: con il punteggio pieno, una frase su che cosa è fatto bene." : "Il commento c'è solo se il punteggio non è pieno."},
+  {cod: "C02", gruppo: "c", titolo: "Lunghezza", scelta: ["lungo", [["minimo", "Minimo: una o due frasi"], ["breve", "Breve: da due a quattro frasi"], ["esteso", "Esteso: anche il perché, con un esempio"]]],
+   dice: v => ({minimo: "Una o due frasi: l'errore e la forma corretta.", breve: "Da due a quattro frasi: che cosa è giusto, poi l'errore e la forma corretta, senza lodi generiche.", esteso: "Più disteso: l'errore, la forma corretta, il perché e, se aiuta, un esempio breve."})[v.lungo]},
+  {cod: "C05", gruppo: "c", titolo: "Persona", scelta: ["persona", [["tu", "Dare del tu allo studente"], ["impersonale", "Forma impersonale"]]],
+   dice: v => v.persona === "impersonale" ? "Forma impersonale: «le parentesi sono usate male»." : "Si dà del tu allo studente: «hai usato male le parentesi»."},
+  {cod: "C08", gruppo: "c", titolo: "Frase sull'uso dell'IA", frase: "frase",
+   controlla: v => !v.frase ? "La frase si può cambiare, ma non togliere: lo studente deve sapere com'è stato scritto il commento." : /\b(IA|AI|KI)\b|intelligen/i.test(v.frase) ? "" : "La frase deve dire che il commento è stato scritto con l'aiuto dell'IA.",
+   dice: v => `La pagina la mette in corsivo prima di ogni commento: «${v.frase}»`}
+];
+const REG = Object.fromEntries(REGOLE.map(r => [r.cod, r]));
+const vociDi = d => (Array.isArray(d?.voci) ? d.voci : []).filter(v => v && typeof v === "object" && v.testo);
+const vocePref = cod => vociDi(st.pref).filter(v => v.codice === cod).pop() || null;
+const senzaCodice = () => st.profilo?.codice === false;
+/* i valori in vigore di una regola; soloMie: senza il metro della verifica aperta */
+function valori(cod, soloMie){
+  const v = {...PREDEFINITE[cod]};
+  [vociDi(st.pref), soloMie ? [] : vociDi(info().metro)].flat().forEach(x => { if (x.codice === cod && x.valore && typeof x.valore === "object") Object.assign(v, x.valore); });
+  return v;
+}
+const passoVoto = () => VOTI_PASSO[valori("K03").voto] ?? 0.5;
+/* una frase scritta apposta per la verifica vince; quella del plugin, che le verifiche più vecchie hanno salvata, no */
+const disclaimer = () => { const d = info().disclaimer; return d && d !== PREDEFINITE.C08.frase ? d : valori("C08").frase; };
 // la «Domanda per note e correzioni» (0 punti, all'inizio della verifica) non si corregge: nel suo commento va il
 // feedback complessivo con la griglia (vista «Feedback»). Non entra nelle domande da correggere né nei totali.
 const isNota = d => !!(d && (d.note || d.tipo === "note"));
@@ -648,7 +740,9 @@ function totale(k){
 const massimo = () => domOrd().reduce((s,d)=>s+Number(d.max||0),0) || 100;
 // il massimo di uno studente: senza le domande escluse per il PDP
 const massimoDi = k => domOrd().reduce((s,d)=> s + (esclusa(rigaDi(d.id, k)) ? 0 : Number(d.max||0)), 0) || massimo();
-const votoDi = k => { const {tot, manca} = totale(k); return {tot, manca, M: massimoDi(k), voto: tot / massimoDi(k) * 10}; };
+const votoDi = k => { const {tot, manca} = totale(k); return {tot, manca, M: massimoDi(k), esatto: tot / massimoDi(k) * 10, voto: Griglia.voto(tot, massimoDi(k), passoVoto())}; };
+// il voto da comunicare (di norma al mezzo voto) e, se è diverso, quello esatto in piccolo
+const votoHtml = x => fmt(x.voto) + (Math.abs(x.esatto - x.voto) > 0.004 ? `<span class="n esatto" title="Voto esatto, prima dell'arrotondamento">${fmt(x.esatto)}</span>` : "");
 // Nel commento il codice in linea sta tra apici inversi (`let i = 0`) e diventa <code>; un blocco sta tra due righe ```js … ``` e diventa
 // <pre><code>, con gli a capo e i rientri. Ogni altra riga è un paragrafo. Nel testo semplice gli apici si tolgono.
 // **parola** diventa grassetto, ma non dentro il codice.
@@ -826,14 +920,14 @@ function testoGriglia(g, punti, pdp){
     if (!(max > 0)) { out.push(`${r.area} (${r.pos.join(", ")}): non valutata, esercizi tolti per riduzione PDP`); return; }
     const p = punti[i]; tM += max; if (p != null) tS += p;
     out.push(`${r.area} (${r.pos.join(", ")}): ${p != null ? fmt(p) + " / " : ""}${fmt(max)}${p != null ? " — " + Griglia.LIVELLI[Griglia.livello(p, max)] : ""}`); });
-  out.push(`Totale: ${fmt(tS)} / ${fmt(tM)} — voto ${fmt(Griglia.voto(tS, tM))}`);
+  out.push(`Totale: ${fmt(tS)} / ${fmt(tM)} — voto ${fmt(Griglia.voto(tS, tM, passoVoto()))}`);
   return out.join("\n");
 }
 const testoPiano = t => String(t || "").replace(/```\w*\n?/g, "").replace(/`/g, "").replace(/\*\*([^*]+)\*\*/g, "$1");
 function feedbackDi(k){
   const f = st.fb[k] || {}, g = grigliaDi(k), {punti, manca} = puntiGriglia(g, k), pdp = isPdp(k), t = (f.testo || "").trim();
   const html = (t ? "<p><em>" + esc(disclaimer()) + "</em></p>" + corpoHtml(t) : "") +
-    '<p style="margin:12px 0 6px 0;"><strong>Griglia di valutazione</strong></p>' + Griglia.htmlTabella(g, {pdp, punti});
+    '<p style="margin:12px 0 6px 0;"><strong>Griglia di valutazione</strong></p>' + Griglia.htmlTabella(g, {pdp, punti, passoVoto: passoVoto()});
   const testo = (t ? disclaimer() + "\n\n" + testoPiano(t) + "\n\n" : "") + testoGriglia(g, punti, pdp);
   return {f, g, manca, html, testo};
 }
@@ -874,11 +968,11 @@ function grigliaPanelHtml(){
       ${sal ? `<button class="btn" id="gr-auto">Torna alla proposta automatica</button>` : ""}</div></details>`;
 }
 function fbCardHtml(s){
-  const k = s.k, {f, manca, html} = feedbackDi(k), {tot, M, voto} = votoDi(k);
+  const k = s.k, {f, manca, html} = feedbackDi(k), vo = votoDi(k), {tot, M} = vo;
   const stato = f.inserito ? `<span class="chip ok">inserito</span>` : `<span class="chip warn">da inserire</span>`;
   return `<article class="card fb ${f.inserito ? "inserito" : "da-moodle"}">
     <div class="chi"><span class="sigla">${esc(s.s)}</span><span class="n">${posiz(k)}</span>${stato}
-      <span class="n" style="margin-left:auto">Totale ${fmt(tot)} / ${fmt(M)} · voto ${fmt(voto)}</span>${manca ? `<span class="chip bad">punteggi incompleti</span>` : ""}</div>
+      <span class="n" style="margin-left:auto">Totale ${fmt(tot)} / ${fmt(M)} · voto ${votoHtml(vo)}</span>${manca ? `<span class="chip bad">punteggi incompleti</span>` : ""}</div>
     <div class="fb-corpo">
       ${domNota()?.risposte?.[k] ? `<div class="nota-stud"><span class="n">Annotazioni dello studente nella domanda delle note</span><pre class="risp">${esc(domNota().risposte[k])}</pre></div>` : ""}
       <textarea class="in-fb" id="fb-${esc(k)}" data-fb="${esc(k)}" placeholder="Nessun feedback: chiedi a Claude di preparare i feedback della verifica, o scrivilo qui. Puoi anche copiare solo la griglia.">${esc(f.testo || "")}</textarea>
@@ -920,6 +1014,127 @@ ${dove}</div>
     try { await st.db.doc(`verifiche/${st.vid}`).update({griglia: null}); toast("Griglia automatica");   /* in una pagina __delete__ non esiste: update non toglie chiavi */ } catch(e){ toast("Non riuscito: " + (e.code || "errore")); }
     render();
   });
+}
+
+/* ---------- «Personalizza»: le regole del docente ---------- */
+const PERCORSO_PREF = "impostazioni/preferenze", PERCORSO_PROFILO = "impostazioni/profilo";
+const copiaDi = o => JSON.parse(JSON.stringify(o));
+/* si rilegge il documento prima di riscriverlo: Claude può averlo cambiato, e le voci che la pagina non conosce restano */
+async function cambiaDoc(percorso, f){
+  const ref = st.db.doc(percorso), s = await ref.get();
+  if (!s.exists && s.metadata?.fromCache) throw {code: "unavailable"};
+  const d = s.exists ? copiaDi(s.data()) : {}; f(d); d.aggiornato = new Date().toISOString();
+  await ref.set(d); return d;
+}
+async function cambiaPref(f, ok){
+  try { st.pref = await cambiaDoc(PERCORSO_PREF, d => { d.voci = Array.isArray(d.voci) ? d.voci : []; d.chieste = d.chieste || {}; f(d); }); }
+  catch(e){ toast("Non salvato: " + (e.code || "errore") + ". Riprova."); return false; }
+  toast(ok); return true;
+}
+function nuovaVoce(d, campi){
+  d.ultimo = Math.max(Number(d.ultimo) || 0, ...d.voci.map(v => Number(String(v.id || "").replace(/^p/, "")) || 0)) + 1;
+  d.voci.push({id: "p" + d.ultimo, ...campi, versione: VERSIONE_PLUGIN, data: oggiISO()});
+}
+function regHtml(r){
+  const p = vocePref(r.cod), e = st.regEd?.cod === r.cod ? st.regEd : null, std = r.dice(PREDEFINITE[r.cod]);
+  let h = `<div class="reg${p ? " mia" : ""}"><div class="riga"><b>${esc(r.titolo)}</b>${p ? `<span class="chip ok">tua</span>` : ""}</div>
+    <p>${esc(p ? p.testo : std)}</p>${p ? `<p class="n">Regola del plugin: ${esc(std)}</p>` : ""}`;
+  if (!e) return h + `<div class="riga"><button class="btn" data-pz="apri" data-cod="${r.cod}">${p ? "Modifica" : "Cambia"}</button>${r.no && !(p && valori(r.cod, true)[Object.keys(r.no[1])[0]] === 0) ? `<button class="btn" data-pz="no" data-cod="${r.cod}">${esc(r.no[0])}</button>` : ""}${p ? `<button class="btn" data-pz="togli" data-cod="${r.cod}">Torna alla regola del plugin</button>` : ""}</div></div>`;
+  if (r.campi) h += `<div class="campi">${r.campi.map(([k, t]) => `<label>${esc(t)}<input type="number" min="0" step="any" id="rv-${k}" data-rv="${k}" value="${esc(e.v[k])}"></label>`).join("")}</div>`;
+  else if (r.scelta) h += `<select class="scelta" id="rv-scelta" data-rs="${r.scelta[0]}" aria-label="${esc(r.titolo)}">${r.scelta[1].map(([v, t], i) => `<option value="${i}" ${e.v[r.scelta[0]] === v ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
+  else h += `<textarea id="rv-frase" data-rv="${r.frase}" aria-label="${esc(r.titolo)}" maxlength="400">${esc(e.v[r.frase])}</textarea>`;
+  return h + `${e.err ? `<p class="avviso" role="alert">${esc(e.err)}</p>` : ""}<div class="riga"><button class="btn pieno" data-pz="salva" data-cod="${r.cod}">Salva</button><button class="btn" data-pz="annulla">Annulla</button></div></div>`;
+}
+function renderPers(){
+  chatVerifica(null);
+  $("#indietro").hidden = false; $("#indietro").textContent = "← Torna alle verifiche"; $("#comandi").hidden = true; $("#tabs").hidden = true; $("#apriPers").hidden = true;
+  $("#titolo").textContent = "Personalizza"; $("#stato").textContent = "";
+  $("#sottotitolo").textContent = "Come vuoi che Claude corregga le tue verifiche. Vale solo per te, e un aggiornamento del plugin non cambia le tue scelte.";
+  if (!st.prefPronte) { $("#vista").innerHTML = `<div class="vuoto">${st.prefErr ? "Non riesco a leggere le tue regole (" + esc(st.prefErr) + "). Ricarica la pagina." : "Caricamento delle tue regole…"}</div>`; return; }
+  const viste = REGOLE.filter(r => !(r.codice && senzaCodice()) || vocePref(r.cod)), altre = vociDi(st.pref).filter(v => !REG[v.codice]), ed = st.voceEd;
+  const gruppo = (g, titolo, nota) => `<section class="riquadro"><h3>${titolo}</h3><p class="n">${nota}</p><div class="regs">${viste.filter(r => r.gruppo === g).map(regHtml).join("")}</div></section>`;
+  $("#vista").innerHTML = `<div class="pz">
+    <section class="riquadro"><label class="riga"><input type="checkbox" id="pf-codice" ${senzaCodice() ? "" : "checked"}> Nelle mie verifiche ci sono domande di programmazione</label></section>
+    ${gruppo("v", "Come si valuta", "Valgono per tutte le verifiche. Se una verifica ha bisogno di un criterio diverso, scrivilo nel suo «Metro della verifica»: lì vince quello.")}
+    ${gruppo("c", "I commenti per gli studenti", "Come Claude scrive i commenti che riporti in Moodle.")}
+    <section class="riquadro pz-nuova"><h3>Altre tue regole</h3><p class="n">Quelle che scrivi qui o che detti a Claude in chat, per esempio «lo stesso errore in più domande si toglie una volta sola». Claude le segue dalla prossima correzione.</p>
+      ${altre.length ? `<ul class="voci">${altre.map(v => `<li><span>${esc(v.testo)}</span><span class="riga">${v.valore ? "" : `<button class="btn" data-pz="v-apri" data-id="${esc(v.id)}">Modifica</button>`}<button class="btn ${st.voceTogli === v.id ? "pericolo" : ""}" data-pz="v-togli" data-id="${esc(v.id)}">${st.voceTogli === v.id ? "Conferma: togli" : "Togli"}</button></span></li>`).join("")}</ul>` : ""}
+      ${ed ? `<textarea id="v-testo" maxlength="600" aria-label="La regola" placeholder="Scrivi la regola in una o due frasi">${esc(ed.testo)}</textarea><div class="riga"><button class="btn pieno" data-pz="v-salva">Salva</button><button class="btn" data-pz="v-annulla">Annulla</button></div>`
+        : `<div class="riga"><button class="btn" data-pz="v-nuova">Aggiungi una regola</button></div>`}</section></div>`;
+  $("#pf-codice").onchange = async e => { const si = e.target.checked;
+    try { st.profilo = await cambiaDoc(PERCORSO_PROFILO, d => { d.codice = si; }); toast("Salvato"); } catch(x){ toast("Non salvato: " + (x.code || "errore")); } render(); };
+  document.querySelectorAll("[data-rv]").forEach(i => i.oninput = () => { st.regEd.v[i.dataset.rv] = i.value; });
+  document.querySelectorAll("[data-rs]").forEach(s => s.onchange = () => { st.regEd.v[s.dataset.rs] = REG[st.regEd.cod].scelta[1][Number(s.value)][0]; });
+  const vt = $("#v-testo"); if (vt) vt.oninput = () => { st.voceEd.testo = vt.value; };
+  document.querySelectorAll("[data-pz]").forEach(b => b.onclick = () => attoPers(b.dataset.pz, b.dataset.cod, b.dataset.id));
+}
+async function salvaRegola(cod, v){
+  const r = REG[cod], testo = r.dice({...PREDEFINITE[cod], ...v});
+  const uguale = JSON.stringify({...PREDEFINITE[cod], ...v}) === JSON.stringify(PREDEFINITE[cod]);     // solo le differenze: la regola del plugin non si copia
+  if (await cambiaPref(d => { d.voci = d.voci.filter(x => x.codice !== cod); if (!uguale) nuovaVoce(d, {codice: cod, testo, valore: v}); d.chieste[cod] = oggiISO(); },
+    uguale ? "È già la regola del plugin" : "Salvata: vale dalla prossima correzione")) st.regEd = null;
+  render();
+}
+async function attoPers(atto, cod, id){
+  const r = REG[cod];
+  if (atto === "apri") { st.regEd = {cod, v: valori(cod, true), err: ""}; render(); document.querySelector("[data-rv],[data-rs]")?.focus(); return; }
+  if (atto === "annulla") { st.regEd = null; return render(); }
+  if (atto === "no") return salvaRegola(cod, {...r.no[1]});
+  if (atto === "togli") { if (await cambiaPref(d => { d.voci = d.voci.filter(x => x.codice !== cod); d.chieste[cod] = oggiISO(); }, "Torna la regola del plugin")) st.regEd = null; return render(); }
+  if (atto === "salva") {
+    const e = st.regEd, v = {}; e.err = "";
+    if (r.campi) for (const [k, t] of r.campi) { const n = Number(String(e.v[k]).trim().replace(",", ".")); if (String(e.v[k]).trim() === "" || isNaN(n) || n < 0) { e.err = `Scrivi un numero in «${t}».`; return render(); } v[k] = n; }
+    else if (r.scelta) v[r.scelta[0]] = e.v[r.scelta[0]];
+    else v[r.frase] = String(e.v[r.frase] || "").replace(/\s+/g, " ").trim();
+    e.err = r.controlla?.(v) || ""; if (e.err) return render();
+    return salvaRegola(cod, v);
+  }
+  if (atto === "v-nuova" || atto === "v-apri") { const v = id && vociDi(st.pref).find(x => x.id === id); st.voceEd = {id: v ? v.id : "", testo: v ? v.testo : ""}; render(); $("#v-testo")?.focus(); return; }
+  if (atto === "v-annulla") { st.voceEd = null; return render(); }
+  if (atto === "v-salva") { const x = st.voceEd, testo = x.testo.trim(); if (!testo) { toast("Scrivi la regola"); return; }
+    if (await cambiaPref(d => { const v = x.id && d.voci.find(y => y.id === x.id); if (v) Object.assign(v, {testo, versione: VERSIONE_PLUGIN, data: oggiISO()}); else nuovaVoce(d, {codice: null, testo}); }, "Regola salvata")) st.voceEd = null;
+    return render(); }
+  if (atto === "v-togli") {
+    if (st.voceTogli !== id) { st.voceTogli = id; clearTimeout(attoPers.t); attoPers.t = setTimeout(() => { st.voceTogli = null; if (st.pers) render(); }, 5000); return render(); }
+    st.voceTogli = null; await cambiaPref(d => { d.voci = d.voci.filter(x => x.id !== id); }, "Regola tolta"); return render();
+  }
+}
+
+/* ---------- metro della verifica: i criteri che valgono solo qui ----------
+   Campo «metro» della verifica: {recupero, voci: [{id, codice, testo, valore}], daRiapplicare, aggiornato}. Lo scrive Claude prima di
+   proporre i voti e lo può cambiare il docente; daRiapplicare dice a Claude che è cambiato dopo le proposte. */
+const metro = () => info().metro || {};
+function metroHtml(){
+  const m = metro(), voci = vociDi(m), mie = new Set(voci.map(v => v.codice));
+  const generali = REGOLE.filter(r => !mie.has(r.cod) && !(r.codice && senzaCodice()) && (r.cod !== "N02" || m.recupero) && (r.cod !== "K16" || Object.values(st.val).some(v => v.pdp)));
+  const riass = [m.recupero ? "recupero" : "", voci.length ? (voci.length === 1 ? "1 criterio di questa verifica" : voci.length + " criteri di questa verifica") : "", !m.recupero && !voci.length ? "valgono le regole generali" : ""].filter(Boolean).join(" · ");
+  return `<details class="riquadro metro" id="metro" ${st.metroAperto ? "open" : ""}><summary><b>Metro della verifica</b> <span class="n">${riass}</span>${m.daRiapplicare ? ` <span class="chip warn">da riapplicare</span>` : ""}</summary><div class="corpo">
+    ${m.daRiapplicare ? `<p class="avviso">Hai cambiato il metro dopo le proposte: punteggi e commenti non cambiano da soli. In chat scrivi a Claude «riapplica il metro della verifica».</p>` : ""}
+    <label class="riga"><input type="checkbox" id="m-rec" ${m.recupero ? "checked" : ""}> È una verifica di recupero</label>
+    ${voci.length ? `<ul class="voci">${voci.map((v, i) => `<li><span>${esc(v.testo)}</span><button class="btn" data-m-togli="${i}">Togli</button></li>`).join("")}</ul>` : ""}
+    <textarea id="m-testo" maxlength="600" aria-label="Un criterio solo per questa verifica" placeholder="Un criterio solo per questa verifica, per esempio: gli errori nelle date non tolgono punti">${esc(st.metroBozza || "")}</textarea>
+    <div class="riga"><button class="btn" id="m-agg">Aggiungi il criterio</button></div>
+    <div><p class="n">Per il resto valgono le regole generali, che si cambiano in «Personalizza»:</p>
+    <ul class="generali">${generali.map(r => `<li><b>${r.gruppo === "c" && r.cod !== "C08" ? "Commento, " + esc(r.titolo.toLowerCase()) : esc(r.titolo)}:</b> ${esc(vocePref(r.cod)?.testo || r.dice(PREDEFINITE[r.cod]))}</li>`).join("")}${vociDi(st.pref).filter(v => !REG[v.codice]).map(v => `<li>${esc(v.testo)}</li>`).join("")}</ul></div></div></details>`;
+}
+async function cambiaMetro(f){
+  const vid = st.vid, ref = st.db.doc(`verifiche/${vid}`);
+  try {
+    const s = await ref.get(); if (!s.exists) throw {code: "verifica non trovata"};
+    const m = copiaDi(s.data().metro || {}); m.voci = Array.isArray(m.voci) ? m.voci : []; f(m); m.aggiornato = new Date().toISOString();
+    if (Object.values(st.val).some(v => v.punti != null)) m.daRiapplicare = true;
+    await ref.update({metro: m}); if (st.verifiche[vid]) st.verifiche[vid] = {...st.verifiche[vid], metro: m}; toast("Metro salvato"); return true;
+  } catch(e){ toast("Non salvato: " + (e.code || "errore") + ". Riprova."); return false; }
+}
+function collegaMetro(){
+  const d = $("#metro"); if (!d) return;
+  d.addEventListener("toggle", () => { st.metroAperto = d.open; });
+  $("#m-rec").onchange = async e => { const si = e.target.checked; await cambiaMetro(m => { m.recupero = si; }); render(); };
+  $("#m-testo").oninput = e => { st.metroBozza = e.target.value; };
+  $("#m-agg").onclick = async () => { const testo = (st.metroBozza || "").trim(); if (!testo) { toast("Scrivi il criterio"); $("#m-testo").focus(); return; }
+    if (await cambiaMetro(m => { m.voci.push({codice: null, testo}); })) st.metroBozza = ""; st.metroAperto = true; render(); };
+  document.querySelectorAll("[data-m-togli]").forEach(b => b.onclick = async () => { const v = vociDi(metro())[Number(b.dataset.mTogli)];
+    await cambiaMetro(m => { const i = m.voci.findIndex(x => x.testo === v.testo && (x.codice || null) === (v.codice || null)); if (i >= 0) m.voci.splice(i, 1); }); st.metroAperto = true; render(); });
 }
 
 /* ---------- elenco delle verifiche ---------- */
@@ -1078,7 +1293,7 @@ function cardHtml(v, dom, modo){
     ${st.nascondiRisp ? '' : rispostaHtml(v, dom.id, v.k)}
     <div class="voto">
       <div class="riga">
-        <label class="punti" for="p-${v.id}"><input id="p-${v.id}" type="number" inputmode="decimal" min="0" max="${dom.max}" step="0.5" value="${v.punti ?? ''}" data-id="${v.id}" data-max="${dom.max}" class="in-punti" placeholder="—"><span>/ ${fmt(dom.max)}</span></label>
+        <label class="punti" for="p-${v.id}"><input id="p-${v.id}" type="number" inputmode="decimal" min="0" max="${dom.max}" step="${Number(dom.max) >= 5 ? valori("K02").passo : 0.1}" value="${v.punti ?? ''}" data-id="${v.id}" data-max="${dom.max}" class="in-punti" placeholder="—"><span>/ ${fmt(dom.max)}</span></label>
         <span class="perc">${perc}</span>
         <button class="btn" data-copia-p="${v.id}" ${v.punti==null?'disabled':''}>Copia punteggio</button>
       </div>
@@ -1129,16 +1344,16 @@ function renderDomanda(d){
     ? "In Moodle: punteggio e commento per tutti."
     : "In Moodle: solo le righe segnate «da modificare» (il punteggio automatico è diverso dalla proposta) o «commento da inserire» (stesso punteggio, con un commento per lo studente).";
   let h = `<section class="intesta"><h2>D${dom.n} · ${esc(dom.titolo)} <span class="n">max ${fmt(dom.max)} punti${varianti(dom) ? ` · ${quanteVarianti(dom)} varianti: la traccia di ciascuno è sulla sua scheda` : ""}</span></h2>
-    <div class="criteri">${esc(dom.criteri)}${dom.criteri?"\n":""}${azione}</div>${filtriHtml()}</section><div class="lista">`;
+    <div class="criteri">${esc(dom.criteri)}${dom.criteri?"\n":""}${azione}</div>${metroHtml()}${filtriHtml()}</section><div class="lista">`;
   if (!vis.length) h += `<div class="vuoto">${r.length ? "Niente da inserire in Moodle per questa domanda." : "Nessuna riga per questa domanda."}</div>`;
   h += vis.map(v => cardHtml(v, dom, "domanda")).join("") + `</div>`;
-  $("#vista").innerHTML = h; collega();
+  $("#vista").innerHTML = h; collega(); collegaMetro();
 }
 
 function totStudHtml(k){
-  const {tot, manca, M, voto} = votoDi(k);
+  const vo = votoDi(k), {tot, manca, M} = vo;
   const ridotto = M !== massimo() ? `<span class="n">versione PDP: massimo ridotto, senza le domande escluse</span>` : "";
-  return `<span>Totale <b>${fmt(tot)}</b> / ${fmt(M)}${manca?'*':''}</span><span>Voto <span class="voto10">${fmt(voto)}${manca?'*':''}</span></span>${ridotto}${manca?'<span class="n">* provvisorio: manca almeno un punteggio</span>':''}`;
+  return `<span>Totale <b>${fmt(tot)}</b> / ${fmt(M)}${manca?'*':''}</span><span>Voto <span class="voto10">${fmt(vo.voto)}${manca?'*':''}</span>${Math.abs(vo.esatto - vo.voto) > 0.004 ? `<span class="n esatto">esatto ${fmt(vo.esatto)}</span>` : ""}</span>${ridotto}${manca?'<span class="n">* provvisorio: manca almeno un punteggio</span>':''}`;
 }
 function aggiornaTotStud(){ const el = $("#tot-stud"); if (el && st.stud) el.innerHTML = totStudHtml(st.stud); }
 
@@ -1181,20 +1396,21 @@ function collegaGestione(s){
   };
 }
 
-// Istogramma dei voti a fasce di mezzo voto (0–0,5 … 9,5–10; il 10 va nell'ultima), con la linea della sufficienza.
+// Istogramma dei voti, con la linea della sufficienza: una colonna per voto (0, 0,5 … 10) se i voti sono arrotondati al mezzo
+// voto o all'intero; altrimenti a fasce di mezzo voto (0–0,5 … 9,5–10; il 10 va nell'ultima).
 function istogrammaHtml(voti, provv){
   if (!voti.length) return "";
-  const n = 20, cnt = Array(n).fill(0);
+  const perVoto = passoVoto() >= 0.5, n = perVoto ? 21 : 20, cnt = Array(n).fill(0);
   voti.forEach(v => { cnt[Math.max(0, Math.min(n - 1, Math.floor(v * 2 + 1e-9)))]++; });
   const W = 640, H = 220, ml = 30, mr = 6, mt = 18, mb = 30, pw = W - ml - mr, ph = H - mt - mb, bw = pw / n;
   const top = Math.max(1, ...cnt), passo = top <= 6 ? 1 : Math.ceil(top / 5), yMax = Math.ceil(top / passo) * passo;
   const y = c => mt + ph - c / yMax * ph, f = x => fmt(x);
   let s = "";
   for (let t = 0; t <= yMax; t += passo) s += `<line class="griglia" x1="${ml}" x2="${W - mr}" y1="${y(t)}" y2="${y(t)}"/><text class="asse" x="${ml - 8}" y="${y(t) + 4}" text-anchor="end">${t}</text>`;
-  for (let k = 0; k <= 10; k++) s += `<text class="asse" x="${ml + k * 2 * bw}" y="${H - mb + 16}" text-anchor="middle">${k}</text>`;
+  for (let k = 0; k <= 10; k++) s += `<text class="asse" x="${ml + (k * 2 + (perVoto ? 0.5 : 0)) * bw}" y="${H - mb + 16}" text-anchor="middle">${k}</text>`;
   cnt.forEach((c, i) => {
     const x = ml + i * bw + 1, w = bw - 2, da = f(i / 2), a = f((i + 1) / 2);
-    const tip = `${da}–${a}: ${c} ${c === 1 ? "studente" : "studenti"}`;
+    const tip = `${perVoto ? "Voto " + da : da + "–" + a}: ${c} ${c === 1 ? "studente" : "studenti"}`;
     let p = "";
     if (c) { const yt = y(c), r = Math.min(4, w / 2, (mt + ph - yt) / 2), yb = mt + ph;
       p = `<path d="M${x},${yb} V${yt + r} Q${x},${yt} ${x + r},${yt} H${x + w - r} Q${x + w},${yt} ${x + w},${yt + r} V${yb} Z"/><text class="val" x="${x + w / 2}" y="${yt - 5}">${c}</text>`; }
@@ -1206,20 +1422,20 @@ function istogrammaHtml(voti, provv){
   const ord = [...voti].sort((a, b) => a - b), med = ord.length % 2 ? ord[(ord.length - 1) / 2] : (ord[ord.length / 2 - 1] + ord[ord.length / 2]) / 2;
   const media = voti.reduce((a, b) => a + b, 0) / voti.length, suff = voti.filter(v => v >= 6 - 1e-9).length;
   const riass = `${voti.length} studenti · media ${f(media)} · mediana ${f(med)} · sufficienti ${suff} su ${voti.length}${provv ? " · provvisorio" : ""}`;
-  return `<section class="isto" aria-labelledby="t-isto"><h3 id="t-isto">Distribuzione dei voti</h3><span class="n">A fasce di mezzo voto, con i punteggi di questa pagina. ${riass}.</span>
-    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Istogramma dei voti a fasce di mezzo voto: ${riass}">${s}</svg></section>`;
+  return `<section class="isto" aria-labelledby="t-isto"><h3 id="t-isto">Distribuzione dei voti</h3><span class="n">${perVoto ? "Quanti studenti per ogni voto" : "A fasce di mezzo voto"}, con i punteggi di questa pagina. ${riass}.</span>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Istogramma dei voti: ${riass}">${s}</svg></section>`;
 }
 
 function renderRiep(){
   const doms = domOrd(); const M = massimo();
   let h = `<section class="intesta"><h2>Riepilogo dei punteggi</h2>
-    <div class="criteri">Totale su ${fmt(M)} e voto su 10 con i punteggi proposti o modificati qui. Una domanda ancora senza punteggio conta 0 e il totale è segnato come provvisorio. Clic su una riga per aprire lo studente.</div></section>
+    <div class="criteri">Totale su ${fmt(M)} e voto su 10 con i punteggi proposti o modificati qui${passoVoto() ? "; accanto al voto, in piccolo, quello esatto" : ""}. Una domanda ancora senza punteggio conta 0 e il totale è segnato come provvisorio. Clic su una riga per aprire lo studente.</div></section>
     <div class="tab-wrap"><table class="riep"><thead><tr><th>Studente</th>${doms.map(d=>`<th title="${esc(d.titolo)}">D${d.n}<br><span class="n">${fmt(d.max)}</span></th>`).join("")}<th>Totale</th><th>Voto</th></tr></thead><tbody>`;
-  let somma = 0; const st_ = studenti(); let pdp = 0;
+  const st_ = studenti(); let pdp = 0;
   for (const s of st_){
-    const {tot, manca, M: Ms, voto} = votoDi(s.k); somma += voto; const p = isPdp(s.k); if (p) pdp++;
+    const vo = votoDi(s.k), {tot, manca, M: Ms} = vo; const p = isPdp(s.k); if (p) pdp++;
     const celle = doms.map(d => { const v = rigaDi(d.id, s.k); return esclusa(v) ? `<td class="attesa" title="esclusa dal PDP">×</td>` : (!v || v.punti==null) ? `<td class="attesa">—</td>` : `<td>${fmt(v.punti)}</td>`; }).join("");
-    h += `<tr data-apri="${esc(s.k)}"><td>${esc(s.s)}${p?' <span class="pdp">PDP</span>':''}</td>${celle}<td class="tot">${fmt(tot)}${Ms !== M ? `<span class="n"> / ${fmt(Ms)}</span>` : ""}${manca?'*':''}</td><td class="voto10">${fmt(voto)}${manca?'*':''}</td></tr>`;
+    h += `<tr data-apri="${esc(s.k)}"><td>${esc(s.s)}${p?' <span class="pdp">PDP</span>':''}</td>${celle}<td class="tot">${fmt(tot)}${Ms !== M ? `<span class="n"> / ${fmt(Ms)}</span>` : ""}${manca?'*':''}</td><td class="voto10">${votoHtml(vo)}${manca?'*':''}</td></tr>`;
   }
   // media e istogramma: solo chi ha almeno un punteggio (gli studenti appena aggiunti, ancora da correggere, li falserebbero)
   const valutati = st_.filter(s => domOrd().some(d => { const v = rigaDi(d.id, s.k); return v && !esclusa(v) && v.punti != null; }));
@@ -2217,6 +2433,8 @@ function render(){
 }
 function disegna(){
   if (!st.db) return;
+  if (st.pers) { renderPers(); return; }
+  $("#indietro").textContent = "← Tutte le verifiche"; $("#apriPers").hidden = false;
   if (st.nuova) { renderNuova(); return; }
   if (!st.vid || !st.verifiche[st.vid]) { if (st.vid && Object.keys(st.verifiche).length && !st.verifiche[st.vid]) st.vid = null; renderElenco(); return; }
   const v = info();
@@ -2240,7 +2458,8 @@ function disegna(){
   else if (st.tab) renderDomanda(st.tab);
 }
 
-$("#indietro").onclick = () => { st.nuova = false; nuova.reset(); apri(null); };
+$("#apriPers").onclick = () => { if (!st.db) return; st.pers = true; st.regEd = st.voceEd = null; render(); window.scrollTo({top: 0}); };
+$("#indietro").onclick = () => { if (st.pers) { st.pers = false; render(); return; } st.nuova = false; nuova.reset(); apri(null); };
 $("#ordine").onclick = () => { st.ordine = -st.ordine; salvaUI(); render(); };
 document.querySelectorAll("#viste button").forEach(b => b.onclick = () => { st.vista = b.dataset.vista; salvaUI(); render(); window.scrollTo({top:0}); });
 
@@ -2250,11 +2469,14 @@ document.querySelectorAll("#viste button").forEach(b => b.onclick = () => { st.v
   st.db = db;
   let primo = true;
   setTimeout(() => { if (primo) { $("#stato").textContent = ""; $("#vista").innerHTML = `<div class="vuoto">Le verifiche tardano ad arrivare. Controlla la connessione: la pagina continua a provare e le mostra appena può.</div>`; } }, 10000);
+  db.doc(PERCORSO_PREF).onSnapshot(s => { st.pref = s.exists ? s.data() || {} : {}; st.prefPronte = true; if (st.vid || st.pers) render(); }, e => { st.prefErr = e.code || "errore"; if (st.pers) render(); });
+  db.doc(PERCORSO_PROFILO).onSnapshot(s => { st.profilo = s.exists ? s.data() || {} : {}; if (st.pers) render(); }, () => {});
   db.collection("verifiche").limit(500).onSnapshot(s => {
+    const metroPrima = JSON.stringify(info().metro || null);
     st.verifiche = {}; s.docs.forEach(d => st.verifiche[d.id] = {id:d.id, ...d.data()});
     if (primo) { primo = false; if (st.vid && st.verifiche[st.vid]) { apri(st.vid); return; } st.vid = null; }
-    if (st.nuova) return;
-    if (!st.vid) renderElenco(); else { $("#titolo").textContent = info().titolo || st.vid; }
+    if (st.nuova || st.pers) return;
+    if (!st.vid) renderElenco(); else { $("#titolo").textContent = info().titolo || st.vid; if (JSON.stringify(info().metro || null) !== metroPrima) render(); }
   }, e => { $("#stato").textContent = "Errore nel leggere le verifiche: " + e.code; });
 })();
 </script>

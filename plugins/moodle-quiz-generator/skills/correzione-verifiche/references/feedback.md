@@ -23,7 +23,7 @@ La frase sull'IA («Il seguente feedback è stato scritto con l'aiuto di una IA 
 
 ## La griglia
 
-Non si scrive: la calcola la pagina, per ogni studente, con il modulo `griglia.js` (righe per competenza, livello evidenziato in base ai punti, totale e voto al mezzo voto). Le righe vengono da:
+Non si scrive: la calcola la pagina, per ogni studente, con il modulo `griglia.js` (righe per competenza, livello evidenziato in base ai punti, totale e voto al mezzo voto o con l'arrotondamento scelto dal docente, regola K03). Le righe vengono da:
 
 1. la griglia salvata nella verifica (campo `griglia` del documento `verifiche/<id>`): quella della dashboard «Bozze dei quiz», copiata al caricamento con `prepara_revisione.py --griglia=CARTELLA/quiz/ID.json` (con `--unisci` si applica `revisione/griglia.json` con un `update` del documento della verifica);
 2. altrimenti la proposta della pagina, dalle tipologie e dalle posizioni delle domande (la parte avanzata non è una competenza).

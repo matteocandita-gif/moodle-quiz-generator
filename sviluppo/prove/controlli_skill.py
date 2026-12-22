@@ -258,7 +258,7 @@ def controllo_correzione():
     note = leggi(lav / "revisione" / "domande" / ("D%02d.json" % (len(caso["righe"]) + 1)))
     if note.get("risposte") != caso["annotazioni"]:
         problemi.append("prepara_revisione.py perde le annotazioni della domanda delle note.\n" + CORREGGI)
-    problemi += _riga_del_docente(caso, ver, lav) + _regole_dei_punti()
+    problemi += _riga_del_docente(caso, ver, lav) + _regole_dei_punti() + _regole_del_docente(caso, ver, lav)
     f = lav / "revisione" / "valutazioni" / "D02.json"           # una sigla rinominata solo in parte non raddoppia lo studente
     rin = leggi(f)
     rin["righe"]["BA-RI"]["s"] = "BA RIC"
@@ -266,7 +266,7 @@ def controllo_correzione():
     ok, msg = lancia("correzione-verifiche", "riepilogo.py", lav / "revisione")
     if not ok:
         return problemi + [fallito("riepilogo.py", msg)]
-    totali = {r.split()[0] + "-" + r.split()[1]: r.split()[-2:] for r in msg.split("Voto\n")[1].splitlines()[:len(caso["studenti"])]}
+    totali = {r.split()[0] + "-" + r.split()[1]: r.split()[-3:] for r in msg.split("Voto\n")[1].splitlines()[:len(caso["studenti"])]}
     if "/%d\n" % len(caso["studenti"]) not in msg:
         problemi.append("riepilogo.py conta due volte uno studente con due sigle.\n" + CORREGGI)
     if totali != caso["totali"]:
@@ -289,6 +289,46 @@ def _regole_dei_punti():
             ({"base": 18, "sintassi": 4}, True, 15), ({"base": 14, "sintassi": 6}, True, 11.5), ({"base": 20, "sintassi": 2, "formattazione": 3}, True, 16)]
     return sbagliati + ["prepara_revisione.py: %s su 20 dà %s invece di %s.\n%s" % (v, punti_da_parti(v, 20, r), atteso, CORREGGI)
             for v, r, atteso in casi if punti_da_parti(v, 20, r) != atteso]
+
+
+def _regole_del_docente(caso, ver, lav):
+    """Le preferenze del docente e il metro della verifica cambiano i conti; senza, valgono le regole del plugin."""
+    from prepara_revisione import punti_da_parti
+    from regole import PREDEFINITE, arrotonda_voto, combina
+    voce = lambda cod, **valore: {"codice": cod, "testo": "regola " + cod, "valore": valore}
+    r = lambda pref=(), metro=(): combina({"voci": list(pref)}, {"voci": list(metro)})
+    casi = [("formattazione non valutata", punti_da_parti({"base": 20, "formattazione": 3}, 20, regole=r([voce("K12", punti=0)])), 20),
+            ("soglia al 60%", punti_da_parti({"base": 14, "formattazione": 3}, 20, regole=r([voce("K12", soglia=60)])), 12),
+            ("il metro vince sulla preferenza", punti_da_parti({"base": 20, "formattazione": 5}, 20, regole=r([voce("K12", soglia=90)], [voce("K12", soglia=50)])), 15),
+            ("sintassi PDP come gli altri", punti_da_parti({"base": 20, "sintassi": 4}, 20, pdp=True, regole=r([voce("K16", pdp=100)])), 16),
+            ("punti interi", punti_da_parti({"base": 17.5}, 20, regole=r([voce("K02", passo=1)])), 18),
+            ("mezzo voto", arrotonda_voto(6.4), 6.5), ("mezzo voto a metà strada", arrotonda_voto(6.25), 6.5),
+            ("voto esatto", arrotonda_voto(6.4, r([voce("K03", voto="esatto")])), 6.4), ("quarto di voto", arrotonda_voto(6.4, r([voce("K03", voto="quarto")])), 6.5),
+            ("voto intero", arrotonda_voto(6.4, r([voce("K03", voto="intero")])), 6)]
+    problemi = ["regole.py, %s: %s invece di %s.\n%s" % (n, o, a, CORREGGI) for n, o, a in casi if abs(o - a) > 1e-9]
+    if not r([{"codice": "K12", "testo": "solo parole"}])["avvisi"] or combina()["valori"] != PREDEFINITE:
+        problemi.append("regole.py non avvisa per una regola senza «valore», o cambia i valori predefiniti.\n" + CORREGGI)
+    pagina = (SKILL / "correzione-verifiche/assets/dashboard-correzioni.html").read_text(encoding="utf-8")
+    nella_pagina = json.loads(re.search(r"const PREDEFINITE = (\{.*?\});", pagina, re.S).group(1))
+    if nella_pagina != PREDEFINITE:
+        problemi.append("I valori predefiniti di regole.py e della pagina «Correzione verifiche» (PREDEFINITE) sono diversi: rendili uguali.\n" + CORREGGI)
+    copia, lav2 = nuova_cartella("regole"), nuova_cartella("lavoro3")        # dal database ai punti, con le stesse cartelle dell'uso vero
+    for f in ver.rglob("*.json"):
+        scrivi(copia / f.relative_to(ver), leggi(f))
+    scrivi(copia / "impostazioni/preferenze.json", {"voci": [voce("K12", soglia=50)]})
+    scrivi(copia / "verifiche/v.json", {"titolo": "V", "metro": {"recupero": True, "voci": []}})
+    for f in ("dati.json", "esiti.json"):
+        scrivi(lav2 / f, leggi(lav / f))
+    m, chi = float(leggi(lav / "dati.json")["domande"]["2"]["punti"]), list(caso["studenti"])
+    scrivi(lav2 / "voti/D02.json", {"criteri": "c", "voti": {k: {"base": m, "sintassi": m, "formattazione": 0, "commento": "x"} for k in chi}})
+    ok, msg = lancia("correzione-verifiche", "prepara_revisione.py", lav2, "--id=v", "--unisci=%s" % copia, "--solo=D02")
+    if not ok:
+        return problemi + [fallito("prepara_revisione.py con le regole del docente", msg)]
+    # in un recupero: tutti i punti di sintassi, tolti a scaglioni, lasciano 0,2 + 0,4 + 0,4 → m - (0,2 m + 0,2 m + 0,1 m)
+    avuti, attesi = leggi(lav2 / "revisione/valutazioni/D02.json")["righe"][chi[0]]["punti"], punti_da_parti({"base": m, "sintassi": m}, m, True)
+    if avuti != attesi or attesi == 0:
+        problemi.append("prepara_revisione.py non legge il metro della verifica (recupero): %s punti invece di %s.\n%s" % (avuti, attesi, CORREGGI))
+    return problemi
 
 
 def _riga_del_docente(caso, ver, lav):

@@ -8,7 +8,7 @@
      descrittori  i cinque descrittori dei livelli, o null (le righe delle singole query hanno solo le fasce)
      tipo         una chiave libera, che dice da dove viene la riga (entita, query, aperta, teoria…)
    Le fasce dei livelli non si salvano: si calcolano dai punti con fasce(max).
-   Il voto è il punteggio diviso il totale, per 10, arrotondato al mezzo voto.
+   Il voto è il punteggio diviso il totale, per 10, arrotondato al mezzo voto (o al passo che il docente ha scelto).
 
    Nel browser il modulo è window.Griglia; in Node require("./griglia.js"). Nessuna libreria esterna. */
 (function (root, factory) {
@@ -171,10 +171,11 @@
     return { righe: out, totale: totale };
   }
 
-  /* il voto da un punteggio: punti / totale × 10, al mezzo voto più vicino */
-  function voto(punti, totale) {
+  /* il voto da un punteggio: punti / totale × 10, al mezzo voto più vicino; passo: un altro arrotondamento, 0 = esatto */
+  function voto(punti, totale, passo) {
     if (!(totale > 0)) return null;
-    return Math.round(punti / totale * 10 * 2) / 2;
+    var v = punti / totale * 10, p = passo == null ? 0.5 : passo;
+    return p ? Math.floor(v / p + 0.5 + 1e-9) * p : v;
   }
 
   /* problemi di una griglia, per gli avvisi delle pagine e degli script */
@@ -268,7 +269,8 @@
   /* Stili negli attributi: l'editor di Moodle toglie i <style>. Incollando con Chrome toglie anche gli stili in
      linea: bordi e sfondi sono ripetuti negli attributi (border, bgcolor) e il livello raggiunto è segnato anche
      nel testo (✔ e grassetto), che resta in ogni caso. opz.pdp: copia PDP (colonne Classe e PDP,
-     esercizi tolti barrati); opz.punti: {indice riga → punti dello studente}, per la griglia compilata. */
+     esercizi tolti barrati); opz.punti: {indice riga → punti dello studente}, per la griglia compilata;
+     opz.passoVoto: l'arrotondamento del voto (come in voto). */
   function escH(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
   var num = function (v) { return String(Math.round(v * 100) / 100).replace(".", ","); };
   function htmlTabella(g, opz) {
@@ -299,7 +301,7 @@
       var cellaP = (p != null ? "<strong>" + num(p) + "</strong> / " : "") + (pdp && r.max !== r.maxPdp ? '<span style="text-decoration:line-through;">' + num(r.max) + "</span> " + num(r.maxPdp) : num(max));
       h += '<td style="' + B + 'text-align:center;vertical-align:middle;">' + cellaP + "</td></tr>";
     });
-    var votoS = punti ? voto(totS, totM) : null;
+    var votoS = punti ? voto(totS, totM, opz.passoVoto) : null;
     h += '</tbody><tfoot><tr><td colspan="6" style="' + B + 'text-align:right;"><strong>Totale</strong>' + (votoS != null ? " — voto <strong>" + num(votoS) + "</strong>" : "") +
       '</td><td style="' + B + 'text-align:center;"><strong>' + (punti ? num(totS) + " / " : "") + num(totM) + "</strong></td></tr></tfoot></table>";
     return h;

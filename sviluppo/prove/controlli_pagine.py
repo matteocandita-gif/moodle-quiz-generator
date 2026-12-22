@@ -173,9 +173,89 @@ def percorso_correzioni(p):
         p.wait_for_timeout(250)
         if len(p.inner_text("#vista").strip()) < 40:
             manca.append("la vista «%s» è vuota" % vista)
-        if vista == "riep" and "9,52" not in p.inner_text("#vista"):
-            manca.append("nel riepilogo manca il voto 9,52 di AL IU")
-    return manca + prova_importazione(p) + salvataggi_correzioni(p)
+        if vista == "riep" and p.eval_on_selector("tr[data-apri='AL-IU'] td.voto10", "x => x.textContent") != "9,59,52":
+            manca.append("nel riepilogo il voto di AL IU non è 9,5 con accanto quello esatto, 9,52")
+    return manca + prova_importazione(p) + regole_correzioni(p) + salvataggi_correzioni(p)
+
+
+def regole_correzioni(p):
+    """«Personalizza» e il metro della verifica: si salvano solo le differenze, i valori si usano nella pagina, niente si perde."""
+    manca, P = [], "impostazioni/preferenze"
+    atto = lambda a, cod=None: (p.click('[data-pz="%s"]%s' % (a, '[data-cod="%s"]' % cod if cod else "")), p.wait_for_timeout(200))
+    voci = lambda: {v["codice"]: v for v in (nel_db(p, P) or {}).get("voci", [])}
+    da_fuori(p, P, {"voci": [{"id": "p4", "codice": "K05", "testo": "Regola dettata in chat", "valore": {"x": 1}}], "ultimo": 4, "campoNuovo": 7})
+    p.click("#apriPers")
+    p.wait_for_timeout(200)
+    if p.locator(".reg").count() != 9 or "Regola dettata in chat" not in p.inner_text("#vista"):
+        manca.append("«Personalizza» non mostra le nove regole principali e quelle dettate in chat")
+    atto("apri", "K12")
+    p.fill("#rv-soglia", "60")
+    da_fuori(p, "verifiche/v/valutazioni/D03", {"toccato": 5})      # Claude scrive mentre si modifica una regola
+    if p.input_value("#rv-soglia") != "60":
+        manca.append("la regola che si sta modificando si perde quando Claude scrive")
+    guasto(p, "impostazioni")
+    atto("salva", "K12")
+    guasto(p, None)
+    if not p.locator("#rv-soglia").count() or p.input_value("#rv-soglia") != "60":
+        manca.append("una regola non salvata per un errore si perde")
+    atto("salva", "K12")
+    k = voci().get("K12", {})
+    if k.get("valore") != {"punti": 2, "su": 15, "soglia": 60} or "al 60%" not in k.get("testo", "") or k.get("id") != "p5" or "K05" not in voci() or nel_db(p, P).get("campoNuovo") != 7:
+        manca.append("la regola della formattazione non si salva bene, o si perdono le altre: %s" % nel_db(p, P))
+    atto("no", "K12")
+    if voci().get("K12", {}).get("valore") != {"punti": 0}:
+        manca.append("«Non la valuto» non si salva")
+    atto("togli", "K12")
+    atto("apri", "K16")
+    atto("salva", "K16")
+    if "K12" in voci() or "K16" in voci():
+        manca.append("tra le preferenze resta una regola uguale a quella del plugin")
+    atto("apri", "C08")
+    for frase in ("", "Commento del docente."):                      # la frase si cambia, ma deve parlare dell'IA
+        p.fill("#rv-frase", frase)
+        atto("salva", "C08")
+        if "C08" in voci():
+            manca.append("la frase sull'IA si può togliere: %r" % frase)
+    p.fill("#rv-frase", "Commento scritto con l'IA e rivisto da me.")
+    atto("salva", "C08")
+    p.uncheck("#pf-codice")
+    p.wait_for_timeout(200)
+    if p.locator(".reg").count() != 5:
+        manca.append("senza domande di programmazione restano le regole sul codice")
+    p.check("#pf-codice")
+    p.click("#indietro")
+    p.wait_for_timeout(200)
+    if not p.evaluate("htmlCommento({commento: 'x'})").startswith("<p><em>Commento scritto con l'IA"):
+        manca.append("il commento copiato non ha la frase scelta dal docente")
+    da_fuori(p, P, {"voci": [{"id": "p9", "codice": "K03", "testo": "Voto esatto", "valore": {"voto": "esatto"}}]})
+    if p.evaluate("votoDi('AL-IU').voto") != p.evaluate("votoDi('AL-IU').esatto"):
+        manca.append("l'arrotondamento del voto scelto dal docente non si applica")
+    da_fuori(p, P, {"voci": []})
+    # il metro della verifica
+    p.click('#viste button[data-vista="domanda"]')
+    p.click("#metro summary")
+    p.check("#m-rec")
+    p.wait_for_timeout(200)
+    p.fill("#m-testo", "Le date senza apici non tolgono punti")
+    guasto(p, "verifiche/v")
+    p.click("#m-agg")
+    p.wait_for_timeout(200)
+    guasto(p, None)
+    if p.input_value("#m-testo") != "Le date senza apici non tolgono punti":
+        manca.append("un criterio non salvato per un errore si perde")
+    p.click("#m-agg")
+    p.wait_for_timeout(200)
+    m = nel_db(p, "verifiche/v").get("metro", {})
+    if not m.get("recupero") or [v["testo"] for v in m.get("voci", [])] != ["Le date senza apici non tolgono punti"] or not m.get("daRiapplicare"):
+        manca.append("il metro della verifica non si salva: %s" % m)
+    da_fuori(p, "verifiche/v", {"metro": {"daRiapplicare": False, "voci": m["voci"] + [{"codice": "K12", "testo": "Soglia al 50%", "valore": {"soglia": 50}}]}})
+    if "Soglia al 50%" not in p.inner_text("#metro") or p.evaluate("valori('K12').soglia") != 50 or p.evaluate("valori('K12', true).soglia") != 80:
+        manca.append("il metro scritto da Claude non compare, o non vince sulle regole generali")
+    p.click('[data-m-togli="0"]')
+    p.wait_for_timeout(200)
+    if [v["testo"] for v in nel_db(p, "verifiche/v")["metro"]["voci"]] != ["Soglia al 50%"]:
+        manca.append("«Togli» nel metro toglie il criterio sbagliato")
+    return manca
 
 
 def salvataggi_correzioni(p):
