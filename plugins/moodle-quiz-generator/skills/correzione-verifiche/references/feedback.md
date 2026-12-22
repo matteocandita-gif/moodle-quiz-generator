@@ -25,10 +25,38 @@ La frase sull'IA («Il seguente feedback è stato scritto con l'aiuto di una IA 
 
 Non si scrive: la calcola la pagina, per ogni studente, con il modulo `griglia.js` (righe per competenza, livello evidenziato in base ai punti, totale e voto al mezzo voto o con l'arrotondamento scelto dal docente, regola K03). Le righe vengono da:
 
-1. la griglia salvata nella verifica (campo `griglia` del documento `verifiche/<id>`): quella della dashboard «Bozze dei quiz», copiata al caricamento con `prepara_revisione.py --griglia=CARTELLA/quiz/ID.json` (con `--unisci` si applica `revisione/griglia.json` con un `update` del documento della verifica);
+1. la griglia salvata nella verifica (campo `griglia` del documento `verifiche/<id>`): una **griglia del docente** (sotto), oppure quella della dashboard «Bozze dei quiz», copiata al caricamento con `prepara_revisione.py --griglia=CARTELLA/quiz/ID.json` (con `--unisci` si applica `revisione/griglia.json` con un `update` del documento della verifica);
 2. altrimenti la proposta della pagina, dalle tipologie e dalle posizioni delle domande (la parte avanzata non è una competenza).
 
-Le verifiche precedenti alla griglia nella dashboard dei quiz non hanno né `griglia` né `tipologia`: la pagina lascia senza competenza le domande con la sola posizione generica («D6») e lo segnala nel riquadro «Griglia della verifica», dove l'utente assegna ogni domanda a una competenza (vale solo per quella verifica). Se l'utente ti chiede la griglia di una verifica vecchia, proponi tu l'assegnazione leggendo le tracce e scrivila nel campo `griglia` (`{righe: [{area, tipo, descrittori: null, pos: ["T1", …]}], origine: "pagina"}`), con le quattro competenze di `griglia.js` (`COMPETENZE`).
+Le verifiche precedenti alla griglia nella dashboard dei quiz non hanno né `griglia` né `tipologia`: la pagina lascia senza competenza le domande con la sola posizione generica («D6») e lo segnala nel riquadro «Griglia della verifica», dove l'utente assegna ogni domanda a una competenza (vale solo per quella verifica). Se l'utente ti chiede la griglia di una verifica vecchia, proponi tu l'assegnazione leggendo le tracce e scrivila nel campo `griglia` (`{righe: [{area, tipo, descrittori: null, pos: ["T1", …]}], origine: "pagina"}`), con le quattro competenze di `griglia.js` (`COMPETENZE`) o con quelle della griglia del docente.
+
+### Le griglie del docente
+
+Ogni docente può avere griglie sue, con le sue competenze, i descrittori e i livelli (da 2 a 8), create in «Personalizza» o in chat. Stanno in `impostazioni/griglie`:
+
+```json
+{"griglie": [
+   {"id": "g1", "nome": "Verifica di lingua", "usaPer": "le verifiche di grammatica e lessico",
+    "livelli": [{"nome": "Iniziale", "fino": 54}, {"nome": "Base", "fino": 69}, {"nome": "Intermedio", "fino": 84}, {"nome": "Avanzato", "fino": 100}],
+    "righe": [{"area": "Comprensione", "tipo": "personale", "quando": "le domande sul testo da leggere", "descrittori": ["…", "…", "…", "…"]}]}],
+ "predefinita": "g1", "ultimo": 1, "aggiornato": "…"}
+```
+
+- `livelli`: dal più basso al più alto; `fino` è la percentuale dei punti della competenza a cui arriva il livello (l'ultimo è 100). Senza `fino` i livelli sono larghi uguali. `livelli: null` sono i cinque del plugin.
+- `descrittori`: uno per livello, nello stesso ordine. `quando`: quali domande vanno nella competenza. `tipo`: `personale`, oppure la competenza del plugin da cui è nata (`teoria`, `lettura`, `debug`, `scrittura`).
+- `usaPer`: per quali verifiche è la griglia, con le parole del docente (un tipo di verifica, un argomento, una classe). Un docente può averne una per ogni tipo di verifica. `predefinita` è quella per tutte le altre; può mancare.
+- **Consultarle in chat** («quali griglie ho salvato?», «fammi vedere la griglia per…»): elenca nome, per quali verifiche, competenze e livelli, con la predefinita; una griglia sola si mostra intera, in tabella. Nella pagina c'è «Vedi».
+- **Crearne una in chat**: ricavala da quella che il docente manda (un Word, un PDF, una foto, il testo del dipartimento), trascrivendo competenze, livelli e descrittori come sono, senza riscriverli, e chiedendo per quali verifiche è se non l'ha detto; oppure proponi competenze e descrittori della sua materia; falla confermare, poi salva con `set` o con la versione letta, conservando le altre. `id` è `g` e il numero di `ultimo` più uno.
+
+**Quale griglia usare**, quando prepari i feedback o carichi le proposte e la verifica non ha ancora `griglia`:
+
+1. quella che il docente indica;
+2. quella del quiz in «Bozze dei quiz», se è personalizzata;
+3. quella delle sue griglie il cui `usaPer` corrisponde alla verifica (tipo di quiz, titolo, argomento, classe, domande): se ne corrispondono due, o la corrispondenza è dubbia, chiedi;
+4. la `predefinita`; se ci sono griglie sue ma nessuna corrisponde e nessuna è predefinita, chiedi quale;
+5. la proposta della pagina, **solo per le verifiche di programmazione**. Se nella verifica non c'è codice e il docente non ha una griglia, proponigliene una: le competenze del plugin non vanno bene.
+
+Per usarne una del docente **assegna tu le domande**, leggendo le tracce e il campo `quando`, e scrivi la copia nel campo `griglia` della verifica: `{nome, livelli, righe: [{area, tipo, descrittori, pos: ["T1", …]}], origine: "docente"}`, con `livelli: null` se sono i cinque del plugin (scrivilo sempre: un `update` unisce e lascerebbe quelli di prima). Le `pos` sono i campi `breve` delle domande, o `D1`, `D2`… se la domanda non ha una posizione. Ogni domanda con punti sta in una competenza sola; una competenza senza domande non compare. Nella consegna di' quale griglia hai usato e perché, e quali assegnazioni sono dubbie: il docente le cambia dal menù. Cambiare una griglia in «Personalizza» non cambia le verifiche che ne hanno già una copia.
 
 Per gli studenti PDP la griglia è quella della copia: esercizi tolti barrati, massimo della riga e totale ridotti, «Non valutata» per una competenza con tutti gli esercizi tolti. Il voto è punti / massimo ridotto × 10.
 

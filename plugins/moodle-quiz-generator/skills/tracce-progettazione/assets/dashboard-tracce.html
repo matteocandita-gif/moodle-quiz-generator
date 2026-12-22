@@ -136,6 +136,7 @@ pre.codice{background:var(--code);border:1px solid var(--line);border-radius:7px
 .griglia tr.gr-desc td{padding-top:0}
 .gr-livelli{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px;padding:6px 0 4px}
 .gr-livelli textarea{font-size:.8rem}
+.gr-liv{margin:8px 0}.gr-liv>summary{cursor:pointer;margin-bottom:8px}
 .conferma{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--bad);font-size:.9rem}
 .mini{font-size:.8rem}
 @media (max-width:620px){.query-riga{grid-template-columns:24px minmax(0,1fr)}.query-riga select{grid-column:2}}
@@ -227,9 +228,11 @@ pre.codice{background:var(--code);border:1px solid var(--line);border-radius:7px
      macro        la macroarea (prima colonna); righe consecutive con la stessa macro si uniscono
      area         l'area di valutazione (seconda colonna); vuota: la riga occupa le due colonne
      max          i punti della riga; null per una riga di sola descrizione (es. «Query SQL – Descrizione»)
-     descrittori  i cinque descrittori dei livelli, o null (le righe delle singole query hanno solo le fasce)
+     descrittori  un descrittore per livello, o null (le righe delle singole query hanno solo le fasce)
      tipo         una chiave libera, che dice da dove viene la riga (entita, query, aperta, teoria…)
-   Le fasce dei livelli non si salvano: si calcolano dai punti con fasce(max).
+   Le fasce dei livelli non si salvano: si calcolano dai punti con fasce(max, livelli).
+   I livelli sono cinque (LIVELLI), oppure quelli della griglia: livelli: [{nome, fino}], da 2 a 8, dal più basso al più
+   alto. «fino» è la percentuale dei punti a cui arriva il livello; se manca, i livelli sono larghi uguali.
    Il voto è il punteggio diviso il totale, per 10, arrotondato al mezzo voto (o al passo che il docente ha scelto).
 
    Nel browser il modulo è window.Griglia; in Node require("./griglia.js"). Nessuna libreria esterna. */
@@ -356,41 +359,107 @@ pre.codice{background:var(--code);border:1px solid var(--line);border-radius:7px
     return out;
   }
 
-  /* fasce dei cinque livelli in proporzione al massimo: 15 → 0-3, 4-6, 7-9, 10-12, 13-15.
-     Sotto i 5 punti i livelli non stanno in punti interi: mezzi punti (4 → 0-1, 1,5, 2-2,5, 3, 3,5-4). */
-  function fasce(max) {
+  /* i livelli di una griglia (o un elenco di livelli, anche solo nomi), completi: [{nome, fino}], con fino in percentuale. prop: true se le
+     percentuali non le ha scelte il docente e i livelli sono larghi uguali */
+  var MIN_LIVELLI = 2, MAX_LIVELLI = 8;
+  function livelliDi(x) {
+    var L = Array.isArray(x) ? x : x && Array.isArray(x.livelli) ? x.livelli : null;
+    L = (L || []).map(function (l) { return typeof l === "string" ? { nome: l } : l || {}; });
+    if (L.length < MIN_LIVELLI || L.length > MAX_LIVELLI) L = LIVELLI.map(function (n) { return { nome: n }; });
+    var n = L.length, prima = 0;
+    var scelti = !L[0].prop && L.every(function (l, k) { var f = k === n - 1 ? 100 : l.fino, ok = typeof f === "number" && f > prima && (k === n - 1 || f < 100); prima = f; return ok; });
+    return L.map(function (l, k) { var x = { nome: String(l.nome || "Livello " + (k + 1)), fino: k === n - 1 ? 100 : scelti ? l.fino : (k + 1) * 100 / n }; if (!scelti) x.prop = true; return x; });
+  }
+  /* i livelli come si salvano: le percentuali solo se le ha scelte il docente */
+  function livelliDaSalvare(L) { return L.map(function (l) { return l.prop ? { nome: l.nome } : { nome: l.nome, fino: Math.round(l.fino) }; }); }
+  var numV = function (v) { return String(v).replace(".", ","); };
+  /* l'ultimo punteggio di ogni livello. Punti interi; sotto i 5 punti mezzi punti (4 → 1, 1,5, 2,5, 3, 4). Il massimo è sempre dell'ultimo livello.
+     Con le percentuali del docente si arrotonda per difetto: «fino al 69%» di 50 punti è 34, perché 35 è già il 70% */
+  function limiti(max, livelli) {
+    var passo = max < 5 ? 0.5 : 1, L = livelliDi(livelli);
+    return L.map(function (l, k) { return k === L.length - 1 ? max : Math.min((l.prop ? Math.round : Math.floor)(max * l.fino / 100 / passo + 1e-9) * passo, Math.max(0, Math.ceil(max / passo - 1) * passo)); });
+  }
+  /* le fasce di punti dei livelli, in proporzione al massimo: 15 → 0-3, 4-6, 7-9, 10-12, 13-15. Con pochi punti un livello può restare
+     senza punteggi: «—» */
+  function fasce(max, livelli) {
     if (max == null || !(max > 0)) return null;
-    var passo = max < 5 ? 0.5 : 1, arr = function (v) { return Math.round(v / passo) * passo; };
-    var num = function (v) { return String(v).replace(".", ","); };
-    var su = [1, 2, 3, 4, 5].map(function (k) { return arr(max * k / 5); }), out = [], giu = 0;
-    for (var k = 0; k < 5; k++) { var a = giu, b = Math.min(Math.max(su[k], a), max); out.push(a === b ? num(b) : num(a) + "-" + num(b)); giu = b + passo; }
-    return out;
+    var passo = max < 5 ? 0.5 : 1, su = limiti(max, livelli);
+    return su.map(function (b, k) { var a = k ? su[k - 1] + passo : 0; return a > b && b !== max ? "\u2014" : a >= b ? numV(b) : numV(a) + "-" + numV(b); });
   }
 
-  /* il livello (0-4) di un punteggio in una riga da max punti, secondo le fasce */
-  function livello(punti, max) {
+  /* il livello (da 0) di un punteggio in una riga da max punti, secondo le fasce */
+  function livello(punti, max, livelli) {
     if (!(max > 0) || punti == null || isNaN(punti)) return null;
-    var passo = max < 5 ? 0.5 : 1, arr = function (v) { return Math.round(v / passo) * passo; };
-    for (var k = 0; k < 5; k++) if (punti <= arr(max * (k + 1) / 5)) return k;
-    return 4;
+    var L = livelliDi(livelli), su = limiti(max, L);
+    if (punti >= max) return L.length - 1;
+    for (var k = 0; k < su.length; k++) if (L[k].prop ? punti <= su[k] + 1e-9 : punti / max * 100 <= L[k].fino + 1e-9) return k;
+    return su.length - 1;
   }
 
   var copia = function (o) { return JSON.parse(JSON.stringify(o)); };
 
+  var haTesto = function (d) { return Array.isArray(d) && d.some(function (x) { return String(x || "").trim(); }); };
+  /* i descrittori di una riga, uno per livello; quelli predefiniti sono scritti per cinque livelli */
+  function descrittoriDi(r, livelli) {
+    var n = livelliDi(livelli).length, d = haTesto(r.descrittori) ? r.descrittori : n === 5 && DESCRITTORI[r.tipo] || [];
+    return livelliDi(livelli).map(function (_, k) { return String(d[k] || ""); });
+  }
+
   /* righe pulite (senza fasce) da salvare in una verifica: si tengono solo i campi del formato */
-  function daSalvare(righe) {
+  function daSalvare(righe, livelli) {
     return (righe || []).map(function (r) {
-      var d = Array.isArray(r.descrittori) && r.descrittori.some(function (x) { return String(x || "").trim(); })
-        ? [0, 1, 2, 3, 4].map(function (k) { return String(r.descrittori[k] || ""); }) : null;
+      var d = haTesto(r.descrittori) ? livelliDi(livelli).map(function (_, k) { return String(r.descrittori[k] || ""); }) : null;
       return { macro: String(r.macro || ""), area: String(r.area || ""), max: r.max == null || r.max === "" ? null : Number(r.max) || 0, descrittori: d, tipo: String(r.tipo || "") };
     });
   }
 
-  /* la griglia completa: righe con le fasce, totale */
-  function completa(righe) {
-    var out = (righe || []).map(function (r) { var x = copia(r); x.fasce = fasce(x.max); return x; });
+  /* la griglia completa: righe con le fasce, livelli, totale */
+  function completa(righe, livelli) {
+    var L = livelliDi(livelli), out = (righe || []).map(function (r) { var x = copia(r); x.fasce = fasce(x.max, L); return x; });
     var totale = out.reduce(function (s, r) { return s + (Number(r.max) || 0); }, 0);
-    return { righe: out, totale: totale };
+    return { righe: out, totale: totale, livelli: L };
+  }
+
+  /* ------------------------------------------------------------------ cambiare i livelli dalle pagine */
+  /* Cambia i livelli di p = {livelli, righe} (righe con i loro descrittori). atto: "nome", "fino" (percentuale), "togli",
+     "aggiungi" (in cima). Togliendo o aggiungendo un livello i descrittori lo seguono e le percentuali tornano uguali.
+     Dà "" oppure il motivo per cui non si può. */
+  function cambiaLivelli(p, atto, k, valore) {
+    var L = livelliDi(p), scelti = !L[0].prop;
+    var salva = function (con) { L.forEach(function (l) { if (con) delete l.prop; else l.prop = true; }); p.livelli = livelliDaSalvare(L); return ""; };
+    k = Number(k);
+    if (atto === "nome") {
+      if (!String(valore || "").trim()) return "Il livello deve avere un nome.";
+      L[k].nome = String(valore).trim();
+      return salva(scelti);
+    }
+    if (atto === "fino") {
+      var v = Number(String(valore).replace(",", ".")), giu = k ? L[k - 1].fino : 0;
+      var dopo = L.length - 1 - k;                       // i livelli che stanno sopra: a ognuno serve almeno l'1%
+      if (!(Math.round(v) > Math.round(giu) && Math.round(v) <= 100 - dopo)) return "Qui la percentuale va da " + (Math.round(giu) + 1) + " a " + (100 - dopo) + ".";
+      L[k].fino = v;
+      if (Math.round(v) >= Math.round(L[k + 1].fino)) for (var j = 1; j < dopo; j++) L[k + j].fino = v + (100 - v) * j / dopo;   // supera il livello dopo: quelli sopra si ridistribuiscono
+      return salva(true);
+    }
+    if (atto === "togli" && L.length <= MIN_LIVELLI) return "Servono almeno " + MIN_LIVELLI + " livelli.";
+    if (atto === "aggiungi" && L.length >= MAX_LIVELLI) return "I livelli possono essere al massimo " + MAX_LIVELLI + ".";
+    (p.righe || []).forEach(function (r) {
+      if (!haTesto(r.descrittori) && !(L.length === 5 && DESCRITTORI[r.tipo])) return;
+      r.descrittori = descrittoriDi(r, L);
+      if (atto === "togli") r.descrittori.splice(k, 1); else r.descrittori.push("");
+    });
+    if (atto === "togli") L.splice(k, 1); else L.push({ nome: "Livello " + (L.length + 1) });
+    return salva(false);
+  }
+  /* i campi per cambiare i livelli, uguali nelle pagine: data-gl (nome, fino), data-gl-atto (togli, aggiungi), data-gk (quale) */
+  function moduloLivelli(livelli, classi) {
+    var L = livelliDi(livelli), c = classi || {}, campo = ' class="' + (c.campo || "") + '"', bott = ' type="button" class="' + (c.bottone || "") + '"';
+    return '<div class="gl" style="display:grid;gap:6px;max-width:560px">' + L.map(function (l, k) {
+      var ult = k === L.length - 1, n = "del livello " + (k + 1);
+      return '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input' + campo + ' style="flex:1 1 150px;width:auto;min-width:0;text-align:left" id="gl-nome-' + k + '" data-k="gl:nome:' + k + '" data-gl="nome" data-gk="' + k + '" maxlength="40" value="' + escH(l.nome) + '" aria-label="Nome ' + n + '">' +
+        '<span style="white-space:nowrap">fino al <input' + campo + ' style="width:4.6em;min-width:0;display:inline-block" type="number" min="1" max="100" id="gl-fino-' + k + '" data-k="gl:fino:' + k + '" data-gl="fino" data-gk="' + k + '" value="' + Math.round(l.fino) + '"' + (ult ? " disabled" : "") + ' aria-label="Percentuale dei punti ' + n + '"> %</span>' +
+        "<button" + bott + ' data-gl-atto="togli" data-gk="' + k + '"' + (L.length <= MIN_LIVELLI ? " disabled" : "") + ' aria-label="Togli il livello ' + escH(l.nome) + '">Togli</button></div>';
+    }).join("") + "<div><button" + bott + ' data-gl-atto="aggiungi"' + (L.length >= MAX_LIVELLI ? " disabled" : "") + ">Aggiungi un livello</button></div></div>";
   }
 
   /* il voto da un punteggio: punti / totale × 10, al mezzo voto più vicino; passo: un altro arrotondamento, 0 = esatto */
@@ -456,10 +525,10 @@ pre.codice{background:var(--code);border:1px solid var(--line);border-radius:7px
     return out;
   }
   /* la griglia di una verifica dalle sue righe (domande della dashboard) e dalla personalizzazione salvata nel
-     quiz (quiz.griglia.righe: [{area, descrittori, tipo, pos: ["T1", "E2"…]}]). Ogni riga:
+     quiz (quiz.griglia: {righe: [{area, descrittori, tipo, pos: ["T1", "E2"…]}], livelli}). Ogni riga:
      {area, tipo, descrittori, pos, max, maxPdp, tolte}. In più: senzaRiga (posizioni non assegnate). */
   function daDomande(righe, personalizzazione) {
-    var P = posizioni(righe), di = {}, out = [], assegnate = {};
+    var P = posizioni(righe), di = {}, out = [], assegnate = {}, L = livelliDi(personalizzazione);
     P.forEach(function (x) { di[x.pos] = x; });
     var base = personalizzazione && Array.isArray(personalizzazione.righe) && personalizzazione.righe.length
       ? personalizzazione.righe.map(function (r) { return { area: r.area, tipo: r.tipo || "personale", descrittori: r.descrittori, pos: (r.pos || []).filter(function (p) { return di[p]; }) }; })
@@ -467,14 +536,15 @@ pre.codice{background:var(--code);border:1px solid var(--line);border-radius:7px
         .filter(function (r) { return r.pos.length; });
     base.forEach(function (r) {
       r.pos.forEach(function (p) { assegnate[p] = true; });
-      r.descrittori = Array.isArray(r.descrittori) && r.descrittori.some(function (x) { return String(x || "").trim(); }) ? r.descrittori
-        : (DESCRITTORI[r.tipo] || ["", "", "", "", ""]).slice();
+      r.descrittori = descrittoriDi(r, L);
       r.max = r.pos.reduce(function (s, p) { return s + di[p].punti; }, 0);
       r.tolte = r.pos.filter(function (p) { return di[p].pdp; });
       r.maxPdp = r.pos.reduce(function (s, p) { return s + (di[p].pdp ? 0 : di[p].punti); }, 0);
       out.push(r);
     });
-    var g = completa(out);
+    var g = completa(out, L);
+    g.livelliPropri = !!(personalizzazione && Array.isArray(personalizzazione.livelli) && personalizzazione.livelli.length);
+    g.nome = personalizzazione && personalizzazione.nome || "";
     g.totalePdp = out.reduce(function (s, r) { return s + r.maxPdp; }, 0);
     g.tolte = P.filter(function (x) { return x.pdp; }).map(function (x) { return x.pos; });
     g.senzaRiga = P.filter(function (x) { return !assegnate[x.pos]; }).map(function (x) { return x.pos; });
@@ -482,9 +552,10 @@ pre.codice{background:var(--code);border:1px solid var(--line);border-radius:7px
     g.personalizzata = !!(personalizzazione && Array.isArray(personalizzazione.righe) && personalizzazione.righe.length);
     return g;
   }
-  /* la personalizzazione da salvare nel quiz, a partire dalla griglia attuale */
+  /* la personalizzazione da salvare nel quiz, a partire dalla griglia attuale. livelli: null = i cinque predefiniti (si scrive sempre,
+     perché update unisce gli oggetti e non toglierebbe quelli di prima) */
   function personalizzazioneDi(g) {
-    return { righe: g.righe.map(function (r) { return { area: r.area, tipo: r.tipo, descrittori: r.descrittori.slice(), pos: r.pos.slice() }; }) };
+    return { nome: g.nome || null, livelli: g.livelliPropri ? livelliDaSalvare(g.livelli) : null, righe: g.righe.map(function (r) { return { area: r.area, tipo: r.tipo, descrittori: r.descrittori.slice(), pos: r.pos.slice() }; }) };
   }
 
   /* ------------------------------------------------------------------ tabella HTML (commento di Moodle) */
@@ -492,28 +563,28 @@ pre.codice{background:var(--code);border:1px solid var(--line);border-radius:7px
      linea: bordi e sfondi sono ripetuti negli attributi (border, bgcolor) e il livello raggiunto è segnato anche
      nel testo (✔ e grassetto), che resta in ogni caso. opz.pdp: copia PDP (colonne Classe e PDP,
      esercizi tolti barrati); opz.punti: {indice riga → punti dello studente}, per la griglia compilata;
-     opz.passoVoto: l'arrotondamento del voto (come in voto). */
+     opz.passoVoto: l'arrotondamento del voto (come in voto); opz.note: un testo per riga al posto degli esercizi (griglia non ancora usata). */
   function escH(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
   var num = function (v) { return String(Math.round(v * 100) / 100).replace(".", ","); };
   function htmlTabella(g, opz) {
     opz = opz || {};
-    var pdp = !!opz.pdp, punti = opz.punti || null, B = "border:1px solid #888;padding:4px 6px;vertical-align:top;";
+    var L = livelliDi(g), nL = L.length, pdp = !!opz.pdp, punti = opz.punti || null, B = "border:1px solid #888;padding:4px 6px;vertical-align:top;";
     var th = function (t, x) { return '<th bgcolor="#e7e6e6" style="' + B + 'background:#e7e6e6;text-align:center;' + (x || "") + '">' + t + "</th>"; };
     var h = "";
     if (pdp) h += '<p style="margin:0 0 6px 0;"><strong>Riduzione dei contenuti per PDP</strong>: ' + (g.tolte.length ? "tolti " + escH(g.tolte.join(", ")) + " (" + num(g.totale - g.totalePdp) + " punti su " + num(g.totale) + "). Punteggio massimo " + num(g.totalePdp) + "." : "nessun esercizio tolto.") + "</p>";
     h += '<table border="1" cellpadding="4" cellspacing="0" width="100%" style="border-collapse:collapse;font-size:12px;width:100%;"><thead><tr>' + th("Competenza", "width:16%;") +
-      LIVELLI.map(function (l) { return th(escH(l)); }).join("") + th(pdp ? "Punti (classe → PDP)" : "Punti", "width:9%;") + "</tr></thead><tbody>";
+      L.map(function (l) { return th(escH(l.nome)); }).join("") + th(pdp ? "Punti (classe → PDP)" : "Punti", "width:9%;") + "</tr></thead><tbody>";
     var totS = 0, totM = 0;
     g.righe.forEach(function (r, i) {
       if (!r.pos || !r.pos.length) return;   // competenza senza esercizi: non è nella griglia
-      var max = pdp ? r.maxPdp : r.max, f = fasce(max), p = punti ? punti[i] : null, lv = p != null && max > 0 ? livello(p, max) : null;
+      var max = pdp ? r.maxPdp : r.max, f = fasce(max, L), p = punti ? punti[i] : null, lv = p != null && max > 0 ? livello(p, max, L) : null;
       totM += max; if (p != null) totS += p;
       var es = r.pos.map(function (x) { return r.tolte.indexOf(x) >= 0 && pdp ? "<s>" + escH(x) + "</s>" : escH(x); }).join(", ");
-      h += '<tr><td style="' + B + '"><strong>' + escH(r.area) + '</strong><br><span style="font-size:11px;">Esercizi: ' + es + "</span></td>";
+      h += '<tr><td style="' + B + '"><strong>' + escH(r.area) + '</strong>' + (opz.note ? (opz.note[i] ? '<br><span style="font-size:11px;">' + escH(opz.note[i]) + "</span>" : "") : '<br><span style="font-size:11px;">Esercizi: ' + es + "</span>") + "</td>";
       if (!(max > 0)) {
-        h += '<td colspan="5" style="' + B + 'color:#666;font-style:italic;">Non valutata: esercizi tolti per riduzione PDP</td>';
+        h += '<td colspan="' + nL + '" style="' + B + 'color:#666;font-style:italic;">Non valutata: esercizi tolti per riduzione PDP</td>';
       } else {
-        for (var k = 0; k < 5; k++) {
+        for (var k = 0; k < nL; k++) {
           var su = lv === k;
           h += '<td' + (su ? ' bgcolor="#cfe2ff"' : "") + ' style="' + B + (su ? "background:#cfe2ff;border:2px solid #1a56db;" : "") + '">' +
             (su ? "<strong>\u2714 " + escH(r.descrittori[k]) + "</strong>" : escH(r.descrittori[k])) +
@@ -524,12 +595,13 @@ pre.codice{background:var(--code);border:1px solid var(--line);border-radius:7px
       h += '<td style="' + B + 'text-align:center;vertical-align:middle;">' + cellaP + "</td></tr>";
     });
     var votoS = punti ? voto(totS, totM, opz.passoVoto) : null;
-    h += '</tbody><tfoot><tr><td colspan="6" style="' + B + 'text-align:right;"><strong>Totale</strong>' + (votoS != null ? " — voto <strong>" + num(votoS) + "</strong>" : "") +
+    h += '</tbody><tfoot><tr><td colspan="' + (nL + 1) + '" style="' + B + 'text-align:right;"><strong>Totale</strong>' + (votoS != null ? " — voto <strong>" + num(votoS) + "</strong>" : "") +
       '</td><td style="' + B + 'text-align:center;"><strong>' + (punti ? num(totS) + " / " : "") + num(totM) + "</strong></td></tr></tfoot></table>";
     return h;
   }
 
   return { LIVELLI: LIVELLI, DESCRITTORI: DESCRITTORI, distribuisci: distribuisci, fasce: fasce, livello: livello,
+    livelliDi: livelliDi, descrittoriDi: descrittoriDi, cambiaLivelli: cambiaLivelli, moduloLivelli: moduloLivelli,
     daSalvare: daSalvare, completa: completa, voto: voto, controlla: controlla,
     COMPETENZE: COMPETENZE, COMPETENZA_TIPOLOGIA: COMPETENZA_TIPOLOGIA, competenzaDi: competenzaDi, posizioni: posizioni,
     daDomande: daDomande, personalizzazioneDi: personalizzazioneDi, htmlTabella: htmlTabella };
@@ -623,7 +695,7 @@ pre.codice{background:var(--code);border:1px solid var(--line);border-radius:7px
      che lo include prima di questo file; require in Node). */
   var G = (typeof module === "object" && module.exports && typeof require === "function") ? require("./griglia.js")
     : (typeof self !== "undefined" ? self : this).Griglia;
-  var LIVELLI = G.LIVELLI, DESCRITTORI = G.DESCRITTORI, distribuisci = G.distribuisci, fasce = G.fasce;
+  var DESCRITTORI = G.DESCRITTORI, distribuisci = G.distribuisci;
   /* pesi predefiniti; «aperta» è la domanda aperta di teoria, che di norma non c'è (0).
      I 10 punti della documentazione seguono ciò che la traccia chiede (references/griglia.md):
      documentazione sola 10; documentazione e definizione SQL 5 e 5; solo definizione SQL 10 a lei;
@@ -668,9 +740,10 @@ pre.codice{background:var(--code);border:1px solid var(--line);border-radius:7px
   }
   var personalizzata = function (t) { return !!(t.griglia && Array.isArray(t.griglia.righe) && t.griglia.righe.length); };
   /* la griglia della traccia: le righe salvate in griglia.righe se ci sono, altrimenti quelle dei pesi.
-     {righe: [{macro, area, max, descrittori, fasce, tipo}], totale, pesi, personalizzata} */
+     {righe: [{macro, area, max, descrittori, fasce, tipo}], livelli, totale, pesi, personalizzata}. I livelli propri
+     (griglia.livelli) valgono solo con le righe personalizzate: i descrittori predefiniti sono scritti per cinque livelli. */
   function griglia(t) {
-    var g = G.completa(personalizzata(t) ? t.griglia.righe : righePredefinite(t));
+    var g = personalizzata(t) ? G.completa(t.griglia.righe, t.griglia.livelli) : G.completa(righePredefinite(t));
     g.pesi = pesi(t); g.personalizzata = personalizzata(t);
     return g;
   }
@@ -750,7 +823,8 @@ pre.codice{background:var(--code);border:1px solid var(--line);border-radius:7px
   var SEZ_ORIZZONTALE = '<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720" w:header="360" w:footer="360" w:gutter="0"/></w:sectPr>';
 
   function tabellaGriglia(g) {
-    var larg = [1300, 1500, 2400, 2400, 2400, 2400, 2400, 1000], tot = larg.reduce(function (a, b) { return a + b; }, 0);
+    var L = g.livelli, nL = L.length, ult = nL + 2, largL = Math.floor(12000 / nL);
+    var larg = [1300, 1500].concat(L.map(function (_, k) { return k ? largL : 12000 - largL * (nL - 1); }), 1000), tot = larg.reduce(function (a, b) { return a + b; }, 0);
     var bordo = '<w:tblBorders>' + ["top", "left", "bottom", "right", "insideH", "insideV"].map(function (b) { return "<w:" + b + ' w:val="single" w:sz="4" w:space="0" w:color="000000"/>'; }).join("") + "</w:tblBorders>";
     var cella = function (contenuto, opz) {
       opz = opz || {};
@@ -764,11 +838,11 @@ pre.codice{background:var(--code);border:1px solid var(--line);border-radius:7px
     righe.push("<w:tr><w:trPr><w:tblHeader/></w:trPr>" +
       cella(piccolo("Macroarea", { b: true, centro: true }), { w: larg[0], vm: "inizio", sfondo: "E7E6E6", va: "center" }) +
       cella(piccolo("Area di valutazione", { b: true, centro: true }), { w: larg[1], vm: "inizio", sfondo: "E7E6E6", va: "center" }) +
-      cella(piccolo("Livello (descrizione e punteggio)", { b: true, centro: true }), { w: larg[2] * 5, span: 5, sfondo: "E7E6E6" }) +
-      cella(piccolo("Punteggio assegnato", { b: true, centro: true }), { w: larg[7], vm: "inizio", sfondo: "E7E6E6", va: "center" }) + "</w:tr>");
+      cella(piccolo("Livello (descrizione e punteggio)", { b: true, centro: true }), { w: 12000, span: nL, sfondo: "E7E6E6" }) +
+      cella(piccolo("Punteggio assegnato", { b: true, centro: true }), { w: larg[ult], vm: "inizio", sfondo: "E7E6E6", va: "center" }) + "</w:tr>");
     righe.push("<w:tr><w:trPr><w:tblHeader/></w:trPr>" + cella("", { w: larg[0], vm: "segue", sfondo: "E7E6E6" }) + cella("", { w: larg[1], vm: "segue", sfondo: "E7E6E6" }) +
-      LIVELLI.map(function (l, i) { return cella(piccolo(l, { b: true, centro: true }), { w: larg[2 + i], sfondo: "E7E6E6" }); }).join("") +
-      cella("", { w: larg[7], vm: "segue", sfondo: "E7E6E6" }) + "</w:tr>");
+      L.map(function (l, i) { return cella(piccolo(l.nome, { b: true, centro: true }), { w: larg[2 + i], sfondo: "E7E6E6" }); }).join("") +
+      cella("", { w: larg[ult], vm: "segue", sfondo: "E7E6E6" }) + "</w:tr>");
     var prima = {};
     g.righe.forEach(function (r) {
       var nuova = !prima[r.macro]; prima[r.macro] = true;
@@ -777,17 +851,17 @@ pre.codice{background:var(--code);border:1px solid var(--line);border-radius:7px
       if (!r.area) celleNome = cella(piccolo(r.macro, { b: true, centro: true, size: 18 }), { w: larg[0] + larg[1], span: 2, va: "center" });
       else celleNome = cella(nuova ? piccolo(r.macro, { b: true, centro: true, size: 18 }) : "", { w: larg[0], vm: gruppo > 1 ? (nuova ? "inizio" : "segue") : null, va: "center" }) +
         cella(piccolo(r.area + (r.max ? " (" + r.max + ")" : ""), { b: true }), { w: larg[1], va: "center" });
-      var livelli = [0, 1, 2, 3, 4].map(function (k) {
+      var livelli = L.map(function (_, k) {
         var c = "";
-        if (r.descrittori) c += piccolo(r.descrittori[k]);
+        if (r.descrittori) c += piccolo(r.descrittori[k] || "");
         if (r.fasce) c += piccolo(r.fasce[k], { b: true, destra: true });
         return cella(c, { w: larg[2 + k], va: r.descrittori ? "top" : "center" });
       }).join("");
-      var punteggio = cella(r.max ? piccolo("/ " + r.max, { destra: true }) : "", { w: larg[7], va: "bottom" });
+      var punteggio = cella(r.max ? piccolo("/ " + r.max, { destra: true }) : "", { w: larg[ult], va: "bottom" });
       righe.push("<w:tr><w:trPr><w:cantSplit/></w:trPr>" + celleNome + livelli + punteggio + "</w:tr>");
     });
-    righe.push("<w:tr>" + cella(piccolo("Totale", { b: true, size: 18 }), { w: tot - larg[7], span: 7, va: "center" }) +
-      cella(piccolo("/ " + g.totale, { b: true, destra: true, size: 18 }), { w: larg[7] }) + "</w:tr>");
+    righe.push("<w:tr>" + cella(piccolo("Totale", { b: true, size: 18 }), { w: tot - larg[ult], span: ult, va: "center" }) +
+      cella(piccolo("/ " + g.totale, { b: true, destra: true, size: 18 }), { w: larg[ult] }) + "</w:tr>");
     return '<w:tbl><w:tblPr><w:tblW w:w="' + tot + '" w:type="dxa"/>' + bordo +
       '<w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="57" w:type="dxa"/><w:right w:w="57" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>' +
       larg.map(function (x) { return '<w:gridCol w:w="' + x + '"/>'; }).join("") + "</w:tblGrid>" + righe.join("") + "</w:tbl>";
@@ -1124,7 +1198,7 @@ pre.codice{background:var(--code);border:1px solid var(--line);border-radius:7px
     return { errori: err, avvisi: avv };
   }
 
-  return { PRESENTARE: PRESENTARE, frasePredefinita: frasePredefinita, vociPresentare: vociPresentare, richieste: richieste, html: html, docx: docx, docxSoluzione: docxSoluzione, htmlSoluzione: htmlSoluzione, htmlSoluzioneMoodle: htmlSoluzioneMoodle, fileDocx: fileDocx, griglia: griglia, righePredefinite: righePredefinite, fasce: fasce, distribuisci: distribuisci, nomeFile: nomeFile, controlla: controlla, pezzi: pezzi };
+  return { PRESENTARE: PRESENTARE, frasePredefinita: frasePredefinita, vociPresentare: vociPresentare, richieste: richieste, html: html, docx: docx, docxSoluzione: docxSoluzione, htmlSoluzione: htmlSoluzione, htmlSoluzioneMoodle: htmlSoluzioneMoodle, fileDocx: fileDocx, griglia: griglia, righePredefinite: righePredefinite, fasce: G.fasce, distribuisci: distribuisci, nomeFile: nomeFile, controlla: controlla, pezzi: pezzi };
 });
 
 /* ------------------------------------------------------------------ uso da riga di comando */
@@ -1155,7 +1229,7 @@ if (typeof require !== "undefined" && typeof module !== "undefined" && require.m
 <script>
 (function(){
 "use strict";
-var VERSIONE_PAGINA="1.4.0";
+var VERSIONE_PAGINA="1.5.0";
 var CONNETTORE="Claude Code Remote";
 var $=function(s){return document.querySelector(s);};
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});};
@@ -1444,7 +1518,7 @@ function grigliaHTML(t,tt,g){
     if(php)RIGHE.push(["php","Pagina PHP"]);
     RIGHE.push(["aperta","Domanda aperta (0 = nessuna)"]);
     var pers=!!(b.griglia&&b.griglia.pesi);
-    h+='<section class="sezione"><h2>Griglia di valutazione</h2><p class="sub">'+(pers?"Pesi personalizzati per questa verifica.":"Pesi predefiniti.")+" Il voto è il punteggio diviso 10, arrotondato al mezzo voto. Per cambiare nomi, descrittori o aggiungere righe: «Personalizza le righe».</p>"+
+    h+='<section class="sezione"><h2>Griglia di valutazione</h2><p class="sub">'+(pers?"Pesi personalizzati per questa verifica.":"Pesi predefiniti.")+" Il voto è il punteggio diviso 10, arrotondato al mezzo voto. Per cambiare nomi, descrittori, livelli o aggiungere righe: «Personalizza le righe».</p>"+
       '<div class="griglia"><table><thead><tr><th>Area</th><th class="num">Punti</th><th>Fasce dei livelli</th></tr></thead><tbody>'+
       RIGHE.map(function(r){var righeG=g.righe.filter(function(x){return x.tipo===r[0]||(r[0]==="vincoli"&&x.tipo==="vincoliIsa");});
         var fasce=r[0]==="query"?righeG.map(function(x){return x.area+": "+x.max;}).join(" · "):(righeG[0]&&righeG[0].fasce?righeG[0].fasce.join(" | "):"");
@@ -1453,17 +1527,18 @@ function grigliaHTML(t,tt,g){
     return h;
   }
   var R=b.griglia.righe;
-  h+='<section class="sezione"><h2>Griglia di valutazione</h2><p class="sub">Righe personalizzate per questa verifica: nomi, punti e descrittori si cambiano qui e restano salvati nella traccia. Una riga senza punti è di sola descrizione (come «Query SQL – Descrizione»). Righe consecutive con la stessa macroarea si uniscono nel Word. Il voto è il punteggio diviso '+(g.totale||100)+", per 10.</p>"+
+  h+='<section class="sezione"><h2>Griglia di valutazione</h2><p class="sub">Righe personalizzate per questa verifica: nomi, punti, descrittori e livelli (anche più o meno di cinque) si cambiano qui e restano salvati nella traccia. Una riga senza punti è di sola descrizione (come «Query SQL – Descrizione»). Righe consecutive con la stessa macroarea si uniscono nel Word. Il voto è il punteggio diviso '+(g.totale||100)+", per 10.</p>"+
     '<div class="griglia"><table><thead><tr><th>Macroarea</th><th>Area</th><th class="num">Punti</th><th>Fasce</th><th></th></tr></thead><tbody>'+
-    R.map(function(r,i){var f=GR.fasce(r.max);
+    R.map(function(r,i){var f=GR.fasce(r.max,g.livelli);
       return'<tr><td><input class="ctl gr-nome" id="gr-'+i+'-macro" data-gr="'+i+'" data-gc="macro" value="'+esc(r.macro)+'" aria-label="Macroarea della riga '+(i+1)+'"></td>'+
         '<td><input class="ctl gr-nome" id="gr-'+i+'-area" data-gr="'+i+'" data-gc="area" value="'+esc(r.area)+'" placeholder="(nessuna)" aria-label="Area della riga '+(i+1)+'"></td>'+
         '<td class="num"><input class="ctl" type="number" min="0" max="100" id="gr-'+i+'-max" data-gr="'+i+'" data-gc="max" value="'+esc(r.max==null?"":r.max)+'" placeholder="—" aria-label="Punti della riga '+(i+1)+'"></td>'+
         '<td class="mini muted">'+esc(f?f.join(" | "):"")+'</td>'+
         '<td class="gr-az"><button class="btn piccolo" data-act="gr-su" data-i="'+i+'" aria-label="Sposta su la riga '+(i+1)+'"'+(i?"":" disabled")+'>↑</button><button class="btn piccolo" data-act="gr-giu" data-i="'+i+'" aria-label="Sposta giù la riga '+(i+1)+'"'+(i<R.length-1?"":" disabled")+'>↓</button><button class="btn piccolo" data-act="gr-elimina" data-i="'+i+'" aria-label="Elimina la riga '+(i+1)+'">✕</button></td></tr>'+
         '<tr class="gr-desc"><td colspan="5"><details data-grd="'+i+'"'+(S.grAperti[i]?" open":"")+'><summary class="mini">Descrittori dei livelli'+(r.descrittori&&r.descrittori.some(function(x){return String(x||"").trim();})?"":" (nessuno)")+'</summary><div class="gr-livelli">'+
-        GR.LIVELLI.map(function(l,k){return'<label class="campo"><span class="mini">'+esc(l)+'</span><textarea class="ctl" rows="3" id="gr-'+i+'-d'+k+'" data-gr="'+i+'" data-gd="'+k+'">'+esc((r.descrittori&&r.descrittori[k])||"")+"</textarea></label>";}).join("")+
+        g.livelli.map(function(l,k){return'<label class="campo"><span class="mini">'+esc(l.nome)+'</span><textarea class="ctl" rows="3" id="gr-'+i+'-d'+k+'" data-gr="'+i+'" data-gd="'+k+'">'+esc((r.descrittori&&r.descrittori[k])||"")+"</textarea></label>";}).join("")+
         "</div></details></td></tr>";}).join("")+tot(2,2)+
+    '<details class="gr-liv" data-grd="livelli"'+(S.grAperti.livelli?" open":"")+'><summary class="mini">Livelli della griglia ('+g.livelli.length+")</summary>"+GR.moduloLivelli(b.griglia,{campo:"ctl",bottone:"btn piccolo"})+"</details>"+
     '<div class="riga"><button class="btn piccolo" data-act="gr-aggiungi">Aggiungi una riga</button><button class="btn piccolo" data-act="gr-pesi">Torna alla griglia dai pesi</button>'+salvaB+"</div></section>";
   return h;
 }
@@ -1570,7 +1645,7 @@ document.addEventListener("click",function(e){
     case"pesi-default":S.bozza.griglia={pesi:null};segnaSporca();render();return;
     case"gr-personalizza":{var gb=S.bozza;gb.griglia=Object.assign({},gb.griglia||{},{righe:GR.daSalvare(U.righePredefinite(completa(t)))});S.grAperti={};segnaSporca();render();return;}
     case"gr-pesi":{var gp=S.bozza;gp.griglia={pesi:(gp.griglia&&gp.griglia.pesi)||null};S.grAperti={};segnaSporca();render();return;}
-    case"gr-aggiungi":{var ra=S.bozza.griglia.righe;ra.push({macro:"Nuova area",area:"",max:0,descrittori:["","","","",""],tipo:"personale"});S.grAperti[ra.length-1]=true;segnaSporca();render();return;}
+    case"gr-aggiungi":{var ra=S.bozza.griglia.righe;ra.push({macro:"Nuova area",area:"",max:0,descrittori:GR.livelliDi(S.bozza.griglia).map(function(){return"";}),tipo:"personale"});S.grAperti[ra.length-1]=true;segnaSporca();render();return;}
     case"gr-elimina":case"gr-su":case"gr-giu":{var rr=S.bozza.griglia.righe,gi=Number(a.dataset.i),gj=a.dataset.act==="gr-su"?gi-1:gi+1;
       if(a.dataset.act==="gr-elimina")rr.splice(gi,1);else if(gj>=0&&gj<rr.length){var tmp=rr[gi];rr[gi]=rr[gj];rr[gj]=tmp;}
       S.grAperti={};segnaSporca();render();return;}
@@ -1581,12 +1656,27 @@ document.addEventListener("click",function(e){
     case"elimina":S.db.doc("tracce/"+t.id).delete().then(function(){toast("Traccia eliminata.");}).catch(errore);S.sporca=false;S.confermaElimina=false;elenco();return;
   }
 });
+/* i livelli della griglia (griglia.js, moduloLivelli): mentre si scrive si applica ciò che è valido, all'uscita dal campo si dice che cosa non va */
+function cambiaLivello(el,fine){
+  var gr=S.bozza&&S.bozza.griglia;if(!gr||!Array.isArray(gr.righe))return;
+  var no=GR.cambiaLivelli(gr,el.dataset.gl,el.dataset.gk,el.value);
+  if(no){if(fine){toast(no,6000);render();}return;}
+  if(fine)return;
+  if(el.dataset.gl==="fino")GR.livelliDi(gr).forEach(function(l,k){var x=document.getElementById("gl-fino-"+k);if(x&&x!==el)x.value=Math.round(l.fino);});
+  if(!S.sporca){S.sporca=true;var id=el.id,scritto=el.value;render();var f=document.getElementById(id);if(f){f.focus();f.value=scritto;}}
+}
+document.addEventListener("click",function(e){
+  var a=e.target.closest("[data-gl-atto]");if(!a||!S.bozza||!S.bozza.griglia)return;
+  var no=GR.cambiaLivelli(S.bozza.griglia,a.dataset.glAtto,a.dataset.gk);if(no)return toast(no,6000);
+  S.grAperti={livelli:true};S.sporca=true;render();
+});
+document.addEventListener("change",function(e){if(e.target.dataset.gl)cambiaLivello(e.target,true);});
 function salvaBozza(){
   var t=traccia();if(!t)return;var b=S.bozza,prima=S.bozzaPrima||{},ora=bozzaDi(t),J=JSON.stringify;
   b.testo.query=b.testo.query||[];
   for(var k=b.testo.query.length-1;k>=0;k--)if(!String(b.testo.query[k].testo||"").trim())togliQuery(k);
   if(b.testo.php&&!String(b.testo.php.testo||"").trim())b.testo.php=null;
-  if(b.griglia&&Array.isArray(b.griglia.righe))b.griglia.righe=GR.daSalvare(b.griglia.righe);
+  if(b.griglia&&Array.isArray(b.griglia.righe))b.griglia.righe=GR.daSalvare(b.griglia.righe,b.griglia);
   /* si scrivono solo le parti cambiate qui: quelle che nel frattempo ha cambiato Claude restano le sue */
   var NOMI={titolo:"il titolo",testo:"il testo",pdp:"le riduzioni PDP",griglia:"la griglia"},patch={},doppie=[];
   Object.keys(NOMI).forEach(function(f){
@@ -1623,6 +1713,7 @@ document.addEventListener("input",function(e){
   else if(el.dataset.pt){x.presentare=x.presentare||{};var pt=Object.assign({},x.presentare.testi||{});if(el.value.trim())pt[el.dataset.pt]=el.value;else delete pt[el.dataset.pt];
     if(Object.keys(pt).length)x.presentare.testi=pt;else delete x.presentare.testi;}
   else if(el.dataset.rid){b.pdp=b.pdp||{riduzioni:{}};b.pdp.riduzioni=b.pdp.riduzioni||{};if(el.value.trim())b.pdp.riduzioni[el.dataset.rid]=el.value;else delete b.pdp.riduzioni[el.dataset.rid];}
+  else if(el.dataset.gl){cambiaLivello(el,false);return;}
   else if(el.dataset.gr!=null){var gr=b.griglia.righe[Number(el.dataset.gr)];if(!gr)return;
     if(el.dataset.gd!=null){gr.descrittori=gr.descrittori||["","","","",""];gr.descrittori[Number(el.dataset.gd)]=el.value;}
     else if(el.dataset.gc==="max")gr.max=el.value===""?null:Math.max(0,Number(el.value)||0);

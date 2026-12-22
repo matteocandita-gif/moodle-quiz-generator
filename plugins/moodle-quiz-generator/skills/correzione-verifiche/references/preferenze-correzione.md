@@ -69,7 +69,7 @@ Se una verifica già corretta riceve studenti nuovi, il metro è quello salvato.
 
 ## La prima volta
 
-Alla prima correzione proponi **una volta sola**, nello stesso messaggio del piano, le regole che un docente cambia più spesso: **K01, K12** (solo se c'è codice), **C02, C08**. Per ognuna la regola predefinita in una frase, poi «Vanno bene così o vuoi cambiarne qualcuna? Puoi farlo in qualunque altro momento, in Personalizza». Salta quelle già tra le voci o in `chieste`. Se risponde, salva le voci cambiate e metti in `chieste` tutte quelle proposte, con la data; se non risponde vai avanti senza scrivere niente.
+Alla prima correzione proponi **una volta sola**, nello stesso messaggio del piano, le regole che un docente cambia più spesso: **K01, K12** (solo se c'è codice), **C02, C08**. Per ognuna la regola predefinita in una frase, poi «Vanno bene così o vuoi cambiarne qualcuna? Puoi farlo in qualunque altro momento, in Personalizza». Se nelle sue verifiche non c'è codice e non ha una griglia sua, proponi anche di prepararne una (`feedback.md`, «Le griglie del docente»). Salta quelle già tra le voci o in `chieste`. Se risponde, salva le voci cambiate e metti in `chieste` tutte quelle proposte, con la data; se non risponde vai avanti senza scrivere niente.
 
 ## Le regole e i loro codici
 
@@ -89,7 +89,7 @@ I codici non si riusano. Dove c'è «chat» la regola non ha una scheda in «Per
 | K11 | HTML: `lang="it"` non richiesto | `criteri.md` | | chat |
 | K12 | formattazione: 2 punti su 15, solo se il resto arriva all'80%, mai sotto | `criteri.md` | `{"punti": 2, "su": 15, "soglia": 80}`; `{"punti": 0}` se non la valuta | sì |
 | K13 | esercizi a passi: solo la parte nuova, un errore una volta sola | `criteri.md` | | chat |
-| K14 | competenze della griglia | `feedback.md` | campo `griglia` della verifica | chat |
+| K14 | griglia per competenze del plugin, con cinque livelli | `feedback.md`, «Le griglie del docente» | documento a parte, `impostazioni/griglie` | sì, «Le tue griglie di valutazione» |
 | K15 | controllo delle somiglianze dopo ogni correzione | `somiglianze.md` | `{"somiglianze": true}` | sì |
 | K16 | studenti PDP: la sintassi pesa la metà | `criteri.md` | `{"pdp": 50}` (percentuale rispetto agli altri) | sì |
 | N02 | recuperi: sintassi sommata e a scaglioni | `criteri.md` | `{"recupero": "scaglioni"}` o `"altre"` | sì |

@@ -185,6 +185,7 @@ CONTROLLI = [
     ("Copia PDP e domanda delle note", skill.controllo_pdp),
     ("Correzione di una verifica, su una classe inventata", skill.controllo_correzione),
     ("Diagrammi E/R, documentazione e schema relazionale", skill.controllo_diagrammi),
+    ("Griglia di valutazione con livelli diversi da cinque", skill.controllo_griglia),
     ("Tracce di progettazione (Word, PDP, HTML, griglia)", skill.controllo_tracce),
     ("Backup delle mappe dei prerequisiti", skill.controllo_mappe),
     ("Database didattici rigenerati uguali al catalogo", skill.controllo_database),

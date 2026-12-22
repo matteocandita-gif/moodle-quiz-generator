@@ -5,9 +5,11 @@
      macro        la macroarea (prima colonna); righe consecutive con la stessa macro si uniscono
      area         l'area di valutazione (seconda colonna); vuota: la riga occupa le due colonne
      max          i punti della riga; null per una riga di sola descrizione (es. «Query SQL – Descrizione»)
-     descrittori  i cinque descrittori dei livelli, o null (le righe delle singole query hanno solo le fasce)
+     descrittori  un descrittore per livello, o null (le righe delle singole query hanno solo le fasce)
      tipo         una chiave libera, che dice da dove viene la riga (entita, query, aperta, teoria…)
-   Le fasce dei livelli non si salvano: si calcolano dai punti con fasce(max).
+   Le fasce dei livelli non si salvano: si calcolano dai punti con fasce(max, livelli).
+   I livelli sono cinque (LIVELLI), oppure quelli della griglia: livelli: [{nome, fino}], da 2 a 8, dal più basso al più
+   alto. «fino» è la percentuale dei punti a cui arriva il livello; se manca, i livelli sono larghi uguali.
    Il voto è il punteggio diviso il totale, per 10, arrotondato al mezzo voto (o al passo che il docente ha scelto).
 
    Nel browser il modulo è window.Griglia; in Node require("./griglia.js"). Nessuna libreria esterna. */
@@ -134,41 +136,107 @@
     return out;
   }
 
-  /* fasce dei cinque livelli in proporzione al massimo: 15 → 0-3, 4-6, 7-9, 10-12, 13-15.
-     Sotto i 5 punti i livelli non stanno in punti interi: mezzi punti (4 → 0-1, 1,5, 2-2,5, 3, 3,5-4). */
-  function fasce(max) {
+  /* i livelli di una griglia (o un elenco di livelli, anche solo nomi), completi: [{nome, fino}], con fino in percentuale. prop: true se le
+     percentuali non le ha scelte il docente e i livelli sono larghi uguali */
+  var MIN_LIVELLI = 2, MAX_LIVELLI = 8;
+  function livelliDi(x) {
+    var L = Array.isArray(x) ? x : x && Array.isArray(x.livelli) ? x.livelli : null;
+    L = (L || []).map(function (l) { return typeof l === "string" ? { nome: l } : l || {}; });
+    if (L.length < MIN_LIVELLI || L.length > MAX_LIVELLI) L = LIVELLI.map(function (n) { return { nome: n }; });
+    var n = L.length, prima = 0;
+    var scelti = !L[0].prop && L.every(function (l, k) { var f = k === n - 1 ? 100 : l.fino, ok = typeof f === "number" && f > prima && (k === n - 1 || f < 100); prima = f; return ok; });
+    return L.map(function (l, k) { var x = { nome: String(l.nome || "Livello " + (k + 1)), fino: k === n - 1 ? 100 : scelti ? l.fino : (k + 1) * 100 / n }; if (!scelti) x.prop = true; return x; });
+  }
+  /* i livelli come si salvano: le percentuali solo se le ha scelte il docente */
+  function livelliDaSalvare(L) { return L.map(function (l) { return l.prop ? { nome: l.nome } : { nome: l.nome, fino: Math.round(l.fino) }; }); }
+  var numV = function (v) { return String(v).replace(".", ","); };
+  /* l'ultimo punteggio di ogni livello. Punti interi; sotto i 5 punti mezzi punti (4 → 1, 1,5, 2,5, 3, 4). Il massimo è sempre dell'ultimo livello.
+     Con le percentuali del docente si arrotonda per difetto: «fino al 69%» di 50 punti è 34, perché 35 è già il 70% */
+  function limiti(max, livelli) {
+    var passo = max < 5 ? 0.5 : 1, L = livelliDi(livelli);
+    return L.map(function (l, k) { return k === L.length - 1 ? max : Math.min((l.prop ? Math.round : Math.floor)(max * l.fino / 100 / passo + 1e-9) * passo, Math.max(0, Math.ceil(max / passo - 1) * passo)); });
+  }
+  /* le fasce di punti dei livelli, in proporzione al massimo: 15 → 0-3, 4-6, 7-9, 10-12, 13-15. Con pochi punti un livello può restare
+     senza punteggi: «—» */
+  function fasce(max, livelli) {
     if (max == null || !(max > 0)) return null;
-    var passo = max < 5 ? 0.5 : 1, arr = function (v) { return Math.round(v / passo) * passo; };
-    var num = function (v) { return String(v).replace(".", ","); };
-    var su = [1, 2, 3, 4, 5].map(function (k) { return arr(max * k / 5); }), out = [], giu = 0;
-    for (var k = 0; k < 5; k++) { var a = giu, b = Math.min(Math.max(su[k], a), max); out.push(a === b ? num(b) : num(a) + "-" + num(b)); giu = b + passo; }
-    return out;
+    var passo = max < 5 ? 0.5 : 1, su = limiti(max, livelli);
+    return su.map(function (b, k) { var a = k ? su[k - 1] + passo : 0; return a > b && b !== max ? "\u2014" : a >= b ? numV(b) : numV(a) + "-" + numV(b); });
   }
 
-  /* il livello (0-4) di un punteggio in una riga da max punti, secondo le fasce */
-  function livello(punti, max) {
+  /* il livello (da 0) di un punteggio in una riga da max punti, secondo le fasce */
+  function livello(punti, max, livelli) {
     if (!(max > 0) || punti == null || isNaN(punti)) return null;
-    var passo = max < 5 ? 0.5 : 1, arr = function (v) { return Math.round(v / passo) * passo; };
-    for (var k = 0; k < 5; k++) if (punti <= arr(max * (k + 1) / 5)) return k;
-    return 4;
+    var L = livelliDi(livelli), su = limiti(max, L);
+    if (punti >= max) return L.length - 1;
+    for (var k = 0; k < su.length; k++) if (L[k].prop ? punti <= su[k] + 1e-9 : punti / max * 100 <= L[k].fino + 1e-9) return k;
+    return su.length - 1;
   }
 
   var copia = function (o) { return JSON.parse(JSON.stringify(o)); };
 
+  var haTesto = function (d) { return Array.isArray(d) && d.some(function (x) { return String(x || "").trim(); }); };
+  /* i descrittori di una riga, uno per livello; quelli predefiniti sono scritti per cinque livelli */
+  function descrittoriDi(r, livelli) {
+    var n = livelliDi(livelli).length, d = haTesto(r.descrittori) ? r.descrittori : n === 5 && DESCRITTORI[r.tipo] || [];
+    return livelliDi(livelli).map(function (_, k) { return String(d[k] || ""); });
+  }
+
   /* righe pulite (senza fasce) da salvare in una verifica: si tengono solo i campi del formato */
-  function daSalvare(righe) {
+  function daSalvare(righe, livelli) {
     return (righe || []).map(function (r) {
-      var d = Array.isArray(r.descrittori) && r.descrittori.some(function (x) { return String(x || "").trim(); })
-        ? [0, 1, 2, 3, 4].map(function (k) { return String(r.descrittori[k] || ""); }) : null;
+      var d = haTesto(r.descrittori) ? livelliDi(livelli).map(function (_, k) { return String(r.descrittori[k] || ""); }) : null;
       return { macro: String(r.macro || ""), area: String(r.area || ""), max: r.max == null || r.max === "" ? null : Number(r.max) || 0, descrittori: d, tipo: String(r.tipo || "") };
     });
   }
 
-  /* la griglia completa: righe con le fasce, totale */
-  function completa(righe) {
-    var out = (righe || []).map(function (r) { var x = copia(r); x.fasce = fasce(x.max); return x; });
+  /* la griglia completa: righe con le fasce, livelli, totale */
+  function completa(righe, livelli) {
+    var L = livelliDi(livelli), out = (righe || []).map(function (r) { var x = copia(r); x.fasce = fasce(x.max, L); return x; });
     var totale = out.reduce(function (s, r) { return s + (Number(r.max) || 0); }, 0);
-    return { righe: out, totale: totale };
+    return { righe: out, totale: totale, livelli: L };
+  }
+
+  /* ------------------------------------------------------------------ cambiare i livelli dalle pagine */
+  /* Cambia i livelli di p = {livelli, righe} (righe con i loro descrittori). atto: "nome", "fino" (percentuale), "togli",
+     "aggiungi" (in cima). Togliendo o aggiungendo un livello i descrittori lo seguono e le percentuali tornano uguali.
+     Dà "" oppure il motivo per cui non si può. */
+  function cambiaLivelli(p, atto, k, valore) {
+    var L = livelliDi(p), scelti = !L[0].prop;
+    var salva = function (con) { L.forEach(function (l) { if (con) delete l.prop; else l.prop = true; }); p.livelli = livelliDaSalvare(L); return ""; };
+    k = Number(k);
+    if (atto === "nome") {
+      if (!String(valore || "").trim()) return "Il livello deve avere un nome.";
+      L[k].nome = String(valore).trim();
+      return salva(scelti);
+    }
+    if (atto === "fino") {
+      var v = Number(String(valore).replace(",", ".")), giu = k ? L[k - 1].fino : 0;
+      var dopo = L.length - 1 - k;                       // i livelli che stanno sopra: a ognuno serve almeno l'1%
+      if (!(Math.round(v) > Math.round(giu) && Math.round(v) <= 100 - dopo)) return "Qui la percentuale va da " + (Math.round(giu) + 1) + " a " + (100 - dopo) + ".";
+      L[k].fino = v;
+      if (Math.round(v) >= Math.round(L[k + 1].fino)) for (var j = 1; j < dopo; j++) L[k + j].fino = v + (100 - v) * j / dopo;   // supera il livello dopo: quelli sopra si ridistribuiscono
+      return salva(true);
+    }
+    if (atto === "togli" && L.length <= MIN_LIVELLI) return "Servono almeno " + MIN_LIVELLI + " livelli.";
+    if (atto === "aggiungi" && L.length >= MAX_LIVELLI) return "I livelli possono essere al massimo " + MAX_LIVELLI + ".";
+    (p.righe || []).forEach(function (r) {
+      if (!haTesto(r.descrittori) && !(L.length === 5 && DESCRITTORI[r.tipo])) return;
+      r.descrittori = descrittoriDi(r, L);
+      if (atto === "togli") r.descrittori.splice(k, 1); else r.descrittori.push("");
+    });
+    if (atto === "togli") L.splice(k, 1); else L.push({ nome: "Livello " + (L.length + 1) });
+    return salva(false);
+  }
+  /* i campi per cambiare i livelli, uguali nelle pagine: data-gl (nome, fino), data-gl-atto (togli, aggiungi), data-gk (quale) */
+  function moduloLivelli(livelli, classi) {
+    var L = livelliDi(livelli), c = classi || {}, campo = ' class="' + (c.campo || "") + '"', bott = ' type="button" class="' + (c.bottone || "") + '"';
+    return '<div class="gl" style="display:grid;gap:6px;max-width:560px">' + L.map(function (l, k) {
+      var ult = k === L.length - 1, n = "del livello " + (k + 1);
+      return '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input' + campo + ' style="flex:1 1 150px;width:auto;min-width:0;text-align:left" id="gl-nome-' + k + '" data-k="gl:nome:' + k + '" data-gl="nome" data-gk="' + k + '" maxlength="40" value="' + escH(l.nome) + '" aria-label="Nome ' + n + '">' +
+        '<span style="white-space:nowrap">fino al <input' + campo + ' style="width:4.6em;min-width:0;display:inline-block" type="number" min="1" max="100" id="gl-fino-' + k + '" data-k="gl:fino:' + k + '" data-gl="fino" data-gk="' + k + '" value="' + Math.round(l.fino) + '"' + (ult ? " disabled" : "") + ' aria-label="Percentuale dei punti ' + n + '"> %</span>' +
+        "<button" + bott + ' data-gl-atto="togli" data-gk="' + k + '"' + (L.length <= MIN_LIVELLI ? " disabled" : "") + ' aria-label="Togli il livello ' + escH(l.nome) + '">Togli</button></div>';
+    }).join("") + "<div><button" + bott + ' data-gl-atto="aggiungi"' + (L.length >= MAX_LIVELLI ? " disabled" : "") + ">Aggiungi un livello</button></div></div>";
   }
 
   /* il voto da un punteggio: punti / totale × 10, al mezzo voto più vicino; passo: un altro arrotondamento, 0 = esatto */
@@ -234,10 +302,10 @@
     return out;
   }
   /* la griglia di una verifica dalle sue righe (domande della dashboard) e dalla personalizzazione salvata nel
-     quiz (quiz.griglia.righe: [{area, descrittori, tipo, pos: ["T1", "E2"…]}]). Ogni riga:
+     quiz (quiz.griglia: {righe: [{area, descrittori, tipo, pos: ["T1", "E2"…]}], livelli}). Ogni riga:
      {area, tipo, descrittori, pos, max, maxPdp, tolte}. In più: senzaRiga (posizioni non assegnate). */
   function daDomande(righe, personalizzazione) {
-    var P = posizioni(righe), di = {}, out = [], assegnate = {};
+    var P = posizioni(righe), di = {}, out = [], assegnate = {}, L = livelliDi(personalizzazione);
     P.forEach(function (x) { di[x.pos] = x; });
     var base = personalizzazione && Array.isArray(personalizzazione.righe) && personalizzazione.righe.length
       ? personalizzazione.righe.map(function (r) { return { area: r.area, tipo: r.tipo || "personale", descrittori: r.descrittori, pos: (r.pos || []).filter(function (p) { return di[p]; }) }; })
@@ -245,14 +313,15 @@
         .filter(function (r) { return r.pos.length; });
     base.forEach(function (r) {
       r.pos.forEach(function (p) { assegnate[p] = true; });
-      r.descrittori = Array.isArray(r.descrittori) && r.descrittori.some(function (x) { return String(x || "").trim(); }) ? r.descrittori
-        : (DESCRITTORI[r.tipo] || ["", "", "", "", ""]).slice();
+      r.descrittori = descrittoriDi(r, L);
       r.max = r.pos.reduce(function (s, p) { return s + di[p].punti; }, 0);
       r.tolte = r.pos.filter(function (p) { return di[p].pdp; });
       r.maxPdp = r.pos.reduce(function (s, p) { return s + (di[p].pdp ? 0 : di[p].punti); }, 0);
       out.push(r);
     });
-    var g = completa(out);
+    var g = completa(out, L);
+    g.livelliPropri = !!(personalizzazione && Array.isArray(personalizzazione.livelli) && personalizzazione.livelli.length);
+    g.nome = personalizzazione && personalizzazione.nome || "";
     g.totalePdp = out.reduce(function (s, r) { return s + r.maxPdp; }, 0);
     g.tolte = P.filter(function (x) { return x.pdp; }).map(function (x) { return x.pos; });
     g.senzaRiga = P.filter(function (x) { return !assegnate[x.pos]; }).map(function (x) { return x.pos; });
@@ -260,9 +329,10 @@
     g.personalizzata = !!(personalizzazione && Array.isArray(personalizzazione.righe) && personalizzazione.righe.length);
     return g;
   }
-  /* la personalizzazione da salvare nel quiz, a partire dalla griglia attuale */
+  /* la personalizzazione da salvare nel quiz, a partire dalla griglia attuale. livelli: null = i cinque predefiniti (si scrive sempre,
+     perché update unisce gli oggetti e non toglierebbe quelli di prima) */
   function personalizzazioneDi(g) {
-    return { righe: g.righe.map(function (r) { return { area: r.area, tipo: r.tipo, descrittori: r.descrittori.slice(), pos: r.pos.slice() }; }) };
+    return { nome: g.nome || null, livelli: g.livelliPropri ? livelliDaSalvare(g.livelli) : null, righe: g.righe.map(function (r) { return { area: r.area, tipo: r.tipo, descrittori: r.descrittori.slice(), pos: r.pos.slice() }; }) };
   }
 
   /* ------------------------------------------------------------------ tabella HTML (commento di Moodle) */
@@ -270,28 +340,28 @@
      linea: bordi e sfondi sono ripetuti negli attributi (border, bgcolor) e il livello raggiunto è segnato anche
      nel testo (✔ e grassetto), che resta in ogni caso. opz.pdp: copia PDP (colonne Classe e PDP,
      esercizi tolti barrati); opz.punti: {indice riga → punti dello studente}, per la griglia compilata;
-     opz.passoVoto: l'arrotondamento del voto (come in voto). */
+     opz.passoVoto: l'arrotondamento del voto (come in voto); opz.note: un testo per riga al posto degli esercizi (griglia non ancora usata). */
   function escH(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
   var num = function (v) { return String(Math.round(v * 100) / 100).replace(".", ","); };
   function htmlTabella(g, opz) {
     opz = opz || {};
-    var pdp = !!opz.pdp, punti = opz.punti || null, B = "border:1px solid #888;padding:4px 6px;vertical-align:top;";
+    var L = livelliDi(g), nL = L.length, pdp = !!opz.pdp, punti = opz.punti || null, B = "border:1px solid #888;padding:4px 6px;vertical-align:top;";
     var th = function (t, x) { return '<th bgcolor="#e7e6e6" style="' + B + 'background:#e7e6e6;text-align:center;' + (x || "") + '">' + t + "</th>"; };
     var h = "";
     if (pdp) h += '<p style="margin:0 0 6px 0;"><strong>Riduzione dei contenuti per PDP</strong>: ' + (g.tolte.length ? "tolti " + escH(g.tolte.join(", ")) + " (" + num(g.totale - g.totalePdp) + " punti su " + num(g.totale) + "). Punteggio massimo " + num(g.totalePdp) + "." : "nessun esercizio tolto.") + "</p>";
     h += '<table border="1" cellpadding="4" cellspacing="0" width="100%" style="border-collapse:collapse;font-size:12px;width:100%;"><thead><tr>' + th("Competenza", "width:16%;") +
-      LIVELLI.map(function (l) { return th(escH(l)); }).join("") + th(pdp ? "Punti (classe → PDP)" : "Punti", "width:9%;") + "</tr></thead><tbody>";
+      L.map(function (l) { return th(escH(l.nome)); }).join("") + th(pdp ? "Punti (classe → PDP)" : "Punti", "width:9%;") + "</tr></thead><tbody>";
     var totS = 0, totM = 0;
     g.righe.forEach(function (r, i) {
       if (!r.pos || !r.pos.length) return;   // competenza senza esercizi: non è nella griglia
-      var max = pdp ? r.maxPdp : r.max, f = fasce(max), p = punti ? punti[i] : null, lv = p != null && max > 0 ? livello(p, max) : null;
+      var max = pdp ? r.maxPdp : r.max, f = fasce(max, L), p = punti ? punti[i] : null, lv = p != null && max > 0 ? livello(p, max, L) : null;
       totM += max; if (p != null) totS += p;
       var es = r.pos.map(function (x) { return r.tolte.indexOf(x) >= 0 && pdp ? "<s>" + escH(x) + "</s>" : escH(x); }).join(", ");
-      h += '<tr><td style="' + B + '"><strong>' + escH(r.area) + '</strong><br><span style="font-size:11px;">Esercizi: ' + es + "</span></td>";
+      h += '<tr><td style="' + B + '"><strong>' + escH(r.area) + '</strong>' + (opz.note ? (opz.note[i] ? '<br><span style="font-size:11px;">' + escH(opz.note[i]) + "</span>" : "") : '<br><span style="font-size:11px;">Esercizi: ' + es + "</span>") + "</td>";
       if (!(max > 0)) {
-        h += '<td colspan="5" style="' + B + 'color:#666;font-style:italic;">Non valutata: esercizi tolti per riduzione PDP</td>';
+        h += '<td colspan="' + nL + '" style="' + B + 'color:#666;font-style:italic;">Non valutata: esercizi tolti per riduzione PDP</td>';
       } else {
-        for (var k = 0; k < 5; k++) {
+        for (var k = 0; k < nL; k++) {
           var su = lv === k;
           h += '<td' + (su ? ' bgcolor="#cfe2ff"' : "") + ' style="' + B + (su ? "background:#cfe2ff;border:2px solid #1a56db;" : "") + '">' +
             (su ? "<strong>\u2714 " + escH(r.descrittori[k]) + "</strong>" : escH(r.descrittori[k])) +
@@ -302,12 +372,13 @@
       h += '<td style="' + B + 'text-align:center;vertical-align:middle;">' + cellaP + "</td></tr>";
     });
     var votoS = punti ? voto(totS, totM, opz.passoVoto) : null;
-    h += '</tbody><tfoot><tr><td colspan="6" style="' + B + 'text-align:right;"><strong>Totale</strong>' + (votoS != null ? " — voto <strong>" + num(votoS) + "</strong>" : "") +
+    h += '</tbody><tfoot><tr><td colspan="' + (nL + 1) + '" style="' + B + 'text-align:right;"><strong>Totale</strong>' + (votoS != null ? " — voto <strong>" + num(votoS) + "</strong>" : "") +
       '</td><td style="' + B + 'text-align:center;"><strong>' + (punti ? num(totS) + " / " : "") + num(totM) + "</strong></td></tr></tfoot></table>";
     return h;
   }
 
   return { LIVELLI: LIVELLI, DESCRITTORI: DESCRITTORI, distribuisci: distribuisci, fasce: fasce, livello: livello,
+    livelliDi: livelliDi, descrittoriDi: descrittoriDi, cambiaLivelli: cambiaLivelli, moduloLivelli: moduloLivelli,
     daSalvare: daSalvare, completa: completa, voto: voto, controlla: controlla,
     COMPETENZE: COMPETENZE, COMPETENZA_TIPOLOGIA: COMPETENZA_TIPOLOGIA, competenzaDi: competenzaDi, posizioni: posizioni,
     daDomande: daDomande, personalizzazioneDi: personalizzazioneDi, htmlTabella: htmlTabella };

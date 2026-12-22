@@ -23,6 +23,10 @@ Le **regole fisse** (in fondo) stanno sopra a tutto: non le cambia né una richi
 5. Con una preferenza salvata la pagina adegua o toglie l'avviso corrispondente (colonna «Pagina e script» dell'indice), tranne per V06 e V19. Se resta un avviso su una regola cambiata dal docente, è atteso: non correggere il quiz per farlo sparire, e dillo la prima volta.
 6. V22 va scritta anche nel quiz, nel campo `seb`, quando il valore è diverso da quello del tipo: lo fa la pagina con «Nuovo quiz», lo fai tu se crei il quiz in chat.
 
+## La griglia del docente
+
+Solo per le verifiche con voto, quando scrivi la scaletta. Le griglie di valutazione del docente stanno nell'altra pagina, «Correzione verifiche», in `impostazioni/griglie` (formato in `feedback.md` di `correzione-verifiche`). Se la pagina c'è, leggi il documento (`get`): scegli quella che il docente nomina, poi quella il cui `usaPer` corrisponde a questa verifica (tipo di quiz, argomento, classe), poi la `predefinita`; nel dubbio chiedi, e nell'attività programmata usa la predefinita e scrivilo nelle `note`. Copiala nel campo `griglia` del quiz con le domande assegnate (`{nome, livelli, righe: [{area, tipo, descrittori, pos}]}`; `livelli: null` se sono i cinque del plugin), seguendo il campo `quando` di ogni competenza. Se cambi la scaletta aggiorna le `pos`. Se la pagina o il documento non ci sono, non fare niente: la griglia automatica basta. In una verifica senza programmazione, senza una griglia del docente, scrivi nelle `note` che la griglia automatica è pensata per il codice e proponi di prepararne una sua.
+
 ## La prima volta
 
 Alcune regole sono quelle che un docente cambia più spesso. La prima volta che fa un quiz a cui si applicano, gliele proponiamo **una volta sola**. Con «Nuovo quiz» ci pensa la pagina; se il quiz comincia in chat, tocca a te.

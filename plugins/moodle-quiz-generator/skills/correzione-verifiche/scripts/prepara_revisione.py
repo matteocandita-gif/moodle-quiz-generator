@@ -36,7 +36,7 @@ e stampa i gruppi di voci da passare a db_write_files (strumenti-dashboard.md, �
          documento della verifica. Formato in references/preferenze-correzione.md.
 
 --griglia=FILE  la griglia per competenze della verifica, salvata nella dashboard «Bozze dei quiz»: FILE è il
-         documento del quiz (db_get di quiz/<id>, con il campo «griglia») o la griglia stessa ({"righe": […]}).
+         documento del quiz (db_get di quiz/<id>, con il campo «griglia») o la griglia stessa ({"righe": […], "livelli": […]}).
          Va nel campo «griglia» del documento della verifica, con origine «bozze»: la vista «Feedback» la usa per la
          griglia compilata di ogni studente. Con --unisci il documento della verifica non si riscrive: lo script
          scrive revisione/griglia.json, da applicare con un update di verifiche/ID.
@@ -130,7 +130,7 @@ def main():
                      "senza --griglia la pagina la propone dalle tipologie.")
         griglia = {"righe": [{"area": r.get("area", ""), "tipo": r.get("tipo", "personale"), "descrittori": r.get("descrittori"),
                               "pos": list(r.get("pos") or [])} for r in g["righe"]],
-                   "origine": "bozze", "aggiornata": datetime.date.today().isoformat()}
+                   "nome": g.get("nome") or None, "livelli": g.get("livelli") or None, "origine": "bozze", "aggiornata": datetime.date.today().isoformat()}
     p_metro = os.path.join(lavoro, "metro.json")
     if esistente and os.path.exists(p_metro):
         sys.exit("La verifica è già nella dashboard: il metro si salva lì (update di verifiche/ID, campo «metro») e si rilegge, "

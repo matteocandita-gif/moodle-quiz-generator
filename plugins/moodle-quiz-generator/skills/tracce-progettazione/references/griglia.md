@@ -2,7 +2,7 @@
 
 La griglia va nel Word della verifica (anche nella copia PDP), su una pagina orizzontale. La genera `scripts/uscite_traccia.js` dalla traccia. Livelli, descrittori predefiniti, fasce e voto stanno nel modulo comune `scripts/griglia.js`, lo stesso che usano le pagine del plugin: non duplicarli altrove.
 
-Una griglia è un elenco di **righe**, ognuna con macroarea, area, punti massimi e i cinque descrittori dei livelli (Insufficiente, Base, Sufficiente, Buono, Ottimo). Le fasce dei livelli non si scrivono: si calcolano dai punti. Il voto è il punteggio diviso il totale, per 10, arrotondato al mezzo voto più vicino (con il totale a 100: il punteggio diviso 10).
+Una griglia è un elenco di **righe**, ognuna con macroarea, area, punti massimi e un descrittore per livello. I livelli sono cinque (Insufficiente, Base, Sufficiente, Buono, Ottimo); con le righe personalizzate possono essere altri, da 2 a 8 (sotto, «Personalizzare»). Le fasce dei livelli non si scrivono: si calcolano dai punti. Il voto è il punteggio diviso il totale, per 10, arrotondato al mezzo voto più vicino (con il totale a 100: il punteggio diviso 10).
 
 Le righe vengono da due strade:
 
@@ -45,8 +45,10 @@ Una domanda di teoria (per esempio sul capitolo 3 del libro) sta in fondo alla r
 
 `macro` è la prima colonna (righe consecutive con la stessa macro si uniscono nel Word); con `area` vuota la riga occupa le due colonne. `max` a `null` fa una riga di sola descrizione, come «Query SQL – Descrizione». `descrittori` a `null` lascia solo le fasce, come nelle righe delle singole query. `tipo` dice da dove viene la riga (`entita`, `query`, `aperta`, `personale`…).
 
+- **Livelli diversi**: `griglia.livelli`, `[{"nome": "Iniziale", "fino": 54}, …, {"nome": "Avanzato", "fino": 100}]`, dal più basso al più alto; `fino` è la percentuale dei punti a cui arriva il livello (per difetto: «fino al 69%» di 50 punti è 34) e senza `fino` i livelli sono larghi uguali. Vale solo insieme a `griglia.righe`, e ogni riga deve avere un descrittore per livello, scritto per quei livelli: quelli predefiniti sono pensati per cinque. Dalla dashboard: «Livelli della griglia», sotto le righe. Se il docente ha una griglia sua in «Correzione verifiche» (`impostazioni/griglie`) e la vuole anche qui, prendi da lì i livelli.
+
 - Le righe personalizzate sono una fotografia: se poi cambi il numero di query della traccia, la griglia non si aggiorna da sola e lo script lo segnala. Rivedi la griglia o torna ai pesi.
 
 ## Descrittori
 
-Sono quelli della griglia dell'utente, adattati (ristrutturazioni nell'Ottimo delle entità, ipotesi aggiuntive nella documentazione), più quelli della pagina PHP e della domanda aperta. Stanno in `DESCRITTORI` di `scripts/griglia.js`: per cambiarli per tutte le verifiche si cambia lì; per una sola verifica si personalizzano le righe. Nello stesso modulo ci sono i descrittori delle competenze delle verifiche di programmazione (`teoria`, `lettura`, `debug`, `scrittura`), per le griglie che verranno in «Bozze dei quiz».
+Sono quelli della griglia dell'utente, adattati (ristrutturazioni nell'Ottimo delle entità, ipotesi aggiuntive nella documentazione), più quelli della pagina PHP e della domanda aperta. Stanno in `DESCRITTORI` di `scripts/griglia.js`: per cambiarli per tutte le verifiche si cambia lì; per una sola verifica si personalizzano le righe. Nello stesso modulo ci sono i descrittori delle competenze delle verifiche di programmazione (`teoria`, `lettura`, `debug`, `scrittura`), usati in «Bozze dei quiz» e «Correzione verifiche».

@@ -120,6 +120,8 @@ Ogni docente valuta a modo suo. In «Correzione verifiche», **Personalizza** (l
 
 Se nelle tue verifiche non c'è programmazione, togli la spunta in alto: le regole sul codice spariscono. La prima volta che correggi, Claude ti propone le regole più importanti; se vanno bene non devi fare niente.
 
+**Le tue griglie di valutazione.** Sempre in «Personalizza» puoi creare griglie tue: le competenze, i descrittori e i livelli, da due a otto, con la percentuale a cui arriva ognuno («Base fino al 69%»). Parti da zero o da quella del plugin, oppure allega in chat la griglia che usi già (Word, PDF o una foto) e scrivi «salva questa griglia per le verifiche di …». Puoi averne **una per ogni tipo di verifica**: in «Per quali verifiche» scrivi quando va usata («le verifiche di grammatica», «le verifiche teoriche delle terze») e Claude sceglie quella giusta; quella segnata come **predefinita** vale per tutte le altre. Per rileggerne una intera premi **«Vedi»**, che c'è anche per quella del plugin. Le domande alle competenze le assegna Claude; nella vista «Feedback», riquadro «Griglia della verifica», cambi le assegnazioni o scegli un'altra griglia.
+
 **Il metro della verifica.** Prima di proporre i voti Claude riassume i criteri di quella verifica e ti chiede ciò che manca. I criteri che valgono solo lì («è un recupero», «gli errori nelle date non tolgono punti») restano scritti nel riquadro **Metro della verifica**, nella vista «Per domanda», e contano più delle tue regole generali. Se li cambi dopo le proposte, scrivi in chat «riapplica il metro della verifica».
 
 **Il voto** è arrotondato al mezzo voto, con quello esatto accanto in piccolo.

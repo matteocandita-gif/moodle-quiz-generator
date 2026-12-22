@@ -137,9 +137,34 @@ def percorso_bozze(p):
     return manca + salvataggi_bozze(p)
 
 
+def griglia_bozze(p):
+    """La griglia copiata da Claude, con tre livelli e un nome suo; un livello in più; il ritorno a quella automatica."""
+    manca, Q = [], "quiz/verprova"
+    p.locator("#quizSel").select_option("verprova")
+    p.click("#tab-scaletta")
+    p.wait_for_timeout(200)
+    da_fuori(p, Q, {"griglia": {"nome": "Verifica di lingua", "livelli": [{"nome": "Basso", "fino": 50}, {"nome": "Medio", "fino": 80}, {"nome": "Alto", "fino": 100}],
+                                "righe": [{"area": "Lessico", "tipo": "personale", "descrittori": ["x", "y", "z"], "pos": ["E1"]}]}})
+    p.wait_for_timeout(200)
+    t = p.text_content(".griglia-v")
+    if "«Verifica di lingua»" not in t or "Medio" not in t or "Insufficiente" in t:
+        manca.append("la griglia del docente copiata nel quiz non si vede con i suoi livelli")
+    p.evaluate("document.querySelectorAll('.griglia-v, .griglia-v details').forEach(d => { d.open = true; })")
+    p.click("[data-gl-atto=aggiungi]")
+    p.wait_for_timeout(300)
+    g = nel_db(p, Q)["griglia"]
+    if len(g["livelli"]) != 4 or g["righe"][0]["descrittori"] != ["x", "y", "z", ""] or g["nome"] != "Verifica di lingua":
+        manca.append("aggiungere un livello alla griglia del quiz non funziona: %s" % g)
+    p.click("[data-act=gv-auto]")
+    p.wait_for_timeout(300)
+    if "Insufficiente" not in p.text_content(".griglia-v") or nel_db(p, Q).get("griglia"):
+        manca.append("«Torna alla griglia automatica» lascia i livelli del docente")
+    return manca
+
+
 def salvataggi_bozze(p):
     """Mentre il docente modifica una domanda Claude ne cambia un'altra parte, poi il salvataggio non riesce: non si perde niente."""
-    manca = []
+    manca = griglia_bozze(p)
     p.locator("#quizSel").select_option("prova")
     p.click("#tab-dettaglio")
     p.wait_for_timeout(200)
@@ -231,6 +256,7 @@ def regole_correzioni(p):
     if p.evaluate("votoDi('AL-IU').voto") != p.evaluate("votoDi('AL-IU').esatto"):
         manca.append("l'arrotondamento del voto scelto dal docente non si applica")
     da_fuori(p, P, {"voci": []})
+    manca += griglie_correzioni(p)
     # il metro della verifica
     p.click('#viste button[data-vista="domanda"]')
     p.click("#metro summary")
@@ -255,6 +281,84 @@ def regole_correzioni(p):
     p.wait_for_timeout(200)
     if [v["testo"] for v in nel_db(p, "verifiche/v")["metro"]["voci"]] != ["Soglia al 50%"]:
         manca.append("«Togli» nel metro toglie il criterio sbagliato")
+    return manca
+
+
+def griglie_correzioni(p):
+    """Le griglie del docente: si creano, si usano su una verifica, e la griglia compilata ha i loro livelli."""
+    manca, G = [], "impostazioni/griglie"
+    fai = lambda s: (p.click(s), p.wait_for_timeout(200))
+    fai("#apriPers")
+    fai("[data-gm=vedi][data-id=plugin]")
+    if p.locator(".gr-vedi td").count() < 24 or "Scrittura di codice" not in p.inner_text(".gr-vedi") or "Esercizi:" in p.inner_text(".gr-vedi"):
+        manca.append("«Vedi» non mostra la griglia del plugin")
+    fai("[data-gm=vedi][data-id=plugin]")
+    if p.locator(".gr-vedi").count():
+        manca.append("«Chiudi» non chiude la griglia")
+    fai("[data-gm=nuova]")
+    fai("#ge-salva")
+    if "nome alla griglia" not in p.inner_text("#vista") or nel_db(p, G):
+        manca.append("si può salvare una griglia senza nome")
+    p.fill("#ge-nome", "Verifica di lingua")
+    p.fill("#ge-usa", "le verifiche di lettura")
+    p.fill("#ge-area-0", "Comprensione")
+    p.fill("#ge-d-0-4", "Capisce tutto")
+    fai("[data-gl-atto=togli][data-gk='1']")
+    fai("[data-gl-atto=togli][data-gk='1']")
+    p.fill("#gl-nome-0", "Iniziale")
+    p.fill("#gl-fino-0", "59")
+    fai("#ge-agg")
+    p.fill("#ge-area-1", "Lessico")
+    da_fuori(p, "verifiche/v/valutazioni/D03", {"toccato": 8})
+    if p.input_value("#ge-area-1") != "Lessico" or p.input_value("#gl-fino-0") != "59":
+        manca.append("la griglia in scrittura si perde quando Claude scrive")
+    fai("#indietro")
+    if not p.locator("#ge-nome").count():
+        manca.append("si esce dalla griglia non salvata senza avviso")
+    guasto(p, "impostazioni")
+    fai("#ge-salva")
+    guasto(p, None)
+    if not p.locator("#ge-nome").count():
+        manca.append("una griglia non salvata per un errore si perde")
+    fai("#ge-salva")
+    g = ((nel_db(p, G) or {}).get("griglie") or [{}])[0]
+    if g.get("usaPer") != "le verifiche di lettura" or "Per: le verifiche di lettura" not in p.inner_text("#vista"):
+        manca.append("non si salva o non si vede per quali verifiche è la griglia")
+    if g.get("id") != "g1" or [r["area"] for r in g.get("righe", [])] != ["Comprensione", "Lessico"] or g["righe"][0]["descrittori"] != ["", "", "Capisce tutto"] \
+            or [g["livelli"][0]["nome"], g["livelli"][0]["fino"], len(g["livelli"])] != ["Iniziale", 59, 3]:
+        manca.append("la griglia del docente non si salva bene: %s" % g)
+    fai("[data-gm=vedi][data-id=g1]")
+    if "Capisce tutto" not in p.inner_text(".gr-vedi") or "Iniziale" not in p.inner_text(".gr-vedi"):
+        manca.append("«Vedi» non mostra descrittori e livelli della griglia del docente")
+    fai("[data-gm=pre]")
+    fai("[data-gm=plugin]")
+    p.fill("#ge-nome", "Programmazione mia")
+    fai("#ge-salva")
+    d = nel_db(p, G)
+    if d.get("predefinita") != "g1" or [x["id"] for x in d["griglie"]] != ["g1", "g2"] or len(d["griglie"][1]["righe"]) != 4 or d["griglie"][1]["livelli"]:
+        manca.append("griglia predefinita o copia della griglia del plugin non salvate bene")
+    fai("#indietro")
+    fai('#viste button[data-vista="feedback"]')
+    p.evaluate("document.querySelector('#gr-pan').open = true")
+    p.select_option("#gr-mia", "g2")                  # nata da quella del plugin: le domande vanno da sole al loro posto
+    p.wait_for_timeout(300)
+    if p.evaluate("grigliaDi(null).senzaRiga.length") or p.evaluate("grigliaDi(null).totale") != p.evaluate("massimo()"):
+        manca.append("la griglia nata da quella del plugin lascia domande senza competenza")
+    p.select_option("#gr-mia", "g1")
+    p.wait_for_timeout(300)
+    if not p.evaluate("grigliaDi(null).senzaRiga.length"):
+        manca.append("le domande senza competenza non sono segnalate")
+    primo = p.locator("[data-gr-pos]").first
+    primo.select_option("0")
+    p.wait_for_timeout(300)
+    v = nel_db(p, "verifiche/v")["griglia"]
+    testo = p.evaluate("feedbackDi('AL-IU').testo")
+    if len(v["livelli"]) != 3 or v["nome"] != "Verifica di lingua" or len(v["righe"][0]["pos"]) != 1 or "Insufficiente" in p.evaluate("feedbackDi('AL-IU').html") or "Iniziale" not in testo:
+        manca.append("la griglia compilata non usa i livelli del docente: %s" % testo[-300:])
+    p.evaluate("document.querySelector('#gr-auto').click()")
+    p.wait_for_timeout(200)
+    if "Buono (4)" not in p.evaluate("feedbackDi('AL-IU').html"):
+        manca.append("tornando alla proposta automatica restano i livelli del docente")
     return manca
 
 
@@ -362,6 +466,24 @@ def salvataggi_tracce(p):
     salva()
     if nel_db(p, T)["griglia"].get("righe"):
         manca.append("«Torna alla griglia dai pesi» non toglie le righe salvate")
+    # griglia con i livelli del docente: si tolgono, si cambiano e restano quelli
+    p.click("[data-act=gr-personalizza]")
+    p.click(".gr-liv > summary")
+    p.click('[data-gl-atto=togli][data-gk="1"]')
+    p.fill("#gl-nome-0", "Da rivedere")
+    p.fill("#gl-fino-0", "55")
+    p.fill("#gl-fino-1", "20")
+    p.locator("#gl-fino-1").blur()                   # non può scendere sotto il livello prima: torna com'era
+    p.wait_for_timeout(200)
+    salva()
+    g = nel_db(p, T)["griglia"]
+    if [x.get("fino") for x in g.get("livelli") or []] == [] or g["livelli"][0] != {"nome": "Da rivedere", "fino": 55} or len(g["livelli"]) != 4 \
+            or g["livelli"][1]["fino"] != 70 or any(len(r["descrittori"]) != 4 for r in g["righe"] if r["descrittori"]):
+        manca.append("i livelli della griglia della traccia non si salvano bene: %s" % g.get("livelli"))
+    p.click("[data-act=gr-pesi]")
+    salva()
+    if nel_db(p, T)["griglia"].get("livelli"):
+        manca.append("«Torna alla griglia dai pesi» non toglie i livelli del docente")
     # Claude cambia un'altra parte; poi il salvataggio non riesce
     scheda("traccia")
     p.fill("#b-realta", "Una realtà nuova")

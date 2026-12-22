@@ -85,7 +85,7 @@
      che lo include prima di questo file; require in Node). */
   var G = (typeof module === "object" && module.exports && typeof require === "function") ? require("./griglia.js")
     : (typeof self !== "undefined" ? self : this).Griglia;
-  var LIVELLI = G.LIVELLI, DESCRITTORI = G.DESCRITTORI, distribuisci = G.distribuisci, fasce = G.fasce;
+  var DESCRITTORI = G.DESCRITTORI, distribuisci = G.distribuisci;
   /* pesi predefiniti; «aperta» è la domanda aperta di teoria, che di norma non c'è (0).
      I 10 punti della documentazione seguono ciò che la traccia chiede (references/griglia.md):
      documentazione sola 10; documentazione e definizione SQL 5 e 5; solo definizione SQL 10 a lei;
@@ -130,9 +130,10 @@
   }
   var personalizzata = function (t) { return !!(t.griglia && Array.isArray(t.griglia.righe) && t.griglia.righe.length); };
   /* la griglia della traccia: le righe salvate in griglia.righe se ci sono, altrimenti quelle dei pesi.
-     {righe: [{macro, area, max, descrittori, fasce, tipo}], totale, pesi, personalizzata} */
+     {righe: [{macro, area, max, descrittori, fasce, tipo}], livelli, totale, pesi, personalizzata}. I livelli propri
+     (griglia.livelli) valgono solo con le righe personalizzate: i descrittori predefiniti sono scritti per cinque livelli. */
   function griglia(t) {
-    var g = G.completa(personalizzata(t) ? t.griglia.righe : righePredefinite(t));
+    var g = personalizzata(t) ? G.completa(t.griglia.righe, t.griglia.livelli) : G.completa(righePredefinite(t));
     g.pesi = pesi(t); g.personalizzata = personalizzata(t);
     return g;
   }
@@ -212,7 +213,8 @@
   var SEZ_ORIZZONTALE = '<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720" w:header="360" w:footer="360" w:gutter="0"/></w:sectPr>';
 
   function tabellaGriglia(g) {
-    var larg = [1300, 1500, 2400, 2400, 2400, 2400, 2400, 1000], tot = larg.reduce(function (a, b) { return a + b; }, 0);
+    var L = g.livelli, nL = L.length, ult = nL + 2, largL = Math.floor(12000 / nL);
+    var larg = [1300, 1500].concat(L.map(function (_, k) { return k ? largL : 12000 - largL * (nL - 1); }), 1000), tot = larg.reduce(function (a, b) { return a + b; }, 0);
     var bordo = '<w:tblBorders>' + ["top", "left", "bottom", "right", "insideH", "insideV"].map(function (b) { return "<w:" + b + ' w:val="single" w:sz="4" w:space="0" w:color="000000"/>'; }).join("") + "</w:tblBorders>";
     var cella = function (contenuto, opz) {
       opz = opz || {};
@@ -226,11 +228,11 @@
     righe.push("<w:tr><w:trPr><w:tblHeader/></w:trPr>" +
       cella(piccolo("Macroarea", { b: true, centro: true }), { w: larg[0], vm: "inizio", sfondo: "E7E6E6", va: "center" }) +
       cella(piccolo("Area di valutazione", { b: true, centro: true }), { w: larg[1], vm: "inizio", sfondo: "E7E6E6", va: "center" }) +
-      cella(piccolo("Livello (descrizione e punteggio)", { b: true, centro: true }), { w: larg[2] * 5, span: 5, sfondo: "E7E6E6" }) +
-      cella(piccolo("Punteggio assegnato", { b: true, centro: true }), { w: larg[7], vm: "inizio", sfondo: "E7E6E6", va: "center" }) + "</w:tr>");
+      cella(piccolo("Livello (descrizione e punteggio)", { b: true, centro: true }), { w: 12000, span: nL, sfondo: "E7E6E6" }) +
+      cella(piccolo("Punteggio assegnato", { b: true, centro: true }), { w: larg[ult], vm: "inizio", sfondo: "E7E6E6", va: "center" }) + "</w:tr>");
     righe.push("<w:tr><w:trPr><w:tblHeader/></w:trPr>" + cella("", { w: larg[0], vm: "segue", sfondo: "E7E6E6" }) + cella("", { w: larg[1], vm: "segue", sfondo: "E7E6E6" }) +
-      LIVELLI.map(function (l, i) { return cella(piccolo(l, { b: true, centro: true }), { w: larg[2 + i], sfondo: "E7E6E6" }); }).join("") +
-      cella("", { w: larg[7], vm: "segue", sfondo: "E7E6E6" }) + "</w:tr>");
+      L.map(function (l, i) { return cella(piccolo(l.nome, { b: true, centro: true }), { w: larg[2 + i], sfondo: "E7E6E6" }); }).join("") +
+      cella("", { w: larg[ult], vm: "segue", sfondo: "E7E6E6" }) + "</w:tr>");
     var prima = {};
     g.righe.forEach(function (r) {
       var nuova = !prima[r.macro]; prima[r.macro] = true;
@@ -239,17 +241,17 @@
       if (!r.area) celleNome = cella(piccolo(r.macro, { b: true, centro: true, size: 18 }), { w: larg[0] + larg[1], span: 2, va: "center" });
       else celleNome = cella(nuova ? piccolo(r.macro, { b: true, centro: true, size: 18 }) : "", { w: larg[0], vm: gruppo > 1 ? (nuova ? "inizio" : "segue") : null, va: "center" }) +
         cella(piccolo(r.area + (r.max ? " (" + r.max + ")" : ""), { b: true }), { w: larg[1], va: "center" });
-      var livelli = [0, 1, 2, 3, 4].map(function (k) {
+      var livelli = L.map(function (_, k) {
         var c = "";
-        if (r.descrittori) c += piccolo(r.descrittori[k]);
+        if (r.descrittori) c += piccolo(r.descrittori[k] || "");
         if (r.fasce) c += piccolo(r.fasce[k], { b: true, destra: true });
         return cella(c, { w: larg[2 + k], va: r.descrittori ? "top" : "center" });
       }).join("");
-      var punteggio = cella(r.max ? piccolo("/ " + r.max, { destra: true }) : "", { w: larg[7], va: "bottom" });
+      var punteggio = cella(r.max ? piccolo("/ " + r.max, { destra: true }) : "", { w: larg[ult], va: "bottom" });
       righe.push("<w:tr><w:trPr><w:cantSplit/></w:trPr>" + celleNome + livelli + punteggio + "</w:tr>");
     });
-    righe.push("<w:tr>" + cella(piccolo("Totale", { b: true, size: 18 }), { w: tot - larg[7], span: 7, va: "center" }) +
-      cella(piccolo("/ " + g.totale, { b: true, destra: true, size: 18 }), { w: larg[7] }) + "</w:tr>");
+    righe.push("<w:tr>" + cella(piccolo("Totale", { b: true, size: 18 }), { w: tot - larg[ult], span: ult, va: "center" }) +
+      cella(piccolo("/ " + g.totale, { b: true, destra: true, size: 18 }), { w: larg[ult] }) + "</w:tr>");
     return '<w:tbl><w:tblPr><w:tblW w:w="' + tot + '" w:type="dxa"/>' + bordo +
       '<w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="57" w:type="dxa"/><w:right w:w="57" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>' +
       larg.map(function (x) { return '<w:gridCol w:w="' + x + '"/>'; }).join("") + "</w:tblGrid>" + righe.join("") + "</w:tbl>";
@@ -586,7 +588,7 @@
     return { errori: err, avvisi: avv };
   }
 
-  return { PRESENTARE: PRESENTARE, frasePredefinita: frasePredefinita, vociPresentare: vociPresentare, richieste: richieste, html: html, docx: docx, docxSoluzione: docxSoluzione, htmlSoluzione: htmlSoluzione, htmlSoluzioneMoodle: htmlSoluzioneMoodle, fileDocx: fileDocx, griglia: griglia, righePredefinite: righePredefinite, fasce: fasce, distribuisci: distribuisci, nomeFile: nomeFile, controlla: controlla, pezzi: pezzi };
+  return { PRESENTARE: PRESENTARE, frasePredefinita: frasePredefinita, vociPresentare: vociPresentare, richieste: richieste, html: html, docx: docx, docxSoluzione: docxSoluzione, htmlSoluzione: htmlSoluzione, htmlSoluzioneMoodle: htmlSoluzioneMoodle, fileDocx: fileDocx, griglia: griglia, righePredefinite: righePredefinite, fasce: G.fasce, distribuisci: distribuisci, nomeFile: nomeFile, controlla: controlla, pezzi: pezzi };
 });
 
 /* ------------------------------------------------------------------ uso da riga di comando */

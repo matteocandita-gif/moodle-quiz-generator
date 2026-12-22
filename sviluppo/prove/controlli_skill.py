@@ -390,6 +390,41 @@ def confronta_atteso(nome, testo):
             % (nome, prova_tutto.differenza(atteso, testo, nome))]
 
 
+PROVA_GRIGLIA = r"""
+const G = require(process.argv[1]), no = [], J = JSON.stringify, vedi = (n, x, y) => { if (J(x) !== J(y)) no.push(n + ": " + J(x) + " invece di " + J(y)); };
+const F = (m, L) => G.fasce(m, L).join(" ");
+vedi("cinque livelli", F(15), "0-3 4-6 7-9 10-12 13-15"); vedi("cinque livelli su 4 punti", F(4), "0-1 1,5 2-2,5 3 3,5-4");
+vedi("tre livelli", F(10, ["a", "b", "c"]), "0-3 4-7 8-10"); vedi("quattro livelli con le percentuali", F(20, [{nome: "a", fino: 55}, {nome: "b", fino: 70}, {nome: "c", fino: 85}, {nome: "d"}]), "0-11 12-14 15-17 18-20");
+vedi("percentuali del docente per difetto", [F(50, [{nome: "a", fino: 69}, {nome: "b"}]), G.livello(34.5, 50, [{nome: "a", fino: 69}, {nome: "b"}]), G.livello(35, 50, [{nome: "a", fino: 69}, {nome: "b"}])], ["0-34 35-50", 0, 1]);
+vedi("percentuali non crescenti: livelli uguali", F(10, [{nome: "a", fino: 80}, {nome: "b", fino: 20}, {nome: "c"}]), "0-3 4-7 8-10");
+for (const n of [2, 3, 4, 5, 6, 7, 8]) for (let m = 0.5; m <= 40; m += 0.5) {            // ogni punteggio sta nella fascia del suo livello, e il massimo nell'ultimo
+  const L = Array.from({length: n}, (_, i) => "L" + i), f = G.fasce(m, L), passo = m < 5 ? 0.5 : 1;
+  if (G.livello(m, m, L) !== n - 1 || G.livello(0, m, L) !== 0) no.push("con " + n + " livelli su " + m + " punti lo zero o il massimo stanno nel livello sbagliato");
+  for (let p = 0; p < m; p += passo) { const x = f[G.livello(p, m, L)].split("-").map(v => Number(v.replace(",", "."))); if (!(p >= x[0] && p <= (x[1] ?? x[0]))) no.push(n + " livelli, " + p + " su " + m + ": fascia " + f); }
+}
+const p = {livelli: null, righe: [{area: "Teoria", tipo: "teoria", descrittori: null, pos: ["T1"]}, {area: "Lessico", tipo: "personale", descrittori: ["a", "b", "c", "d", "e"], pos: ["T2"]}]};
+vedi("togli", G.cambiaLivelli(p, "togli", 1), ""); vedi("descrittori dopo togli", p.righe[1].descrittori, ["a", "c", "d", "e"]); vedi("descrittori predefiniti dopo togli", p.righe[0].descrittori[1], G.DESCRITTORI.teoria[2]);
+G.cambiaLivelli(p, "aggiungi"); G.cambiaLivelli(p, "aggiungi"); vedi("aggiungi", [p.livelli.length, p.righe[1].descrittori], [6, ["a", "c", "d", "e", "", ""]]);
+vedi("percentuale valida", [G.cambiaLivelli(p, "fino", 0, "30"), G.livelliDi(p)[0].fino], ["", 30]); vedi("superando il livello dopo, quelli sopra salgono", [G.cambiaLivelli(p, "fino", 0, 60), G.livelliDi(p).map(l => l.fino)], ["", [60, 68, 76, 84, 92, 100]]);
+for (const [k, v] of [[1, 60], [1, 10], [0, 96], [0, 0], [2, "x"]]) if (!G.cambiaLivelli(p, "fino", k, v) || G.livelliDi(p)[0].fino !== 60) no.push("percentuale impossibile accettata: livello " + k + " fino a " + v);
+if (!G.cambiaLivelli(p, "nome", 0, " ")) no.push("un livello può restare senza nome");
+const g = G.daDomande([{pos: "T1", punti: 10, ordine: 1}, {pos: "T2", punti: 6, ordine: 2, pdp: true}], p), h = G.htmlTabella(g, {pdp: true, punti: {0: 10, 1: null}});
+vedi("colonne della tabella", [(h.match(/<th /g) || []).length, /colspan="6"[^>]*>Non valutata/.test(h), /colspan="7"/.test(h)], [8, true, true]);
+vedi("personalizzazione che torna uguale", G.daDomande([{pos: "T1", punti: 10}], G.personalizzazioneDi(g)).livelli, g.livelli);
+vedi("livelli predefiniti salvati come null", G.personalizzazioneDi(G.daDomande([{pos: "T1", punti: 10}])).livelli, null);
+console.log(J(no));
+"""
+
+
+def controllo_griglia():
+    """Il modulo della griglia con un numero di livelli diverso da cinque: fasce, livello raggiunto, descrittori, tabella."""
+    modulo = SKILL / "tracce-progettazione/scripts/griglia.js"
+    r = subprocess.run(["node", "-e", PROVA_GRIGLIA, str(modulo)], capture_output=True, text=True)
+    if r.returncode:
+        return [fallito("griglia.js", r.stderr)]
+    return ["griglia.js, %s.\n%s" % (x, CORREGGI) for x in json.loads(r.stdout)[:8]]
+
+
 def controllo_tracce():
     """Una traccia dà Word, Word PDP e HTML leggibili, con la griglia che fa 100."""
     d = nuova_cartella("tracce")
@@ -414,6 +449,22 @@ def controllo_tracce():
             problemi.append("Nel Word PDP manca la riduzione della documentazione.\n" + CORREGGI)
     if frase not in (d / "t.html").read_text(encoding="utf-8"):
         problemi.append("Nell'HTML per Moodle manca il testo della query.\n" + CORREGGI)
+    for n in (3, 7):                                 # griglia con righe e livelli del docente: ogni riga del Word riempie le stesse colonne
+        t["griglia"] = {"pesi": None, "livelli": [{"nome": "Livello %s" % "ABCDEFG"[k]} for k in range(n)], "righe": [
+            {"macro": "Progettazione", "area": "Entità", "max": 60, "tipo": "personale", "descrittori": ["d%d" % k for k in range(n)]},
+            {"macro": "Progettazione", "area": "Associazioni", "max": 30, "tipo": "personale", "descrittori": None},
+            {"macro": "Teoria", "area": "", "max": 10, "tipo": "personale", "descrittori": ["t"] * n}]}
+        scrivi(d / "liv.json", t)
+        ok, msg = lancia("tracce-progettazione", "uscite_traccia.js", d / "liv.json", "--word", d / "liv.docx")
+        if not ok:
+            return problemi + [fallito("uscite_traccia.js con %d livelli" % n, msg)]
+        w = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+        with zipfile.ZipFile(d / "liv.docx") as z:
+            tab = [x for x in ET.fromstring(z.read("word/document.xml")).iter(w + "tbl") if "Livello A" in "".join(x.itertext())]
+        larghezze = {sum(int(c.find("%stcPr/%sgridSpan" % (w, w)).get(w + "val")) if c.find("%stcPr/%sgridSpan" % (w, w)) is not None else 1
+                         for c in r.findall(w + "tc")) for r in tab[0].findall(w + "tr")} if tab else set()
+        if larghezze != {n + 3}:
+            problemi.append("Nel Word la griglia con %d livelli non ha righe di %d colonne: %s.\n%s" % (n, n + 3, larghezze, CORREGGI))
     return problemi
 
 

@@ -2,6 +2,21 @@
 
 Le novità di ogni versione di «Moodle: quiz generator». Le righe segnate **Dashboard** cambiano la pagina «Bozze dei quiz», quelle segnate **Editor mappe** la pagina «Mappe dei prerequisiti», quelle segnate **Tracce** la pagina «Tracce di progettazione», quelle segnate **Correzione verifiche** la pagina con lo stesso nome: Claude propone di aggiornarle, e quiz e mappe salvati restano.
 
+## 0.16.29 — 22/12/2026
+
+La correzione delle verifiche personalizzabile, seconda parte: la griglia di valutazione del docente. Chi non ne crea una continua con quella del plugin, che non cambia.
+
+- **Correzione verifiche** (pagina 1.11.0), **«Le tue griglie di valutazione»** in «Personalizza»: ogni docente crea le sue griglie, con competenze, descrittori e livelli. Si parte da zero, da una copia di quella del plugin, o allegando in chat a Claude una griglia che si usa già (Word, PDF o foto).
+- **Consultare le griglie**: l'elenco mostra per quali verifiche è ognuna, e «Vedi» apre la tabella intera, anche della griglia del plugin.
+- **Livelli a scelta**: da due a otto, con nomi propri e la percentuale a cui arriva ognuno («Base fino al 69%»). Senza percentuali i livelli sono larghi uguali.
+- **Una griglia per ogni tipo di verifica**: in «Per quali verifiche» si scrive quando va usata, e Claude sceglie quella giusta; la griglia **predefinita** vale per tutte le altre. Le domande alle competenze le assegna Claude, seguendo ciò che hai scritto in «Quali domande ci vanno». Nella verifica (vista «Feedback») puoi cambiare le assegnazioni o scegliere un'altra griglia.
+- **Dashboard** (pagina 0.14.0): la griglia del docente si vede e si modifica anche nella scaletta della verifica, con i suoi livelli.
+- **Tracce** (pagina 1.5.0): con le righe personalizzate si cambiano anche i livelli, e la griglia nel Word ha le colonne giuste.
+- **Corretto**: con competenze da uno o due punti la griglia mostrava fasce impossibili («2,5-2»), e con un solo punto il punteggio pieno non arrivava all'ultimo livello. Ora un livello senza punteggi possibili mostra un trattino.
+- **Prove**: da 18 a 19 controlli automatici.
+- **Da fare**: aggiornare le pagine «Correzione verifiche», «Bozze dei quiz» e «Tracce di progettazione». Quiz, tracce, correzioni e griglie salvate restano.
+- Prove superate.
+
 ## 0.16.28 — 22/12/2026
 
 La correzione delle verifiche diventa personalizzabile, prima parte: le regole del docente e il metro della singola verifica. Chi non cambia niente corregge come prima.

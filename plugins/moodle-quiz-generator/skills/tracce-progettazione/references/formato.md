@@ -52,6 +52,7 @@ Una traccia è un documento JSON: lo stesso che sta nella dashboard (collezione 
 | `pdp.riduzioni` | per la copia PDP: una frase in grassetto sotto il punto ridotto. Chiavi: `presentare.er`, `presentare.documentazione`, `presentare.relazionale`, `presentare.sql_tabelle`, `query.N` (dalla 1), `php` |
 | `griglia.pesi` | `null` per i pesi predefiniti, oppure i pesi della verifica, compresa `aperta` per la domanda aperta (`griglia.md`) |
 | `griglia.righe` | facoltativo: le righe personalizzate della griglia (macroarea, area, punti, descrittori); quando ci sono, i pesi non contano (`griglia.md`) |
+| `griglia.livelli` | facoltativo, solo con `griglia.righe`: livelli diversi dai cinque predefiniti (`griglia.md`, «Personalizzare») |
 | `verifica` | `intestazione` (predefinita «5 SIA Verifica Modello E/R», dalla prima cifra della classe); `griglia: false` per un Word senza griglia |
 | `docente` | note per il docente, mai nelle uscite per gli studenti: costrutti, ipotesi attese (le ipotesi intere di SKILL.md; minime, vincoli e chiavi da scegliere vanno nei punti delicati), punti delicati, durata, il `.er` del modello bersaglio |
 
