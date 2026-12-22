@@ -191,6 +191,7 @@ CONTROLLI = [
     ("Tracce di progettazione (Word, PDP, HTML, griglia)", skill.controllo_tracce),
     ("Backup delle mappe dei prerequisiti", skill.controllo_mappe),
     ("Database didattici rigenerati uguali al catalogo", skill.controllo_database),
+    ("Database, E/R, tracce e mappe: casi difficili", skill.controllo_progettazione),
     ("Le quattro pagine nel browser", pagine.controllo_pagine),
 ]
 

@@ -43,7 +43,7 @@ import sys
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, QUI)
-from drawio_png import disegna, font, leggi_modello  # noqa: E402
+from drawio_png import disegna, font, leggi_modello, sovrapposizioni  # noqa: E402
 from modello_er import leggi, specializzazioni, etichetta_gerarchia  # noqa: E402
 
 COLORI = {
@@ -219,6 +219,19 @@ def attributi_lato(lato, nomi, box, gambo, allinea="centro", opzionali=()):
                         "fx": 0 if lato == "sinistra" else 1, "fy": (cy - y) / h, "pallino": (xc, cy),
                         "etichetta": et})
     return out
+
+
+def ventaglio(nomi, opzionali, dritti):
+    """Centri dei pallini degli attributi sopra o sotto un rombo, rispetto al suo centro. Se con i gambetti dritti
+    le etichette stanno affiancate restano dritti (None); altrimenti i pallini si allargano a ventaglio."""
+    larg = [lw(a.lstrip("*")) for a in nomi]
+    destra = [max(l / 2, lw(OPZ) + 8 if a in opzionali else 0) for a, l in zip(nomi, larg)]
+    if all(dritti[i + 1] - larg[i + 1] / 2 - (dritti[i] + destra[i]) >= 5 for i in range(len(nomi) - 1)):
+        return None
+    centri = [0.0]
+    for i in range(1, len(nomi)):
+        centri.append(centri[-1] + destra[i - 1] + 10 + larg[i] / 2)
+    return [c - centri[-1] / 2 for c in centri]
 
 
 def dimensioni_entita(e):
@@ -438,6 +451,8 @@ def costruisci(diag):
             pezzi = []
             for lato, nomi in a["attr"].items():
                 k = len(nomi)
+                largo = ventaglio(nomi, a["opzionali"], [(0.4 * i / (k - 1) - 0.2) * rw for i in range(k)]) \
+                    if k > 1 and lato in ("sopra", "sotto") else None
                 for i, nome in enumerate(nomi):
                     nome = nome.lstrip("*")
                     l = lw(nome)
@@ -448,6 +463,9 @@ def costruisci(diag):
                         fy = (0.5 - 0.5 * (1 - off)) if lato == "sopra" else (0.5 + 0.5 * (1 - off))
                         px, py = cx - rw / 2 + fx * rw, cy - rh / 2 + fy * rh
                         pc = (px, py - GAMBO_V) if lato == "sopra" else (px, py + GAMBO_V)
+                        if largo:
+                            # pallini tutti alla stessa altezza, oltre il vertice del rombo
+                            pc = (cx + largo[i], cy - rh / 2 - GAMBO_V if lato == "sopra" else cy + rh / 2 + GAMBO_V)
                         et = (pc[0] - l / 2 - 2, pc[1] - R - 18, l + 4, 16, "center", "bottom") if lato == "sopra" \
                             else (pc[0] - l / 2 - 2, pc[1] + R + 1, l + 4, 16, "center", "top")
                     else:
@@ -456,6 +474,10 @@ def costruisci(diag):
                         px, py = cx - rw / 2 + fx * rw, cy - rh / 2 + fy * rh
                         go = GAMBO_O + (GAMBO_OPZ if any(x in a["opzionali"] for x in nomi) else 0)
                         pc = (px - go, py) if lato == "sinistra" else (px + go, py)
+                        if k > 2:
+                            # più di due su un fianco: pallini in colonna oltre il vertice, distanziati come nelle entità
+                            pc = (cx - rw / 2 - go if lato == "sinistra" else cx + rw / 2 + go,
+                                  cy + (i - (k - 1) / 2) * PASSO_O)
                         et = (pc[0] - R - 3 - l - 4, pc[1] - 8, l + 4, 16, "right", "middle") if lato == "sinistra" \
                             else (pc[0] + R + 3, pc[1] - 8, l + 4, 16, "left", "middle")
                     pezzi.append((nome, fx, fy, pc, et, lato))
@@ -687,7 +709,10 @@ def main():
     open(base + ".drawio", "w", encoding="utf-8").write(costruisci(diag))
     print("OK: %s.drawio" % base)
     if "solo-drawio" not in opz:
-        img = disegna(leggi_modello(base + ".drawio"), float(opz.get("scala", 1.25)))
+        modello = leggi_modello(base + ".drawio")
+        for av in sovrapposizioni(modello):
+            print("AVVISO: " + av)
+        img = disegna(modello, float(opz.get("scala", 1.25)))
         img.save(base + ".png")
         print("OK: %s.png (%dx%d)" % (base, img.width, img.height))
 

@@ -15,7 +15,7 @@ Una pagina privata per tutte le tracce dell'utente. Il codice sta in `assets/das
   - *Uscite*: Word, Word PDP, HTML (copia o file), le riduzioni PDP punto per punto (solo per le voci chieste, con le proposte per documentazione e definizione SQL), la griglia: pesi delle aree chieste dalla traccia (compresa la domanda aperta, totale 100) oppure, con «Personalizza le righe», righe con nomi, punti e descrittori propri, salvate nella traccia (`griglia.md`).
 - **Sbloccare**: con `inLavorazione` la scheda dice da quando Claude ci lavora e offre «Sblocca la traccia», che lo mette a `null` (dopo un'ora la sessione vale come interrotta). Una `richiestaModifica` rimasta si riavvia con «Avvia di nuovo».
 - **Stato** della traccia a mano (Richiesta, Scegli il contesto, Da rivedere, Approvata, Usata); **archivia** o **elimina** (con conferma nella pagina).
-- **Importare** una traccia già scritta: non dalla pagina ma chiedendo in chat (sezione «Importare una traccia già scritta»); la pagina lo ricorda sotto l'elenco.
+- **Importare** una traccia già scritta: non dalla pagina ma chiedendo in chat (`importare.md`); la pagina lo ricorda sotto l'elenco.
 
 ## Il database
 
@@ -51,51 +51,7 @@ L'utente non è presente: niente domande, le scelte e i dubbi in `nota` (una rig
 
 **«Soluzione da generare: <id>»**
 1. Leggi il documento; segna `inLavorazione`. Il modello è quello di `docente.er` così come è salvato: se `nota` o i punti delicati dicono di una decisione presa in chat che il `.er` non riflette (per esempio una query da togliere), seguila e scrivilo nella `nota`.
-2. Scrivi il `.er` di `docente.er` in un file e genera con `diagrammi-er`: il PNG (`disegna_er.py`, guardalo prima di caricarlo), lo schema (`schema_relazionale.py --formato=libro`), la documentazione (`documentazione.py`) e la soluzione completa in HTML e Word (`soluzione.py`, `--file=docx`). Prova le query su MySQL («Il dialetto: MySQL» in SKILL.md); se `testo.presentare.sql_tabelle` è vero, scrivi anche i `CREATE TABLE` in un file `TABELLE.sql` e provali su MySQL con le stesse regole.
+2. Scrivi il `.er` di `docente.er` in un file e genera con `diagrammi-er` il PNG (`disegna_er.py`: niente avvisi «nel diagramma…», e guardalo prima di caricarlo). Documentazione, schema e query li ricava il passo 4, Word e HTML li compone la pagina: non generarli qui. Prova le query su MySQL («Il dialetto: MySQL» in SKILL.md); se `testo.presentare.sql_tabelle` è vero, scrivi anche i `CREATE TABLE` in un file `TABELLE.sql` e provali su MySQL con le stesse regole.
 3. Carica il PNG come asset della pagina (strumento in `strumenti-dashboard.md`) e prendi l'id dal risultato.
-4. Componi `soluzione` con `python3 scripts/soluzione_dashboard.py MODELLO.er --png <id> [--tabelle TABELLE.sql] --uscita soluzione.json` (ipotesi, documentazione, schema e query dal `.er`; leggi note e avvisi), poi `update` del documento con `soluzione` e togli `inLavorazione`.
+4. Componi `soluzione` con `python3 scripts/soluzione_dashboard.py MODELLO.er --png <id> [--tabelle TABELLE.sql] --uscita soluzione.json` (ipotesi, documentazione, schema e query dal `.er`; leggi note e avvisi). Se la soluzione che sostituisci ha in fondo a `schema` la «**Risposta alla domanda aperta**», riportala: nel `.er` non c'è. Poi `update` del documento con `soluzione` e togli `inLavorazione`.
 5. Consegna nella sessione con `SendUserFile` il `.drawio` (da ritoccare); Word e HTML della soluzione l'utente li scarica dalla scheda, ma se te li chiede in chat generali con `uscite_traccia.js --soluzione-word/--soluzione-html --png`.
-
-## Importare una traccia già scritta
-
-Quando l'utente chiede **in chat** di mettere nella dashboard una traccia che esiste già («importa questa traccia nella dashboard», «aggiungi alle tracce quella del macello»): una traccia data in passato (Word, PDF, testo incollato) o una traccia risolta in chat con `diagrammi-er`. Non c'è pulsante né attività programmata: si fa tutto nella chat, con l'utente presente, e il risultato è una traccia come le altre (scheda, note, soluzione, uscite). La dashboard è l'artifact il cui titolo comincia con «Tracce di progettazione»; se non c'è, proponi di installarla (sezione «Installare»).
-
-1. **Dati della destinazione.** Chiedi in una sola domanda quelli che mancano: classe, data (basta il mese), uso (`verifica`, `compito`, `esercizio`, `esame`), stato (per una traccia già data agli studenti di solito «Usata») e se serve la copia PDP. Con più tracce, una riga per traccia.
-2. **Doppioni.** Leggi la collezione `tracce`: se c'è già una traccia con lo stesso titolo e la stessa classe, chiedi se va sostituita o se è un'altra.
-3. **Testo così com'è.** Dividi il testo nei blocchi di `formato.md` **senza riscriverlo**: correggi solo i refusi evidenti, e dillo. La realtà va in `testo.realta` (un paragrafo per riga vuota); le istruzioni di consegna («Presentare…», «Caricare in un unico documento…») non vanno nella realtà ma in `testo.presentare`; le query in `testo.query`, con il testo che leggevano gli studenti; la pagina PHP in `testo.php`. I sottopunti di una query (3b, 3c) diventano query separate, perché pagina e uscite numerano da sole (1, 2, 3…): dillo all'utente. Ciò che il formato non prevede (una domanda aperta) va in fondo alla realtà, come nelle tracce già salvate, con una riga nei `punti_delicati`.
-4. **Modello e query.** Se la traccia è stata risolta in questa chat, parti da quel `.er`; altrimenti costruiscilo con `diagrammi-er` («Dalla traccia al modello») e prova le query su MySQL come al passo 4 del processo di SKILL.md. Nel `.er` il blocco `traccia:` ha la sola realtà e le richieste delle query non hanno il numero.
-5. **Il resto del documento.** `titolo`, `breve`; `preset` solo se uno dei preset di `opzioni.md` corrisponde con evidenza, altrimenti `null`; `opzioni` ricavate dal modello (contale come al passo 3 del processo); per ogni query `gradino` e `requisito`; `docente` con costrutti, ipotesi attese, punti delicati (le scelte fatte nel modello e le alternative accettabili), durata stimata e `er`; `pdp` (se richiesta, almeno la riduzione della documentazione o, se la traccia non la chiede, della definizione SQL); `griglia: {pesi: null}`; `verifica`.
-6. **Prova delle uscite.** Scrivi il documento in un file e lancia `node scripts/uscite_traccia.js TRACCIA.json --word --html`: nessun errore, avvisi letti; con `uso: verifica` guarda il Word come al solito.
-7. **Soluzione.** PNG del diagramma con `disegna_er.py` (guardalo), caricalo come asset della pagina come al passo 3 di «Soluzione da generare», poi `python3 scripts/soluzione_dashboard.py MODELLO.er --png <id> --uscita soluzione.json`, con `--tabelle TABELLE.sql` se la traccia chiede la definizione SQL delle tabelle (i `CREATE TABLE` come al passo 2 di «Soluzione da generare»).
-8. **Scrittura.** Un documento nuovo in `tracce`, con id `t-<data senza trattini>-<classe in minuscolo, solo lettere e cifre>-<4 caratteri a caso tra a-z e 0-9>` (come la pagina; senza data, quella di oggi). Campi: il JSON della traccia, `id`, `stato`, `creato` e `aggiornato` (ora ISO), `archiviata: false`, `richiesta` («Importata in chat: <da dove viene>»), `contesto: ""`, `pdpRichiesta`, `sessione` (l'indirizzo di questa chat, se c'è), `nota` (una riga: origine, che cosa è stato ricostruito, differenze dall'originale), `soluzione`.
-9. **Consegna.** In poche righe: la traccia è nella dashboard, con quale stato; che cosa hai ricostruito (modello, requisiti delle query); le differenze dall'originale (numerazione, refusi).
-
-## Installare
-
-Quando l'utente lo chiede («installa la dashboard delle tracce», comando `installa-tracce`) o quando serve la dashboard e non c'è.
-
-1. **Controlla che non ci sia già**: tra le pagine dell'utente (`strumenti-dashboard.md`), un artifact il cui titolo comincia con «Tracce di progettazione». Se c'è, passa ad «Aggiornare».
-2. **Pubblica** `assets/dashboard-tracce.html` con `icon: "diagram"`, la `description` «Tracce di progettazione di database: preset, revisione, soluzione, Word e HTML per Moodle.» e le capacità:
-   ```json
-   {"db": {}, "downloads": true, "assets": {},
-    "mcp": {"servers": [{"server": "Claude Code Remote", "tools": ["fire_trigger"]}]}}
-   ```
-3. **Crea l'attività programmata** (`create_trigger` del connettore Claude Code Remote; cercalo con `ToolSearch` se è differito): nome «Tracce di progettazione dalla dashboard», nessun orario, `initiation: "human_request"`, come prompt il testo di «Prompt dell'attività» con l'URL della pagina al posto di `{URL}`. Se lo strumento non c'è, salta il passo: la pagina darà una frase da incollare in chat.
-4. **Salva le impostazioni**: `set` di `impostazioni` / `avvio` con `{"trigger": "<id>", "versione": "<VERSIONE_PAGINA>"}`.
-5. **Collega le pagine del plugin** seguendo `references/navigazione.md` di `progettazione-quiz` (le altre pagine ricevono il link alla nuova).
-6. **Di' all'utente** in poche righe: la pagina è pronta e privata; al primo «Inizia» la pagina chiede di autorizzare il connettore; con che impostazione di approvazione è stata creata l'attività.
-
-## Aggiornare
-
-Quando una versione nuova del plugin porta una pagina diversa (`VERSIONE_PAGINA` di `assets/dashboard-tracce.html` diversa da quella pubblicata) o quando l'utente lo chiede: leggi la pagina pubblicata, ripubblica l'asset sullo stesso `url` senza `capabilities`, aggiorna `versione` in `impostazioni` / `avvio`, collega le pagine (`navigazione.md`). Le tracce restano.
-
-## Prompt dell'attività
-
-```
-Lavoro su una traccia di progettazione dalla dashboard «Tracce di progettazione» dell'utente ({URL}). Un messaggio successivo dice che cosa fare: «Traccia da creare: <id>», «Traccia da modificare: <id>» oppure «Soluzione da generare: <id>».
-Carica la skill tracce-progettazione e segui la sezione «Le sessioni avviate dalla pagina» di references/dashboard.md per quel messaggio; per la soluzione usa anche la skill diagrammi-er. La dashboard è quella dell'indirizzo qui sopra: leggi e scrivi la collezione `tracce` del suo database.
-Il messaggio con l'id arriva subito dopo questo: se questo messaggio non ha l'id, rispondi solo «Aspetto il messaggio con la traccia.» e aspetta il successivo, senza cercare tracce da solo.
-L'utente non è presente: non fare domande. Dove manca un dato prendi la scelta più ragionevole e scrivila nella nota della traccia.
-Se poi l'utente scrive in questa chat, la conversazione continua qui: ogni decisione presa con lui la salvi subito nella traccia, e se ti chiede la soluzione la generi qui.
-Alla fine scrivi un messaggio breve con quello che hai fatto e i dubbi da guardare nella dashboard.
-```

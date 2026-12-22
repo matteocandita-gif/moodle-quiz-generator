@@ -649,6 +649,52 @@ def controllo_mappe():
     return problemi
 
 
+def controllo_progettazione():
+    """I casi difficili di database, diagrammi, tracce e mappe (dati/casi-progettazione.json)."""
+    casi, problemi, d = leggi(DATI / "casi-progettazione.json"), [], nuova_cartella("progettazione")
+    for i, c in enumerate(casi["schemi"]):
+        er = d / ("schema%d.er" % i)
+        er.write_text(c["er"], encoding="utf-8")
+        ok, msg = lancia("diagrammi-er", "schema_relazionale.py", er)
+        ok2, msg2 = lancia("diagrammi-er", "disegna_er.py", er, d)
+        if not (ok and ok2):
+            problemi.append(fallito("diagrammi-er, %s" % c["nome"], msg + msg2))
+            continue
+        problemi += ["Schema relazionale, %s: manca «%s».\n%s" % (c["nome"], x, CORREGGI) for x in c["schema"] if x not in msg]
+        problemi += ["Diagramma, %s: manca l'avviso «%s».\n%s" % (c["nome"], x, CORREGGI) for x in c["disegno"] if x not in msg2]
+        if not c["disegno"] and "nel diagramma" in msg2:
+            problemi.append("Diagramma, %s: qualcosa si sovrappone.\n%s\n%s" % (c["nome"], msg2, CORREGGI))
+    codice = "import sys, json; sys.path.insert(0, sys.argv[1]); import schema_relazionale as s; print(json.dumps([s.plurale_parola(x) for x in sys.argv[2:]]))"
+    r = subprocess.run([sys.executable, "-c", codice, str(SKILL / "diagrammi-er/scripts")] + list(casi["plurali"]), capture_output=True, text=True)
+    for (sing, atteso), avuto in zip(casi["plurali"].items(), json.loads(r.stdout or "[]")):
+        if avuto != atteso:
+            problemi.append("Il plurale di «%s» è «%s» e non «%s».\n%s" % (sing, avuto, atteso, CORREGGI))
+    ok, msg = lancia("database-didattici", "costruisci.py", "--tutte", SKILL / "database-didattici/modelli/biblioteca.py", "--uscita", d)
+    if not ok:
+        return problemi + [fallito("costruisci.py", msg)]
+    for c in casi["query"]:
+        _, msg = lancia("database-didattici", "verifica_query.py", d / "biblioteca/medio/biblioteca_medio.db", "--soluzione", c["sql"])
+        if any(x not in msg for x in c["attesi"]) or any(x in msg for x in c["vietati"]):
+            problemi.append("verifica_query.py, %s: l'esito non è quello atteso.\n      %s\n%s" % (c["nome"], msg.strip().replace("\n", "\n      "), CORREGGI))
+    # nel Word e nell'HTML della soluzione un «|» dentro una cella resta un carattere
+    t = leggi(DATI / "traccia.json")
+    t["soluzione"] = {"documentazione": "| NOME | VINCOLI |\n|---|---|\n| **Stato** | aperto \\| chiuso |", "schema": "", "query": []}
+    scrivi(d / "traccia.json", t)
+    ok, msg = lancia("tracce-progettazione", "uscite_traccia.js", d / "traccia.json", "--soluzione-html", d / "s.html")
+    if not ok or "aperto | chiuso" not in (d / "s.html").read_text(encoding="utf-8"):
+        problemi.append("Soluzione di una traccia: una cella con «|» viene divisa.\n" + CORREGGI)
+    # i campi di gestione dell'editor non finiscono nel backup della mappa
+    m = dict(leggi(SKILL / "mappe-prerequisiti/references/esempio-html.json"), creato="2026-01-01T00:00:00Z", archiviato=False)
+    scrivi(d / "mappa.json", m)
+    ok, msg = lancia("mappe-prerequisiti", "crea_mbz.js", d / "mappa.json", d / "mbz")
+    if not ok:
+        return problemi + [fallito("crea_mbz.js", msg)]
+    with tarfile.open(next((d / "mbz").glob("*.mbz"))) as z:
+        if any(b"archiviato" in z.extractfile(n).read() for n in z.getnames() if n.endswith("data.xml")):
+            problemi.append("Nel backup della mappa ci sono i campi di gestione dell'editor.\n" + CORREGGI)
+    return problemi
+
+
 def controllo_database():
     """I database del catalogo si rigenerano identici dai loro modelli (gli stessi dati che hanno gli studenti)."""
     base = SKILL / "database-didattici"

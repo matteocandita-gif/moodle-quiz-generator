@@ -216,3 +216,7 @@ Una prenotazione è effettuata da un solo cliente ma può includere **una o più
 **Moto**(<u>Codice_veicolo</u>*, Cilindrata)
 
 **Conducenti**(<u>Cod_f</u>, Nome, Cognome)
+
+**Vincoli**
+
+- Auto: Cod_f_conducente può essere NULL (partecipazione facoltativa a «con»)

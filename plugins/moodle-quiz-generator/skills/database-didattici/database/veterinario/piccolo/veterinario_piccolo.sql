@@ -52,7 +52,7 @@ INSERT INTO Animali (IdAnimale, Nome, Specie, Razza, DataNascita, DataRegistrazi
 (4, 'Kira', 'Gatto', 'Persiano', '2014-09-13', '2024-12-31', 3),
 (5, 'Briciola', 'Gatto', 'Maine coon', '2022-06-04', '2026-01-01', 3),
 (6, 'Pallino', 'Gatto', 'Maine coon', '2024-04-13', '2024-06-26', 2),
-(7, 'Nina', 'Cane', 'Pastore tedesco', '2021-03-09', '2021-12-05', 4),
+(7, 'Nina', 'Cane', NULL, '2021-03-09', '2021-12-05', 4),
 (8, 'Luna', 'Pappagallo', 'Cocorita', '2010-05-25', '2019-05-08', 4),
 (9, 'Zeus', 'Gatto', 'Maine coon', '2015-06-04', '2021-08-28', 5),
 (10, 'Bianca', 'Gatto', 'Europeo', '2022-10-26', '2025-06-14', 5);

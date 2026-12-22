@@ -7,7 +7,7 @@ Uso:
 Regole (capitolo 3 del libro):
   - ogni entità diventa una relazione, con il nome al plurale e la chiave primaria sottolineata;
   - 1 a N: chiave esterna nella relazione dell'entità che partecipa con cardinalità massima 1; gli
-    attributi dell'associazione seguono la chiave esterna;
+    attributi dell'associazione seguono la chiave esterna; se la partecipazione è (0,1) possono essere NULL;
   - 1 a 1: chiave esterna dalla parte con partecipazione obbligatoria (se una delle due è opzionale),
     altrimenti nella prima entità o in quella indicata con «chiave esterna in»; la chiave esterna è unica;
   - N a N: una relazione nuova (Plurale1_Plurale2, o il nome dato con «tabella») con le due chiavi
@@ -43,7 +43,20 @@ GENERICI = {"codice", "cod", "id", "numero", "num", "nr", "nome", "n", "code", "
 INVARIABILI = {"auto", "moto", "foto", "radio", "bici", "film", "sport", "bar", "computer", "smartphone", "tablet",
                "software", "hardware", "hotel", "menu", "re", "specie", "serie", "crisi", "analisi", "tesi",
                "ipotesi", "sintesi", "diagnosi", "taxi", "gas", "camion", "quiz", "email", "app", "account",
-               "corso", "partner", "server", "router", "file", "web", "sito"}
+               "partner", "server", "router", "file", "web", "video", "cinema", "stage", "database", "euro", "online",
+               "offline", "yoga", "judo", "karate", "home", "live", "gorilla", "boa",
+               # parole con l'accento, che nei nomi si scrivono senza
+               "citta", "attivita", "universita", "facolta", "localita", "specialita", "societa", "qualita", "quantita",
+               "modalita", "proprieta", "unita", "novita", "nazionalita", "entita", "identita", "disponibilita",
+               "priorita", "comunita", "pubblicita", "eta", "caffe"}
+IRREGOLARI = {"uomo": "uomini", "zio": "zii", "arma": "armi", "ala": "ali", "collega": "colleghi", "greco": "greci"}
+# maschili in -a (plurale in -i): quelli in -ista e -gramma si riconoscono dalla fine
+MASCHILI_IN_A = {"atleta", "pilota", "poeta", "astronauta", "pediatra", "psichiatra", "geometra", "terapeuta",
+                 "fisioterapeuta", "problema", "sistema", "tema", "schema", "diploma", "panorama", "clima", "teorema",
+                 "stemma", "poema", "emblema", "dilemma", "dramma", "papa", "profeta", "pirata", "pianeta"}
+FEMMINILI_IN_ISTA = {"lista", "pista", "rivista", "vista", "intervista", "conquista", "provvista"}
+# in -ico e -aco il plurale è di solito in -ci (medico, tecnico, farmaco); negli altri in -co è in -chi (parco, gioco)
+PLURALI_IN_CHI = {"incarico", "carico", "scarico", "valico", "fico", "baco", "opaco"}
 PREPOSIZIONI = {"di", "d'", "del", "dello", "della", "dei", "degli", "delle", "da", "in", "per", "con", "a",
                 "al", "alla", "su", "tra", "fra"}
 NOTE, AVVISI = [], []
@@ -55,9 +68,14 @@ def senza_accenti(s):
 
 def plurale_parola(p):
     b = p.lower()
-    if b in INVARIABILI or not b or b[-1] not in "aeiou" or b[-1] in "àèéìòù":
+    if b in INVARIABILI or not b or b[-1] not in "aeiou":
         return p
-    if b.endswith(("ca", "ga")):
+    if b in IRREGOLARI:
+        nuovo = IRREGOLARI[b]
+        return nuovo.capitalize() if p[0].isupper() else nuovo
+    if b in MASCHILI_IN_A or b.endswith("gramma") or (b.endswith("ista") and b not in FEMMINILI_IN_ISTA):
+        nuovo = p[:-1] + "i"
+    elif b.endswith(("ca", "ga")):
         nuovo = p[:-1] + "he"
     elif b.endswith(("cia", "gia")):
         nuovo = p[:-1] + "e" if len(b) > 3 and b[-4] in "aeiou" else p[:-2] + "e"
@@ -65,10 +83,12 @@ def plurale_parola(p):
         nuovo = p[:-1] + "e"
     elif b.endswith("io"):
         nuovo = p[:-1]
-    elif b.endswith("co"):
-        nuovo = p[:-1] + ("hi" if len(b) <= 6 else "i")
+    elif b.endswith(("ico", "aco")) and b not in PLURALI_IN_CHI:
+        nuovo = p[:-1] + "i"
         AVVISI.append("plurale di «%s»: «%s», controllalo (-ci o -chi)" % (p, nuovo))
-    elif b.endswith("go"):
+    elif b.endswith("ologo") and b not in ("prologo", "monologo"):
+        nuovo = p[:-1] + "i"               # psicologo, biologo…
+    elif b.endswith(("co", "go")):
         nuovo = p[:-1] + "hi"
     elif b.endswith(("o", "e")):
         nuovo = p[:-1] + "i"
@@ -113,15 +133,18 @@ def nome_fk(attr, nome_entita, composta):
 
 
 class Campo:
-    def __init__(self, nome, pk=False, fk=False, facoltativo=False, opzionale=False):
+    def __init__(self, nome, pk=False, fk=False, facoltativo=False, opzionale=False, tipo=None, rif=None, gruppo=None):
         # facoltativo: può essere NULL; opzionale: viene da un attributo (0,1) del modello E/R
+        # per tabelle_sql.py: tipo = (tipo di dato, vincoli) dell'attributo; rif = (relazione, campo) a cui punta la
+        # chiave esterna; gruppo = i campi della stessa chiave esterna hanno lo stesso gruppo
+        self.tipo, self.rif, self.gruppo = tipo, rif, gruppo
         self.nome, self.pk, self.fk = nome, pk, fk
         self.facoltativo, self.opzionale = facoltativo or opzionale, opzionale
 
 
 class Relazione:
     def __init__(self, nome, origine):
-        self.nome, self.origine, self.campi = nome, origine, []
+        self.nome, self.origine, self.campi, self.unici = nome, origine, [], []
 
     def ha(self, nome):
         return any(c.nome.lower() == nome.lower() for c in self.campi)
@@ -131,6 +154,10 @@ class Relazione:
         while self.ha(campo.nome):
             campo.nome = "%s%d" % (nome, k)
             k += 1
+        if campo.nome != nome:
+            AVVISI.append("%s: «%s» c'è già, quindi il campo che si aggiunge diventa «%s», un nome che non dice niente: %s"
+                          % (self.nome, nome, campo.nome, "dai un nome che dica il ruolo con «chiave esterna:» "
+                             "nell'associazione" if campo.fk else "cambia il nome di uno dei due attributi"))
         if in_testa:
             # in testa, dopo le altre chiavi esterne già messe in testa
             i = 0
@@ -196,7 +223,7 @@ def traduci(m):
             base = [g_su[0]["gen"], nome]   # tutto giù: prima gli attributi ereditati
         for b in base:
             for a, k in ordine_attr(entita[b]):
-                r.aggiungi(Campo(a, pk=k, opzionale=a in entita[b]["opzionali"]))
+                r.aggiungi(Campo(a, pk=k, opzionale=a in entita[b]["opzionali"], tipo=entita[b]["tipi"].get(a)))
         if not r.chiave() and not e["deboli"]:
             AVVISI.append("«%s» non ha la chiave primaria" % nome)
     # tutto su: la generalizzazione prende gli attributi delle specializzazioni, opzionali
@@ -207,14 +234,15 @@ def traduci(m):
         fac = []
         for s_ in g["spec"]:
             for a, _ in ordine_attr(entita[s_]):
-                r.aggiungi(Campo(a, facoltativo=True))
+                r.aggiungi(Campo(a, facoltativo=True, tipo=entita[s_]["tipi"].get(a)))
                 fac.append(a)
         if g["campo_tipo"]:
-            r.aggiungi(Campo(g["campo_tipo"]))
+            r.aggiungi(Campo(g["campo_tipo"], tipo=("Elenco", "valori ammessi: {%s}" % ", ".join(g["spec"]))))
             vincoli.append("%s.%s: indica la specializzazione (%s)" % (r.nome, g["campo_tipo"], ", ".join(g["spec"])))
         if fac:
-            vincoli.append("%s: %s sono opzionali (NULL quando l'istanza non è della specializzazione che li ha)"
-                           % (r.nome, ", ".join(fac)))
+            uno = len(fac) == 1
+            vincoli.append("%s: %s %s (NULL quando l'istanza non è della specializzazione che %s ha)"
+                           % (r.nome, ", ".join(fac), "è opzionale" if uno else "sono opzionali", "lo" if uno else "li"))
     # ---- associazioni, dopo le sostituzioni delle gerarchie
     associazioni = []
     for a in m["associazioni"]:
@@ -227,6 +255,8 @@ def traduci(m):
             b["e1"], b["e2"] = x, y
             b["copia"] = len(copie) > 1
             b["spec_dup"] = x if x != e1 else (y if y != e2 else "")
+            # «tutto su»: l'associazione di una specializzazione passa alla generalizzazione, che può non averla
+            b["spostata"] = [n for n, prima in ((x, a["e1"]), (y, a["e2"])) if prima in assorbita]
             associazioni.append(b)
 
     # ---- chiavi delle entità deboli e delle specializzazioni (in ordine di dipendenza)
@@ -249,10 +279,10 @@ def traduci(m):
                 if gen not in risolte:
                     continue
                 r = rel[n]
-                proprie = [Campo(a, opzionale=a in entita[n]["opzionali"]) for a, _ in ordine_attr(entita[n])]
+                proprie = [Campo(a, opzionale=a in entita[n]["opzionali"], tipo=entita[n]["tipi"].get(a)) for a, _ in ordine_attr(entita[n])]
                 pk = pk_di(gen)
                 for c in pk:
-                    r.aggiungi(Campo(nome_fk(c.nome, gen, len(pk) > 1), pk=True, fk=True))
+                    r.aggiungi(Campo(nome_fk(c.nome, gen, len(pk) > 1), pk=True, fk=True, rif=(rel[gen], c), gruppo="isa"))
                 for c in proprie:
                     r.aggiungi(c)
                 risolte.add(n)
@@ -264,7 +294,7 @@ def traduci(m):
                     pk = pk_di(x)
                     for c in pk:
                         nome = b["fk"] if b["fk"] and len(pk) == 1 else nome_fk(c.nome, x, len(pk) > 1)
-                        r.aggiungi(Campo(nome, pk=True, fk=True), in_testa=True)
+                        r.aggiungi(Campo(nome, pk=True, fk=True, rif=(rel[x], c), gruppo=id(b)), in_testa=True)
                     b["fatta"] = True
                 risolte.add(n)
     if len(risolte) < len(rel):
@@ -273,12 +303,28 @@ def traduci(m):
 
     # ---- associazioni restanti
     extra = []
+
+    def segue_attributi(r, b, chiave_esterna, facoltativa):
+        """Gli attributi dell'associazione seguono la chiave esterna; se la partecipazione è facoltativa (0,1) la chiave
+        esterna è NULL quando il legame non c'è, e con lei anche questi attributi."""
+        campi = list(chiave_esterna)
+        for a, _ in b["ordine"]:
+            campo = Campo(a, facoltativo=facoltativa, opzionale=a in b["opzionali"], tipo=b["tipi"].get(a))
+            r.aggiungi(campo)
+            if not campo.opzionale:
+                campi.append(campo)
+        if facoltativa:
+            nomi = [c.nome for c in campi]
+            vincoli.append("%s: %s %s essere NULL (partecipazione facoltativa a «%s»)" % (
+                r.nome, nomi[0] if len(nomi) == 1 else ", ".join(nomi[:-1]) + (" ed " if nomi[-1][:1] in "Ee" else " e ") + nomi[-1],
+                "può" if len(nomi) == 1 else "possono", b["nome"]))
+
     for b in associazioni:
         if b.get("fatta"):
             # entità debole: gli attributi dell'associazione seguono la chiave esterna
             debole = b["e1"] if b["e1"] in identificanti and b in identificanti[b["e1"]] else b["e2"]
             for a, _ in b["ordine"]:
-                rel[debole].aggiungi(Campo(a, opzionale=a in b["opzionali"]))
+                rel[debole].aggiungi(Campo(a, opzionale=a in b["opzionali"], tipo=b["tipi"].get(a)))
             continue
         e1, e2, (min1, max1), (min2, max2) = b["e1"], b["e2"], b["c1"], b["c2"]
         if e1 == e2:
@@ -297,20 +343,27 @@ def traduci(m):
                 for i in (0, 1):
                     for c in pk:
                         nn = nomi[i] if nomi else "%s_%d" % (c.nome, i + 1)
-                        nuova.aggiungi(Campo(nn, pk=True, fk=True))
+                        nuova.aggiungi(Campo(nn, pk=True, fk=True, rif=(r, c), gruppo=i))
                 for a, _ in b["ordine"]:
-                    nuova.aggiungi(Campo(a, opzionale=a in b["opzionali"]))
+                    nuova.aggiungi(Campo(a, opzionale=a in b["opzionali"], tipo=b["tipi"].get(a)))
                 extra.append(nuova)
             else:
                 ruolo = re.findall(r"[^\s']+", b["nome"])[0].lower()
+                nuovi = []
+                # la chiave esterna sta in chi partecipa con massimo 1: può mancare se il minimo è 0
+                facoltativa = (min1 if max1 == "1" else min2) == "0" or b["spostata"]
                 for c in pk:
                     nn = b["fk"] if b["fk"] and len(pk) == 1 else "%s_%s" % (c.nome, ruolo)
                     if not b["fk"]:
                         AVVISI.append("«%s» (ricorsiva): chiave esterna «%s»; il nome che dice il ruolo si dà con "
                                       "«chiave esterna:»" % (b["nome"], nn))
-                    r.aggiungi(Campo(nn, fk=True))
-                for a, _ in b["ordine"]:
-                    r.aggiungi(Campo(a, opzionale=a in b["opzionali"]))
+                    campo = Campo(nn, fk=True, facoltativo=facoltativa, rif=(r, c), gruppo=id(b))
+                    r.aggiungi(campo)
+                    nuovi.append(campo)
+                if max1 == "1" and max2 == "1":
+                    vincoli.append("%s.%s: unico (associazione 1 a 1 «%s»)" % (r.nome, ", ".join(c.nome for c in nuovi), b["nome"]))
+                    r.unici.append(list(nuovi))
+                segue_attributi(r, b, nuovi, facoltativa)
             continue
         if max1 == "N" and max2 == "N":
             tab = b["tabella"] or "%s_%s" % (rel[e1].nome, rel[e2].nome)
@@ -322,9 +375,9 @@ def traduci(m):
                 pk = pk_di(x)
                 for c in pk:
                     nn = nomi[i] if nomi and len(pk) == 1 else nome_fk(c.nome, x, len(pk) > 1)
-                    nuova.aggiungi(Campo(nn, pk=True, fk=True))
+                    nuova.aggiungi(Campo(nn, pk=True, fk=True, rif=(rel[x], c), gruppo=i))
             for a, _ in b["ordine"]:
-                nuova.aggiungi(Campo(a, opzionale=a in b["opzionali"]))
+                nuova.aggiungi(Campo(a, opzionale=a in b["opzionali"], tipo=b["tipi"].get(a)))
             extra.append(nuova)
             continue
         if max1 == "1" and max2 == "1":
@@ -344,16 +397,25 @@ def traduci(m):
         r = rel[lato]
         pk = pk_di(altro)
         nomi_fk = []
+        nuovi = []
+        facoltativa = (min1 if lato == e1 else min2) == "0" or lato in b["spostata"]
         for c in pk:
             nn = b["fk"] if b["fk"] and len(pk) == 1 else nome_fk(c.nome, altro, len(pk) > 1)
-            campo = Campo(nn, fk=True)
+            campo = Campo(nn, fk=True, facoltativo=facoltativa, rif=(rel[altro], c), gruppo=id(b))
             r.aggiungi(campo)
+            nuovi.append(campo)
             nomi_fk.append(campo.nome)
         if max1 == "1" and max2 == "1":
             vincoli.append("%s.%s: unico (associazione 1 a 1 «%s»)" % (r.nome, ", ".join(nomi_fk), b["nome"]))
-        for a, _ in b["ordine"]:
-            r.aggiungi(Campo(a, opzionale=a in b["opzionali"]))
+            r.unici.append(list(nuovi))
+        segue_attributi(r, b, nuovi, facoltativa)
     tutte = list(rel.values()) + extra
+    visti = {}
+    for r in tutte:
+        if r.nome.lower() in visti:
+            AVVISI.append("due relazioni si chiamano «%s» (da «%s» e da «%s»): cambia nome a una con «tabella:» "
+                          "nell'associazione o «plurale:» nell'entità" % (r.nome, visti[r.nome.lower()], r.origine))
+        visti.setdefault(r.nome.lower(), r.origine)
     for r in tutte:
         opz = [c.nome for c in r.campi if c.opzionale]
         if opz:

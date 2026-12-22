@@ -2,6 +2,24 @@
 
 Le novità di ogni versione di «Moodle: quiz generator». Le righe segnate **Dashboard** cambiano la pagina «Bozze dei quiz», quelle segnate **Editor mappe** la pagina «Mappe dei prerequisiti», quelle segnate **Tracce** la pagina «Tracce di progettazione», quelle segnate **Correzione verifiche** la pagina con lo stesso nome: Claude propone di aggiornarle, e quiz e mappe salvati restano.
 
+## 0.16.31 — 22/12/2026
+
+Database, diagrammi E/R, tracce e mappe: errori trovati rigenerando le tracce, le mappe e i database veri.
+
+- **Controllo delle query** (`verifica_query.py`): con `HAVING COUNT(*)`, `IN (…)` o `ORDER BY COUNT(*)` alcune varianti sbagliate non venivano provate davvero, ma risultavano smascherate. Ora si provano, insieme agli estremi di `BETWEEN`; un apostrofo in un commento non crea più falsi allarmi.
+- **Nomi delle tabelle**: plurali corretti per molti nomi comuni (Corso → Corsi, Regista → Registi, Medico → Medici, Videogioco → Videogiochi; Citta resta Citta).
+- **Schema relazionale**: Claude segnala due tabelle o due campi con lo stesso nome, per esempio quando una partita si collega due volte alla squadra. Un'associazione 1 a 1 di un'entità con sé stessa ha il vincolo «unico».
+- **Campi che possono restare vuoti**: tra i vincoli dello schema relazionale ci sono anche le chiavi esterne facoltative, per esempio il tutor di un volontario, con gli attributi dell'associazione che le seguono.
+- **Diagrammi**: gli attributi di un'associazione non si sovrappongono più: se non ci stanno, si aprono a ventaglio. Lo script segnala da solo scritte, linee e forme che si toccano.
+- **Soluzione completa**: può contenere anche la definizione delle tabelle in SQL.
+- **Tracce** (pagina 1.5.1): nella documentazione, una cella con il carattere `|` non si divide più in due.
+- **Mappe**: il backup creato in chat non contiene più i campi di gestione dell'editor.
+- **Database didattici**: nel «Veterinario» piccolo mancava la razza vuota (NULL) dichiarata nella scheda; riconosciute tutte le parole riservate di MySQL; tolto dalla pagina un riferimento al computer dell'autore. Tutti i database del catalogo importati in MySQL 8 senza errori.
+- **Istruzioni delle tracce**: importazione e installazione in due file a parte, così chi crea una traccia legge meno; la soluzione dalla dashboard non genera più file che nessuno usa.
+- **Prove**: da 21 a 22 controlli automatici.
+- **Da fare**: aggiornare la pagina «Tracce di progettazione» (1.5.1). Le tracce salvate restano.
+- Prove superate.
+
 ## 0.16.30 — 22/12/2026
 
 La produzione dei quiz: errori trovati rigenerando 37 quiz veri. Le domande già in Moodle non cambiano da sole.

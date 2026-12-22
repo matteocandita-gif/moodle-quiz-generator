@@ -57,7 +57,7 @@ associazione con: Auto (0,1) -- Conducente (1,N)
 | `descrizione: …` | Doc | descrizione dell'entità |
 | `sinonimi: …` | Doc | sinonimi presenti nel testo (Utente, Stanza) |
 | `tipo ATTRIBUTO: TIPO; VINCOLI` | Doc | tipo di dato dall'elenco del libro e vincoli (`tipo PrezzoNotte: Decimale; valore > 0`); la chiave primaria si aggiunge da sola |
-| `plurale: …` | S | nome della relazione, se il plurale calcolato non va (`plurale: Compagnie`) |
+| `plurale: …` | S | nome della relazione, se il plurale calcolato non va (`plurale: Compagnie`): quelli calcolati sono nelle NOTE |
 | `larghezza: N` | D | larghezza minima del rettangolo in pixel, quando su un lato arrivano più linee e i rombi devono stargli di fronte (`larghezza: 420`) |
 
 - Un solo `*`: chiave semplice, pallino pieno. Più `*`: chiave composta; nel diagramma gli attributi della chiave stanno **sullo stesso lato**.
@@ -75,9 +75,9 @@ associazione con: Auto (0,1) -- Conducente (1,N)
 
 | Riga rientrata | Modulo | Significato |
 |---|---|---|
-| `sopra: …` · `sotto: …` · `sinistra: …` · `destra: …` · `attributi: …` | tutti | attributi dell'associazione (per un rombo tra due entità in colonna usa `sinistra` o `destra`) |
+| `sopra: …` · `sotto: …` · `sinistra: …` · `destra: …` · `attributi: …` | tutti | attributi dell'associazione (per un rombo tra due entità in colonna usa `sinistra` o `destra`); fino a tre per lato: se le etichette non ci stanno, i gambetti si aprono a ventaglio da soli |
 | `descrizione: …` · `tipo ATTRIBUTO: TIPO; VINCOLI` | Doc | come per le entità |
-| `chiave esterna: NOME` | S | nome della chiave esterna (1 a N, 1 a 1, ricorsiva 1 a N: `chiave esterna: id_capo`) |
+| `chiave esterna: NOME` | S | nome della chiave esterna (1 a N, 1 a 1, ricorsiva 1 a N: `chiave esterna: id_capo`); serve sempre quando la stessa entità si collega due volte (`CodSquadraCasa`, `CodSquadraOspite`) |
 | `chiavi esterne: A, B` | S | N a N: i nomi delle due chiavi esterne, nell'ordine delle entità (obbligatori nella N a N ricorsiva: `chiavi esterne: Id_seguace, Id_seguito`) |
 | `tabella: NOME` | S | N a N: nome della relazione nuova (predefinito Plurale1_Plurale2; per le ricorsive un nome che dica il legame: `tabella: Colleghi`) |
 | `chiave esterna in: ENTITA` | S | 1 a 1: in quale relazione va la chiave esterna, quando entrambe le partecipazioni sono obbligatorie o entrambe opzionali |

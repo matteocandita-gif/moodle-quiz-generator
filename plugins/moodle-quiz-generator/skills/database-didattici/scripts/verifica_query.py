@@ -100,6 +100,12 @@ def firma(db, risposta, tests, fk):
 
 # ---------------------------------------------------------------- varianti
 
+def senza_commenti(sql):
+    """Toglie i commenti (-- e /* */) fuori dalle stringhe: un apostrofo o una parola chiave in un commento non è codice."""
+    sql = re.sub(r"('(?:[^']|'')*'|\"[^\"]*\")|--[^\n]*|/\*.*?\*/", lambda m: m.group(1) or "", sql, flags=re.S)
+    return re.sub(r"(\bLIKE\s*)\"([^\"']*)\"", r"\1'\2'", sql, flags=re.I)      # LIKE "%x%": le varianti cercano gli apici
+
+
 def maschera(sql):
     """Sostituisce le stringhe con segnaposto, per mutare solo il codice."""
     lit = []
@@ -119,7 +125,46 @@ def chiave(col):
     return bool(re.match(r"(id|cod)\w*$|\w*id$|matricola$|isbn$|targa$|cf$|codice\w*$|piva$|numero\w*$", c))
 
 
-FINE_CLAUSOLA = r"(?=\bGROUP\s+BY\b|\bORDER\s+BY\b|\bHAVING\b|\bLIMIT\b|\bUNION\b|\)|;|$)"
+FINE = {"where": r"GROUP\s+BY\b|ORDER\s+BY\b|HAVING\b|LIMIT\b|UNION\b",
+        "on": r"(LEFT|RIGHT|INNER|CROSS|NATURAL|JOIN|WHERE|GROUP|ORDER|HAVING|LIMIT|UNION)\b",
+        "group": r"HAVING\b|ORDER\s+BY\b|LIMIT\b|UNION\b",
+        "having": r"ORDER\s+BY\b|LIMIT\b|UNION\b",
+        "order": r"LIMIT\b"}
+
+
+def clausole(m, inizio, tipo):
+    """(inizio, fine del nome, fine) di ogni clausola che comincia con «inizio»: finisce alla parola chiave che
+    segue, al ; o alla parentesi che chiude la sottoquery, non a una parentesi aperta dentro la clausola
+    (COUNT(*), IN (…), YEAR(Data))."""
+    out = []
+    for mm in re.finditer(inizio, m, re.I):
+        liv, i = 0, mm.end()
+        while i < len(m):
+            c = m[i]
+            if c == "(":
+                liv += 1
+            elif c == ")":
+                if not liv:
+                    break
+                liv -= 1
+            elif not liv and (c == ";" or (not (m[i - 1].isalnum() or m[i - 1] in "_.") and re.match(FINE[tipo], m[i:], re.I))):
+                break
+            i += 1
+        out.append((mm.start(), mm.end(), i))
+    return out
+
+
+def voci(testo):
+    """Le voci di un elenco separate da virgole, senza tagliare dentro le parentesi."""
+    out, cur, liv = [], "", 0
+    for c in testo:
+        liv += (c == "(") - (c == ")")
+        if c == "," and not liv:
+            out.append(cur)
+            cur = ""
+        else:
+            cur += c
+    return [v.strip() for v in out + [cur]]
 
 
 def varianti(sol):
@@ -139,13 +184,23 @@ def varianti(sol):
                 m[:mm.start()] + r + m[mm.end():], imp)
 
     # WHERE dimenticata (SELECT, UPDATE, DELETE)
-    for mm in re.finditer(r"\bWHERE\b.*?" + FINE_CLAUSOLA, m, re.I | re.S):
-        add("where", "WHERE dimenticata", m[:mm.start()] + m[mm.end():])
+    for a, _, z in clausole(m, r"\bWHERE\b", "where"):
+        add("where", "WHERE dimenticata", m[:a] + m[z:])
     # confronti
     sw = {">=": ">", "<=": "<", ">": ">=", "<": "<=", "<>": "=", "!=": "="}
     ogni(r"(?<![<>!=])(>=|<=|<>|!=|>|<)(?![=>])", lambda mm: sw[mm.group(1)], "confronto", "confronto al confine")
-    ogni(r"\bAND\b", " OR ", "logica", "AND al posto di OR")
-    ogni(r"\bOR\b", " AND ", "logica", "OR al posto di AND")
+    # BETWEEN comprende gli estremi: si prova a escluderne uno
+    estremo = r"(-?[\w.]+|\x00\d+\x00)"
+    for mm in re.finditer(r"([\w.]+(?:\([^()]*\))?)\s+BETWEEN\s+%s\s+AND\s+%s" % (estremo, estremo), m, re.I):
+        if mm.group(1).upper() == "NOT":
+            continue
+        for op1, op2, quale in ((">", "<=", "primo"), (">=", "<", "secondo")):
+            add("confronto", "BETWEEN senza il %s estremo" % quale, m[:mm.start()] + "(%s %s %s AND %s %s %s)" % (
+                mm.group(1), op1, mm.group(2), mm.group(1), op2, mm.group(3)) + m[mm.end():])
+    for mm in re.finditer(r"\bAND\b", m, re.I):
+        if not re.search(r"\bBETWEEN\s+\S+\s*$", m[:mm.start()], re.I):      # l'AND di BETWEEN non è una condizione
+            add("logica", "OR al posto di AND", m[:mm.start()] + "OR" + m[mm.end():])
+    ogni(r"\bOR\b", "AND", "logica", "AND al posto di OR")
     ogni(r"\bIS\s+NULL\b", "= NULL", "null", "«= NULL» al posto di IS NULL")
     ogni(r"\bIS\s+NOT\s+NULL\b", "IS NULL", "null", "IS NULL al posto di IS NOT NULL")
     ogni(r"\bNOT\s+IN\b", "IN", "logica", "IN al posto di NOT IN")
@@ -170,9 +225,8 @@ def varianti(sol):
     # JOIN
     ogni(r"\bLEFT\s+(OUTER\s+)?JOIN\b", "JOIN", "join", "JOIN interna al posto di LEFT JOIN")
     ogni(r"(?<!LEFT )(?<!OUTER )\b(INNER\s+)?JOIN\b", "LEFT JOIN", "join", "LEFT JOIN al posto di JOIN", imp=False)
-    for mm in re.finditer(r"\bON\b(.*?)(?=\bJOIN\b|\bLEFT\b|\bINNER\b|\bWHERE\b|\bGROUP\b|\bORDER\b|\bHAVING\b|\bLIMIT\b|;|$)", m, re.I | re.S):
-        add("join", "condizione della JOIN sbagliata o dimenticata (prodotto cartesiano)",
-            m[:mm.start()] + "ON 1 = 1 " + m[mm.end():])
+    for a, _, z in clausole(m, r"\bON\b", "on"):
+        add("join", "condizione della JOIN sbagliata o dimenticata (prodotto cartesiano)", m[:a] + "ON 1 = 1 " + m[z:])
     # aggregati
     ogni(r"\bCOUNT\s*\(\s*DISTINCT\s+", "COUNT(", "aggregato", "COUNT senza DISTINCT")
     ogni(r"\bCOUNT\s*\(\s*(?!\*|DISTINCT)[\w.]+\s*\)", "COUNT(*)", "aggregato", "COUNT(*) al posto di COUNT(colonna)")
@@ -181,25 +235,25 @@ def varianti(sol):
     ogni(r"\bAVG\s*\(", "SUM(", "aggregato", "SUM al posto di AVG", imp=False)
     ogni(r"\bSELECT\s+DISTINCT\b", "SELECT", "distinct", "DISTINCT dimenticato")
     # GROUP BY senza una delle colonne
-    for mm in re.finditer(r"\bGROUP\s+BY\b(.*?)(?=\bHAVING\b|\bORDER\b|\bLIMIT\b|;|\)|$)", m, re.I | re.S):
-        cols = [c.strip() for c in mm.group(1).split(",")]
+    for a, n, z in clausole(m, r"\bGROUP\s+BY\b", "group"):
+        cols = voci(m[n:z])
         if len(cols) > 1:
             for k in range(len(cols)):
                 resto = cols[:k] + cols[k + 1:]
                 # togliere una colonna non chiave quando la chiave resta è equivalente (dipendenza funzionale)
                 imp = chiave(cols[k]) or not any(chiave(c) for c in resto)
                 add("group", "GROUP BY senza «%s»" % cols[k],
-                    m[:mm.start()] + "GROUP BY " + ", ".join(resto) + " " + m[mm.end():], imp)
-    for mm in re.finditer(r"\bHAVING\b.*?(?=\bORDER\b|\bLIMIT\b|;|\)|$)", m, re.I | re.S):
-        add("group", "HAVING dimenticato", m[:mm.start()] + m[mm.end():])
+                    m[:a] + "GROUP BY " + ", ".join(resto) + " " + m[z:], imp)
+    for a, _, z in clausole(m, r"\bHAVING\b", "having"):
+        add("group", "HAVING dimenticato", m[:a] + m[z:])
     # ORDER BY
-    for mm in re.finditer(r"\bORDER\s+BY\b.*?(?=\bLIMIT\b|;|\)|$)", m, re.I | re.S):
-        add("ordine", "ORDER BY dimenticato", m[:mm.start()] + m[mm.end():], imp=False)
-        primo = re.match(r"(\s*ORDER\s+BY\s+[\w.()*]+)(\s+(ASC|DESC)\b)?", mm.group(0), re.I)
-        if primo:
-            verso = (primo.group(3) or "ASC").upper()
-            nuovo = primo.group(1) + (" ASC" if verso == "DESC" else " DESC")
-            add("ordine", "ordinamento al contrario", m[:mm.start()] + nuovo + mm.group(0)[primo.end():] + m[mm.end():])
+    for a, n, z in clausole(m, r"\bORDER\s+BY\b", "order"):
+        add("ordine", "ORDER BY dimenticato", m[:a] + m[z:], imp=False)
+        chiavi = voci(m[n:z])
+        verso = re.search(r"\s+(ASC|DESC)$", chiavi[0], re.I)
+        prima = chiavi[0][:verso.start()] if verso else chiavi[0]
+        chiavi[0] = prima + (" ASC" if verso and verso.group(1).upper() == "DESC" else " DESC")
+        add("ordine", "ordinamento al contrario", m[:a] + "ORDER BY " + ", ".join(chiavi) + " " + m[z:])
     ogni(r"\bLIMIT\s+\d+(\s*,\s*\d+)?", "", "limit", "LIMIT dimenticato")
     return out
 
@@ -278,22 +332,36 @@ def pari_merito(db, sol, tests, fk=True):
 
 # ---------------------------------------------------------------- controllo
 
+NON_ESEGUIBILE = re.compile(r"syntax error|incomplete input|no such |misuse of |ambiguous column|unrecognized token", re.I)
+
+
 def controlla(db, sol, tests, fk=True, nome=""):
+    sol = senza_commenti(sol).strip().rstrip(";")
     base = firma(db, sol, tests, fk)
     if all(not r for r, e in base) and not any(e for r, e in base):
         print("ATTENZIONE %s: la soluzione e i test non producono nessuna riga: il confronto non distingue niente" % nome)
     vs = varianti(sol)
-    scoperte, mancate = 0, []
+    if any(NON_ESEGUIBILE.search(e) for _, es in base for e in es):
+        print("ATTENZIONE %s: la soluzione o un test non funziona in SQLite: %s" % (
+            nome, next(e for _, es in base for e in es if NON_ESEGUIBILE.search(e))))
+    errori_base = {e for _, es in base for e in es}
+    scoperte, mancate, rotte = 0, [], []
     for cat, desc, s, imp in vs:
-        if firma(db, s, tests, fk) != base:
+        f = firma(db, s, tests, fk)
+        if any(NON_ESEGUIBILE.search(e) for _, es in f for e in es if e not in errori_base):
+            # la variante non è SQL valido: non dice niente sui dati, quindi non conta come smascherata
+            rotte.append((desc, s))
+        elif f != base:
             scoperte += 1
         else:
             mancate.append((cat, desc, s, imp))
     imp_m = [x for x in mancate if x[3]]
     pari = pari_merito(db, sol, tests, fk)
     stato = "OK" if not imp_m and not pari else "DA RIVEDERE"
-    print("%s %s: %d varianti, %d smascherate%s" % (stato, nome or "soluzione", len(vs), scoperte,
-          "" if not mancate else ", %d no" % len(mancate)))
+    print("%s %s: %d varianti, %d smascherate%s%s" % (stato, nome or "soluzione", len(vs), scoperte,
+          "" if not mancate else ", %d no" % len(mancate), "" if not rotte else ", %d non eseguibili" % len(rotte)))
+    for desc, s in rotte:
+        print("   (i) %s: variante non eseguibile, controllala a mano\n      %s" % (desc, " ".join(s.split())[:200]))
     for cat, desc, s, imp in mancate:
         print("   %s %s\n      %s\n      -> %s" % ("NO " if imp else "(i)", desc, " ".join(s.split())[:200], CONSIGLI.get(cat, "")))
     for k, ra, rb in pari:

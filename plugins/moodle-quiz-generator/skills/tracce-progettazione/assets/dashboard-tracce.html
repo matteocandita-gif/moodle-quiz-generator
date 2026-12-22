@@ -963,7 +963,8 @@ pre.codice{background:var(--code);border:1px solid var(--line);border-radius:7px
      completa di diagrammi-er. */
   function mdBlocchi(testo) {
     var righe = String(testo || "").split("\n"), out = [], i = 0;
-    var celle = function (x) { return x.trim().replace(/^\||\|$/g, "").split("|").map(function (c) { return c.trim(); }); };
+    /* \| dentro una cella è un carattere, non un separatore (documentazione.py lo scrive così) */
+    var celle = function (x) { return x.trim().replace(/\\\|/g, "\u0001").replace(/^\||\|$/g, "").split("|").map(function (c) { return c.trim().replace(/\u0001/g, "|"); }); };
     while (i < righe.length) {
       var r = righe[i];
       if (/^\s*\|/.test(r)) {
@@ -1230,7 +1231,7 @@ if (typeof require !== "undefined" && typeof module !== "undefined" && require.m
 <script>
 (function(){
 "use strict";
-var VERSIONE_PAGINA="1.5.0";
+var VERSIONE_PAGINA="1.5.1";
 var CONNETTORE="Claude Code Remote";
 var $=function(s){return document.querySelector(s);};
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});};
@@ -1303,7 +1304,7 @@ function md(t){
   while(i<righe.length){
     var r=righe[i];
     if(/^\s*\|/.test(r)){var tab=[];while(i<righe.length&&/^\s*\|/.test(righe[i])){tab.push(righe[i]);i++;}
-      var celle=function(x){return x.trim().replace(/^\||\|$/g,"").split("|").map(function(c){return c.trim();});};
+      var celle=function(x){return x.trim().replace(/\\\|/g,"\u0001").replace(/^\||\|$/g,"").split("|").map(function(c){return c.trim().replace(/\u0001/g,"|");});};
       var h=celle(tab[0]),corpo=tab.slice(2).map(celle);
       out.push('<div class="tabella"><table><thead><tr>'+h.map(function(c){return"<th>"+inline(c)+"</th>";}).join("")+"</tr></thead><tbody>"+corpo.map(function(rr){return"<tr>"+rr.map(function(c){return"<td>"+inline(c)+"</td>";}).join("")+"</tr>";}).join("")+"</tbody></table></div>");continue;}
     if(/^#{1,4}\s/.test(r)){out.push("<p><strong>"+inline(r.replace(/^#+\s*/,""))+"</strong></p>");i++;continue;}

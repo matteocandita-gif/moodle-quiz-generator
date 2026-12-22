@@ -352,7 +352,8 @@
      completa di diagrammi-er. */
   function mdBlocchi(testo) {
     var righe = String(testo || "").split("\n"), out = [], i = 0;
-    var celle = function (x) { return x.trim().replace(/^\||\|$/g, "").split("|").map(function (c) { return c.trim(); }); };
+    /* \| dentro una cella è un carattere, non un separatore (documentazione.py lo scrive così) */
+    var celle = function (x) { return x.trim().replace(/\\\|/g, "\u0001").replace(/^\||\|$/g, "").split("|").map(function (c) { return c.trim().replace(/\u0001/g, "|"); }); };
     while (i < righe.length) {
       var r = righe[i];
       if (/^\s*\|/.test(r)) {

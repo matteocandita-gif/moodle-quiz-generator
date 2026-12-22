@@ -3,7 +3,8 @@
 
 Uso:
     python3 soluzione.py MODELLO.er [CARTELLA] [--file=html|docx|md|html,docx]
-                         [--parti=traccia,ipotesi,diagramma,documentazione,schema,query] [--scala=1.25]
+                         [--parti=traccia,ipotesi,diagramma,documentazione,schema,tabelle,query]
+                         [--tabelle=TABELLE.sql] [--scala=1.25]
 
 Scrive in CARTELLA (predefinita: quella del file .er):
   - MODELLO.html (predefinito): una pagina sola, con il diagramma dentro il file; si apre nel browser,
@@ -14,8 +15,9 @@ Scrive in CARTELLA (predefinita: quella del file .er):
 
 Parti, in quest'ordine (predefinite tutte; quelle vuote si omettono): traccia (blocco «traccia:» della
 descrizione), ipotesi aggiuntive, diagramma E/R (servono le posizioni), documentazione (entità, associazioni,
-vincoli non esprimibili), schema relazionale (con i vincoli), query SQL (blocchi «query:»). Ogni parte si può produrre anche da sola con il
-suo script: disegna_er.py, documentazione.py, schema_relazionale.py.
+vincoli non esprimibili), schema relazionale (con i vincoli), definizione delle tabelle in SQL (i CREATE TABLE del
+file dato con --tabelle, quando la traccia li chiede), query SQL (blocchi «query:»). Ogni parte si può produrre anche da
+sola con il suo script: disegna_er.py, documentazione.py, schema_relazionale.py.
 """
 import base64
 import html
@@ -29,13 +31,13 @@ from modello_er import leggi  # noqa: E402
 import documentazione as doc  # noqa: E402
 import schema_relazionale as sr  # noqa: E402
 
-PARTI = ("traccia", "ipotesi", "diagramma", "documentazione", "schema", "query")
+PARTI = ("traccia", "ipotesi", "diagramma", "documentazione", "schema", "tabelle", "query")
 FORMATI = ("html", "docx", "md")
 
 
 # ---------------------------------------------------------------- contenuto comune ai formati
 
-def prepara(testo_er, parti, base, scala):
+def prepara(testo_er, parti, base, scala, tabelle=""):
     """Blocchi: ("h1"|"h2"|"h3", testo), ("p", testo), ("ul", [testi]), ("img", percorso, alt),
     ("tabella", intestazione, righe), ("schema", relazioni, vincoli)."""
     m = leggi(testo_er)
@@ -47,9 +49,12 @@ def prepara(testo_er, parti, base, scala):
         b += [("h2", "Ipotesi aggiuntive"), ("ul", list(m["ipotesi"]))]
     if "diagramma" in parti:
         import disegna_er
-        from drawio_png import disegna, leggi_modello
+        from drawio_png import disegna, leggi_modello, sovrapposizioni
         open(base + ".drawio", "w", encoding="utf-8").write(disegna_er.costruisci(leggi(testo_er)))
-        disegna(leggi_modello(base + ".drawio"), scala).save(base + ".png")
+        modello = leggi_modello(base + ".drawio")
+        disegna(modello, scala).save(base + ".png")
+        for av in sovrapposizioni(modello):
+            print("AVVISO: " + av)
         print("OK: %s.drawio e %s.png" % (base, base))
         b += [("h2", "Diagramma E/R"), ("img", base + ".png", "Diagramma E/R: " + m["titolo"])]
     if "documentazione" in parti:
@@ -69,6 +74,10 @@ def prepara(testo_er, parti, base, scala):
         for av in sr.AVVISI:
             print("AVVISO: " + av)
         b += [("h2", "Schema relazionale"), ("schema", relazioni, vincoli)]
+    if "tabelle" in parti and tabelle.strip():
+        # un blocco per tabella, così nel Word un CREATE TABLE non si spezza tra due pagine
+        b.append(("h2", "Definizione delle tabelle in SQL"))
+        b += [("codice", x.strip("\n")) for x in re.split(r"\n\s*\n", tabelle.strip("\n"))]
     if "query" in parti and m["query"]:
         b.append(("h2", "Query SQL"))
         for i, q in enumerate(m["query"], 1):
@@ -77,9 +86,10 @@ def prepara(testo_er, parti, base, scala):
 
 
 def pezzi_inline(testo):
-    """**grassetto** e *corsivo* -> [(testo, grassetto, corsivo)]."""
+    """**grassetto** e *corsivo* -> [(testo, grassetto, corsivo)]. L'asterisco delle chiavi esterne (CodA*, CodB*)
+    non è corsivo: il corsivo comincia dopo uno spazio o una parentesi."""
     out = []
-    for parte in re.split(r"(\*\*[^*]+\*\*|\*[^*\s][^*]*\*)", testo):
+    for parte in re.split(r"(\*\*[^*]+\*\*|(?<![^\s(«\"])\*[^*\s](?:[^*]*[^*\s])?\*(?![\w*]))", testo):
         if not parte:
             continue
         if parte.startswith("**") and parte.endswith("**"):
@@ -320,6 +330,7 @@ def rendi_docx(blocchi, percorso):
         elif k == "codice":
             p = d.add_paragraph()
             p.paragraph_format.left_indent = Cm(0.5)
+            p.paragraph_format.keep_together = True
             for i, riga in enumerate(bl[1].split("\n")):
                 if i:
                     p.add_run().add_break()
@@ -368,7 +379,8 @@ def main():
     os.makedirs(cartella, exist_ok=True)
     base_nome = os.path.splitext(os.path.basename(src))[0]
     base = os.path.join(cartella, base_nome)
-    blocchi = prepara(open(src, encoding="utf-8").read(), parti, base, float(opz.get("scala", 1.25)))
+    tabelle = open(opz["tabelle"], encoding="utf-8").read() if opz.get("tabelle") else ""
+    blocchi = prepara(open(src, encoding="utf-8").read(), parti, base, float(opz.get("scala", 1.25)), tabelle)
     if "html" in formati:
         open(base + ".html", "w", encoding="utf-8").write(rendi_html(blocchi))
         print("OK: %s.html" % base)

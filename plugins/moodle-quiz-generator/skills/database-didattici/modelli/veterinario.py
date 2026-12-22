@@ -103,6 +103,9 @@ def genera(g, t):
         if animali[k][4] > animali[k][5] - datetime.timedelta(days=60):
             animali[k][4] = animali[k][5] - datetime.timedelta(days=g.intero(90, 2000))
     animali[0][2], animali[0][3] = "Gatto", "Europeo"
+    # la trappola di Razza NULL c'è in ogni taglia, anche quando il caso non ne ha dato nessuna
+    if all(a[3] is not None for a in animali):
+        animali[6][3] = None
     animali = [tuple(a) for a in animali]
     # veterinari: specializzazioni dalla lista; l'ultimo, appena arrivato, non ha ancora visitato
     veterinari = []

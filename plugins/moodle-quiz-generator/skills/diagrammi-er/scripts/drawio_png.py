@@ -257,6 +257,95 @@ def colore(v, predefinito):
     return {"black": "#000000", "white": "#ffffff"}.get(v.lower(), predefinito)
 
 
+# ---------------------------------------------------------------- controllo delle sovrapposizioni
+
+def _taglia(a, b, r):
+    """Il segmento a-b attraversa il rettangolo r = (x0, y0, x1, y1)?"""
+    t0, t1 = 0.0, 1.0
+    for p, d, lo, hi in ((a[0], b[0] - a[0], r[0], r[2]), (a[1], b[1] - a[1], r[1], r[3])):
+        if abs(d) < 1e-9:
+            if p <= lo or p >= hi:
+                return False
+            continue
+        u, v = sorted(((lo - p) / d, (hi - p) / d))
+        t0, t1 = max(t0, u), min(t1, v)
+        if t0 >= t1:
+            return False
+    return True
+
+
+def sovrapposizioni(modello):
+    """Che cosa si tocca nel diagramma: scritte sopra altre scritte, forme o linee, e forme sopra altre forme.
+    Restituisce frasi da stampare come avvisi; nessuna frase = niente si sovrappone."""
+    celle = {}
+    for el in modello.iter("mxCell"):
+        c = Cella(el)
+        celle[c.id] = c
+    # a quale entità o associazione appartiene ogni gruppo di attributi
+    padrone = {c.parent: testo_semplice(c.valore) for c in celle.values()
+               if c.vertex and not c.relativa and forma(c) in ("rettangolo", "rombo")}
+    scritte, forme, linee = [], [], []
+    for c in celle.values():
+        if c.edge:
+            pts = percorso_linea(celle, c)
+            linee.append((c.id, pts))
+        elif c.vertex and c.relativa and c.parent in celle and celle[c.parent].edge:
+            linea = celle[c.parent]
+            px, py = punto_lungo(percorso_linea(celle, linea), (c.x + 1) / 2)
+            px, py = px + c.offset[0], py + c.offset[1]
+            t, fs = testo_semplice(c.valore), float(c.st.get("fontSize") or 11)
+            l = font(fs).getlength(t)
+            a_chi = [testo_semplice(celle[k].valore) for k in (linea.source, linea.target) if k in celle]
+            scritte.append(("%s di «%s»" % (t, "» e «".join(x for x in a_chi if x)), c.parent,
+                            (px - l / 2, py - fs * 0.45, px + l / 2, py + fs * 0.45)))
+        elif c.vertex and forma(c) == "testo":
+            x, y, w, h = box(celle, c)
+            t, fs = testo_semplice(c.valore), float(c.st.get("fontSize") or 12)
+            l, al, va = font(fs).getlength(t), c.st.get("align", "center"), c.st.get("verticalAlign", "middle")
+            tx = x + (w - l) / 2 if al == "center" else (x + 2 if al == "left" else x + w - l - 2)
+            ty = y + (h - fs) / 2 if va == "middle" else (y + 1 if va == "top" else y + h - fs - 1)
+            di = padrone.get(c.parent, "")
+            scritte.append(("«%s»%s" % (t, " di «%s»" % di if di else ""), None, (tx, ty + 1, tx + l, ty + fs - 1)))
+        elif c.vertex and forma(c) in ("rettangolo", "rombo"):
+            x, y, w, h = box(celle, c)
+            forme.append((testo_semplice(c.valore), c.id, (x, y, x + w, y + h), forma(c)))
+    tocca = lambda a, b: min(a[2], b[2]) - max(a[0], b[0]) > 1 and min(a[3], b[3]) - max(a[1], b[1]) > 1
+
+    def dentro_forma(r, b, tipo):
+        if tipo == "rettangolo":
+            return tocca(r, b)
+        cx, cy, mw, mh = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2, (b[2] - b[0]) / 2, (b[3] - b[1]) / 2
+        vx, vy = min(max(cx, r[0]), r[2]), min(max(cy, r[1]), r[3])      # il punto del rettangolo più vicino al centro
+        return abs(vx - cx) / mw + abs(vy - cy) / mh < 0.96
+
+    out = []
+    for i, (na, _, a) in enumerate(scritte):
+        for nb, _, b in scritte[i + 1:]:
+            if tocca(a, b):
+                out.append("%s si sovrappone a %s" % (na, nb))
+        for nome, _, b, tipo in forme:
+            if dentro_forma(a, b, tipo):
+                out.append("%s finisce sopra «%s»" % (na, nome))
+    for ns, sua, r in scritte:
+        for cid, pts in linee:
+            if cid != sua and any(_taglia(p, q, r) for p, q in zip(pts, pts[1:])):
+                out.append("una linea passa sopra %s" % ns)
+                break
+    for i, (na, ida, a, ta) in enumerate(forme):
+        for nb, _, b, tb in forme[i + 1:]:
+            # due rombi, o un rombo e un rettangolo: si confronta il rettangolo (o l'ingombro) con l'altra forma
+            if tocca(a, b) and dentro_forma(b if ta == "rombo" else a, a if ta == "rombo" else b, "rombo" if "rombo" in (ta, tb) else ta):
+                out.append("«%s» e «%s» si sovrappongono" % (na, nb))
+        for cid, pts in linee:
+            if ida not in (celle[cid].source, celle[cid].target):
+                dentro = (a[0] + 3, a[1] + 3, a[2] - 3, a[3] - 3) if ta == "rettangolo" else \
+                    ((a[0] * 3 + a[2]) / 4 + 2, (a[1] * 3 + a[3]) / 4 + 2, (a[0] + a[2] * 3) / 4 - 2, (a[1] + a[3] * 3) / 4 - 2)
+                if any(_taglia(p, q, dentro) for p, q in zip(pts, pts[1:])):
+                    out.append("una linea attraversa «%s»" % na)
+                    break
+    return ["nel diagramma %s: sposta qualcosa (posizioni, lati degli attributi, griglia)" % x for x in dict.fromkeys(out)]
+
+
 # ---------------------------------------------------------------- disegno
 
 def disegna(modello, scala=1.0, forza=False):
