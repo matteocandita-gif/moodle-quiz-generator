@@ -240,6 +240,42 @@ def controllo_produzione():
     return ["Produzione, casi difficili: %s.\n%s" % (m, CORREGGI) for m in manca]
 
 
+def controllo_dom():
+    """I test che eseguono lo script della pagina: le prove del browser simulato, e l'esempio di tracce-dom.md che
+    si genera fino al backup, passa con la sua soluzione e non passa con gli errori tipici."""
+    r = subprocess.run([sys.executable, "test_dom.py"], cwd=RADICE / "sviluppo" / "prototipo-html-con-file", capture_output=True, text=True)
+    if "PROVE DOM FALLITE: 0" not in r.stdout:
+        return ["Browser simulato (sviluppo/prototipo-html-con-file/dom_finto.js):\n      %s\n   CHE COSA FARE: il README di quella cartella, "
+                "«Modificare il prototipo»." % (r.stdout + r.stderr).strip()[-1500:].replace("\n", "\n      ")]
+    testo = (SKILL / "progettazione-quiz/references/tracce-dom.md").read_text(encoding="utf-8")
+    esempio = re.search(r"```text\n(.*?)\n```", testo, re.S).group(1)
+
+    def solo_dom(righe):
+        righe[:] = [dict(righe[0], pos="A1", pag=1, titolo="Sconto", tipologia="sito_html", punti=6, stato="approvata",
+                         traccia="Scrivere lo script della pagina.", correzione="", coderunner=esempio)]
+    d = _casi(solo_dom)
+    ok, msg = _produci(d, d / "uscita")
+    if not ok:
+        return [fallito("Esempio di tracce-dom.md", msg)]
+    xml = (d / "uscita" / "casi.xml").read_text(encoding="utf-8")
+    if "nell'anteprima dell'editor non funziona" in msg:
+        return ["L'esempio di tracce-dom.md non usa alert, ma la generazione avvisa lo stesso.\n" + CORREGGI]
+    if 'mostra("risultato", 180)' not in xml:
+        return ["L'esempio di tracce-dom.md non arriva nell'XML.\n" + CORREGGI]
+    sys.path.insert(0, str(SKILL / "materiali-moodle" / "scripts"))
+    import da_dashboard as dd
+    problemi = []
+    for nome, prima, dopo in (("condizione rovesciata", "prezzo > 100", "prezzo < 100"), ("funzione con le parentesi", "calcolaSconto);", "calcolaSconto());"),
+                              ("elemento sbagliato", '("risultato").', '("calcola").')):
+        try:
+            dd.specifica_sito({"tipoQuiz": "ED"}, {"tipologia": "sito_html", "coderunner": esempio.replace(prima, dopo)})
+            problemi.append("Un esercizio sul DOM sbagliato (%s) passa tutti i test.\n%s" % (nome, CORREGGI))
+        except ValueError as e:
+            if "non supera tutti i controlli" not in str(e):
+                problemi.append("Esercizio sul DOM, %s: messaggio inatteso: %s\n%s" % (nome, e, CORREGGI))
+    return problemi
+
+
 def _modifica_in_moodle(mbz, nuovo, cambi):
     """Una copia del backup in cui alcune domande hanno una versione 2, come dopo una modifica in Moodle.
     cambi: [(posizione, elemento, testo, testo nuovo)]."""

@@ -40,10 +40,11 @@ Stanno in `references/`. Leggi solo quelli che servono, **quando servono**: per 
 | **Per la scaletta** | il preset del tipo: `preset-esercitazioni.md` (ED, EDT, EP, ER), `preset-verifiche.md` (V, VT, RT) o `preset-studio.md` (SD); `catalogo.md` (le tipologie di domanda) |
 | | `tracce-pagine.md` se il quiz ha pagine di spiegazione, di esempio svolto o di preparazione (esercitazioni, quiz liberi) |
 | | `tracce-html.md` se è di HTML e CSS: basta la prima parte, «Per la scaletta» |
+| | `tracce-dom.md` se il JavaScript lavora sulla pagina (DOM, eventi, campi): basta la prima parte, «Per la scaletta» |
 | | `tracce-php.md` se ha un «Sito PHP con l'editor» o una «Consegna PHP (.zip)» |
 | | `tracce-ia.md` se insegna a usare un assistente IA |
 | **Per il dettaglio** | `regole-comuni.md` (le regole di ogni domanda, le stesse di `materiali-moodle`) e `formato-consegna.md` (le convenzioni che la parte 2 trasforma in Moodle) |
-| | le tracce del linguaggio, formato di «Soluzione e test» compreso: `tracce-html.md`, `tracce-javascript.md`, `tracce-sql.md`, `tracce-php.md`; `tracce-consegna.md` se gli studenti consegnano file o ci sono controlli automatici di HTML e CSS |
+| | le tracce del linguaggio, formato di «Soluzione e test» compreso: `tracce-html.md`, `tracce-javascript.md`, `tracce-dom.md`, `tracce-sql.md`, `tracce-php.md`; `tracce-consegna.md` se gli studenti consegnano file o ci sono controlli automatici di HTML e CSS |
 | **Quando capita** | `revisione.md`: l'utente ha modificato, commentato o aggiunto qualcosa nella dashboard |
 | | `importare.md`: c'è un backup da portare nella dashboard, o domande corrette direttamente in Moodle |
 | | `preferenze-regole.md`: il docente vuole salvare, vedere o togliere una preferenza |

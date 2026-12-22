@@ -2,6 +2,18 @@
 
 Le novità di ogni versione di «Moodle: quiz generator». Le righe segnate **Dashboard** cambiano la pagina «Bozze dei quiz», quelle segnate **Editor mappe** la pagina «Mappe dei prerequisiti», quelle segnate **Tracce** la pagina «Tracce di progettazione», quelle segnate **Correzione verifiche** la pagina con lo stesso nome: Claude propone di aggiornarle, e quiz e mappe salvati restano.
 
+## 0.16.34 — 22/12/2026
+
+Gli esercizi di JavaScript sulla pagina (DOM) si correggono da soli. Finora i controlli leggevano lo script senza eseguirlo, e un esercizio sbagliato poteva prendere tutti i punti.
+
+- **Controlli che eseguono lo script** (nuovi, nei siti con l'editor e nelle consegne in .zip): un test scrive nei campi, fa clic e guarda che cosa compare, per esempio `scrivi("prezzo", 200)`, `clic("calcola")`, `mostra("risultato", 180)`. Ci sono anche elementi aggiunti, mostrati o nascosti, classi, colori, finestre di avviso, menù, caselle, tempo che passa, numeri casuali e funzioni che restituiscono un valore.
+- **Messaggi per lo studente**: che cosa è stato provato, che cosa si vede e che cosa doveva vedersi. Quando il motivo si riconosce, lo dicono: la riga dell'errore, un evento non collegato, una funzione collegata con le parentesi, un campo letto troppo presto, un modulo che ricarica la pagina, `innerHtml` al posto di `innerHTML`.
+- **Istruzioni nuove** (`tracce-dom.md`): quali esercizi scegliere per il DOM, come scrivere tracce e test. Prima, chiedendo un quiz di JavaScript, Claude poteva scegliere domande che girano fuori dal browser.
+- **Limiti**: i controlli usano un browser simulato, confrontato con Chrome su 96 prove. Non conosce posizioni, animazioni, disegni e librerie esterne. L'anteprima dell'editor non apre `alert` e `prompt`: Claude usa messaggi scritti nella pagina, e la generazione avvisa se la soluzione li usa.
+- **Da fare in Moodle** (una volta, l'amministratore): aggiornare il prototipo `html_con_file`, sostituendo il Template e il testo della domanda prototipo. Le domande già fatte non cambiano. `css_con_test` e `php_sito` hanno lo stesso template: si possono aggiornare con calma.
+- **Prove**: da 22 a 23 controlli automatici. Nessuna pagina da aggiornare.
+- Prove superate.
+
 ## 0.16.33 — 22/12/2026
 
 - **Tracce** (pagina 1.5.2): nella vista «Soluzione» le ipotesi aggiuntive comparivano due volte, da sole e in testa alla documentazione. Ora si vedono una volta, come nel Word e nell'HTML.

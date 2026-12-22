@@ -56,6 +56,12 @@ Per scrivere una pagina o un sito ci sono tre tipologie con controlli automatici
 
 Per il PHP ci sono il **sito PHP con l'editor** (pagine HTML e PHP scritte in Moodle) e la **consegna PHP** (il sito fatto con XAMPP, caricato in .zip): in tutti e due le pagine PHP girano davvero e i controlli inviano il modulo dello studente. Nelle esercitazioni il controllo è tollerante: accetta nomi di pagine e campi diversi da quelli della traccia e guarda solo i dati che contano, così gli studenti non perdono tempo a ricopiare.
 
+## Quiz con JavaScript sulla pagina
+
+Quando lo script lavora sulla pagina (pulsanti, campi, elementi che compaiono), l'esercizio è un **sito con l'editor**: lo studente trova la pagina già pronta, scrive lo script e lo prova nell'anteprima. I controlli eseguono davvero lo script: scrivono nei campi, fanno clic e guardano il risultato. Lo studente legge che cosa è stato provato e che cosa doveva comparire: «Prova: scrivo «200» in prezzo, premo «Calcola». Risultato: l'elemento con id="risultato" mostra «Totale: 200 euro», invece deve mostrare «180»».
+
+I controlli trovano gli elementi con il loro `id`, quindi gli id li dà la traccia o la pagina di partenza. Non vedono posizioni, animazioni e disegni. Nell'editor i messaggi si scrivono nella pagina, perché l'anteprima non apre le finestre `alert`. Serve il prototipo `html_con_file` aggiornato alla versione 0.16.34.
+
 ## Le tue preferenze
 
 Le regole con cui Claude prepara i quiz (punti, tempi, struttura delle verifiche, stile delle domande, nomi) sono **predefinite**: valgono finché non le cambi. Puoi farlo in qualunque momento, in chat:

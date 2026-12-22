@@ -182,6 +182,7 @@ CONTROLLI = [
     ("Catalogo delle tipologie uguale nella pagina", skill.controllo_catalogo),
     ("Dal database ai file e ritorno", skill.controllo_dati_dashboard),
     ("Produzione: casi difficili", skill.controllo_produzione),
+    ("JavaScript sulla pagina (DOM): test che eseguono lo script", skill.controllo_dom),
     ("Importazione di un backup", skill.controllo_importazione),
     ("Importare, rigenerare e confrontare con Moodle", skill.controllo_giro_completo),
     ("Copia PDP e domanda delle note", skill.controllo_pdp),

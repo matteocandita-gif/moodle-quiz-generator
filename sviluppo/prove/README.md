@@ -31,9 +31,11 @@ Dura un minuto e mezzo. Servono Node, PHP, un browser (Chrome o Chromium) e Play
 
 18. I casi difficili di database, E/R, tracce e mappe (`dati/casi-progettazione.json`): plurali, nomi doppi e campi facoltativi nello schema, tabelle in SQL, scritte sovrapposte nel diagramma, varianti sbagliate delle query, celle con «|», campi di gestione delle mappe.
 
+19. I test che eseguono lo script della pagina (`sviluppo/prototipo-html-con-file/test_dom.py`), e l'esempio di `tracce-dom.md`: si genera fino al backup, passa con la soluzione e non con gli errori tipici.
+
 15. La griglia di valutazione con un numero di livelli diverso da cinque: fasce, livello raggiunto, descrittori, tabella (e le colonne del Word, nel controllo 13).
 
-I controlli 1-7 stanno in `prova_tutto.py`, 8-13 e 15-18 in `controlli_skill.py`, 14 in `controlli_pagine.py`.
+I controlli 1-7 stanno in `prova_tutto.py`, 8-13 e 15-19 in `controlli_skill.py`, 14 in `controlli_pagine.py`.
 
 ## Che cosa NON controlla
 

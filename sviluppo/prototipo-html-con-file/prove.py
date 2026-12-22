@@ -1,4 +1,4 @@
-"""Prove del template del prototipo html_con_file: lancia le quattro serie di prove e dice se sono tutte superate.
+"""Prove del template del prototipo html_con_file: lancia tutte le serie di prove e dice se sono tutte superate.
 
     python3 prove.py
 
@@ -10,7 +10,7 @@ import subprocess
 import sys
 
 QUI = os.path.dirname(os.path.abspath(__file__))
-SERIE = ["test_prove.py", "test_css.py", "test_js.py", "test_link.py", "test_stile.py", "test_editor.py", "test_php.py"]
+SERIE = ["test_prove.py", "test_css.py", "test_js.py", "test_dom.py", "test_link.py", "test_stile.py", "test_editor.py", "test_php.py"]
 male = []
 for nome in SERIE:
     r = subprocess.run([sys.executable, os.path.join(QUI, nome)], cwd=QUI, capture_output=True, text=True)

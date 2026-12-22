@@ -74,4 +74,5 @@ Servono a scegliere. Come si scrive ogni domanda è in `regole-comuni.md`, `form
 | scrive pagine HTML e PHP dentro la domanda, anche con un database | `sito_php`, controllo esatto | `sito_php`, controllo tollerante |
 | consegna un sito PHP fatto con XAMPP | — | `consegna_php` |
 
+- **JavaScript sulla pagina** (DOM): non è una tipologia a sé, ma un `sito_html` o una `consegna_auto` con i test che eseguono lo script (`tracce-dom.md`). Le tipologie CodeRunner JS non hanno la pagina.
 - **CodeRunner** (righe con «CodeRunner» nel tipo): la traccia si scrive senza campi Cloze né opzioni; soluzione e test vanno nel campo `coderunner`. SQL e PHP hanno il database del quiz.

@@ -137,6 +137,36 @@ FUNZIONI_JS = [
     ("diagnosi_node()", "Solo per il docente, in una domanda di prova: dice se node funziona su Jobe."),
 ]
 
+FUNZIONI_DOM = [
+    ("js_si_avvia()", "Aprendo la pagina gli script partono senza errori, di scrittura e di esecuzione. Conviene come "
+     "primo test: è quello che spiega perché gli altri non passano."),
+    ('scrivi("prezzo", 200)', "Azione: scrive nel campo con quell'id (input o textarea), oppure sceglie l'opzione di "
+     "un menù select, per valore o per testo. " + CODICE % 'scrivi("prezzo", "")' + " lo svuota."),
+    ('spunta("privacy")', "Azione: spunta una casella o un pallino; con " + CODICE % "False" + " toglie la spunta."),
+    ('clic("calcola")', "Azione: fa clic sull'elemento; " + CODICE % 'clic("piu", 3)' + " tre volte. Un clic sul pulsante "
+     "di un modulo lo invia, come nel browser."),
+    ('evento("foto", "mouseover")', "Azione: un altro evento (dblclick, mouseover, mouseout…)."),
+    ('tasto("cerca", "Enter")', "Azione: preme un tasto mentre si è nel campo."),
+    ("aspetta(2)", "Azione: fa passare i secondi per setTimeout e setInterval, senza aspettare davvero."),
+    ('rispondi("Anna", False)', "Le risposte a prompt e confirm, nell'ordine; va scritto per primo. None è Annulla."),
+    ("casuali(0.1, 0.9)", "I valori che darà Math.random(), nell'ordine: rende prevedibile un dado o un'estrazione."),
+    ('mostra("risultato", 180)', "L'elemento, o il campo, contiene il testo (anche più d'uno; maiuscole e spazi non "
+     "contano) e si vede. Un numero si confronta come numero: 180 va bene in «180.00 euro» e non in «1800»."),
+    ('non_mostra("lista", "Pane")', "L'elemento non contiene quel testo."),
+    ('vuoto("messaggio")', "L'elemento, o il campo, è vuoto."),
+    ('visibile("menu")', "L'elemento si vede. Conta display, visibility e hidden, anche con una classe del CSS; "
+     + CODICE % 'nascosto("menu")' + " è il contrario."),
+    ('quanti("#lista li", 3)', "Nella pagina ci sono tanti elementi per quel selettore."),
+    ('ha_classe("menu", "aperto")', "L'elemento ha la classe in quel momento; con " + CODICE % "False" + " in fondo, "
+     "non ce l'ha."),
+    ('ha_stile("box", "background-color", "yellow")', "La proprietà CSS ha quel valore in quel momento (o uno dei valori "
+     "indicati). I colori si confrontano come colori: red e #ff0000 sono uguali."),
+    ('ha_attributo("foto", "src", "img/2.jpg")', "L'attributo ha quel valore in quel momento; senza valore, basta che ci sia."),
+    ('avviso("Scrivi il nome")', "Si è aperta una finestra alert con quel testo; " + CODICE % "nessun_avviso()"
+     + ": non se n'è aperta nessuna."),
+    ('restituisce("sconto(200)", 180)', "Chiama una funzione dello script e controlla che cosa restituisce."),
+]
+
 FUNZIONI_STILE = [
     ("stile_interno()", "C'è un " + CODICE % "&lt;style&gt;" + " con almeno una regola, dentro il head."),
     ("stile_interno_senza_errori()", "Nelle regole scritte nel " + CODICE % "&lt;style&gt;" + " della pagina "
@@ -149,7 +179,7 @@ FUNZIONI_STILE = [
      "proprietà e con il valore (" + CODICE % 'in_linea("p", "color", "green")' + ")."),
 ]
 
-FUNZIONI = FUNZIONI_HTML + FUNZIONI_CARTELLA + FUNZIONI_CSS + FUNZIONI_STILE + FUNZIONI_JS
+FUNZIONI = FUNZIONI_HTML + FUNZIONI_CARTELLA + FUNZIONI_CSS + FUNZIONI_STILE + FUNZIONI_JS + FUNZIONI_DOM
 
 DESCRIZIONE_PROTOTIPO = "\n".join([
     "<p>Prototipo <strong>html_con_file</strong>: controlla la pagina HTML consegnata dallo studente "
@@ -231,7 +261,13 @@ DESCRIZIONE_PROTOTIPO = "\n".join([
     tabella(["Test", "Che cosa controlla"], [(m(f), d) for f, d in FUNZIONI_STILE]),
     "<p><strong>Funzioni di controllo: il JavaScript</strong></p>",
     tabella(["Test", "Che cosa controlla"], [(m(f), d) for f, d in FUNZIONI_JS]),
-    "<p>I controlli JavaScript leggono il codice, non lo eseguono: non dicono se lo script fa quello che "
+    "<p><strong>Funzioni di controllo: eseguire la pagina</strong></p>",
+    "<p>Queste funzioni aprono la pagina in un browser simulato ed eseguono lo script. Un test è un elenco di passi, "
+    "uno per riga: prima le azioni, poi che cosa si deve vedere. Per esempio " + m('scrivi("prezzo", 200)') + ", "
+    + m('clic("calcola")') + ", " + m('mostra("risultato", 180)') + " su tre righe. Gli elementi si indicano con il loro "
+    "id. Ogni test riapre la pagina da capo.</p>",
+    tabella(["Test", "Che cosa fa"], [(m(f), d) for f, d in FUNZIONI_DOM]),
+    "<p>Gli altri controlli JavaScript leggono il codice senza eseguirlo: non dicono se lo script fa quello che "
     "deve. Se " + m("diagnosi_node()") + " dice che node non parte (per esempio per il limite di memoria), "
     "aumenta il limite di memoria del prototipo.</p>",
     "<p><strong>Che cosa vede lo studente.</strong> Sopra il riquadro di caricamento, il promemoria del campo "

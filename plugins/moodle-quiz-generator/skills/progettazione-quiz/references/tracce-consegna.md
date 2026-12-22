@@ -51,7 +51,7 @@ orari.html ha il link per tornare a index.html
 
 ## I controlli
 
-I controlli leggono i file consegnati, non li eseguono e non guardano la pagina nel browser. Ogni test riparte dalla pagina principale. I messaggi, in italiano e con il numero di riga, dicono che cosa non va anche quando il problema vero è un altro (un `src` che porta a `img/Logo.png` mentre il file si chiama `img/logo.png`, un foglio di stile che non si apre perché il percorso è sbagliato).
+I controlli leggono i file consegnati e non guardano la pagina nel browser. Solo quelli dell'ultima tabella, «Eseguire la pagina», eseguono lo script (`tracce-dom.md`). Ogni test riparte dalla pagina principale. I messaggi, in italiano e con il numero di riga, dicono che cosa non va anche quando il problema vero è un altro (un `src` che porta a `img/Logo.png` mentre il file si chiama `img/logo.png`, un foglio di stile che non si apre perché il percorso è sbagliato).
 
 <!-- funzioni-html-con-file: inizio (si rigenera con sviluppo/prototipo-html-con-file/crea_prototipo.py: non modificarla a mano) -->
 **La pagina HTML**
@@ -116,6 +116,30 @@ I controlli leggono i file consegnati, non li eseguono e non guardano la pagina 
 | `id_coerenti()` | Ogni id cercato con `getElementById` o `querySelector` con # esiste nella pagina: l'errore che lo studente vede solo come «non succede niente». |
 | `nessuno_script_interno()` | Niente codice dentro `<script>` nella pagina e niente attributi `onclick`, `onload`…: tutto sta nel file .js. |
 | `diagnosi_node()` | Solo per il docente, in una domanda di prova: dice se node funziona su Jobe. |
+
+**Eseguire la pagina (un passo per riga: prima le azioni, poi che cosa si deve vedere)**
+
+| Test | Che cosa controlla |
+|---|---|
+| `js_si_avvia()` | Aprendo la pagina gli script partono senza errori, di scrittura e di esecuzione. Conviene come primo test: è quello che spiega perché gli altri non passano. |
+| `scrivi("prezzo", 200)` | Azione: scrive nel campo con quell'id (input o textarea), oppure sceglie l'opzione di un menù select, per valore o per testo. `scrivi("prezzo", "")` lo svuota. |
+| `spunta("privacy")` | Azione: spunta una casella o un pallino; con `False` toglie la spunta. |
+| `clic("calcola")` | Azione: fa clic sull'elemento; `clic("piu", 3)` tre volte. Un clic sul pulsante di un modulo lo invia, come nel browser. |
+| `evento("foto", "mouseover")` | Azione: un altro evento (dblclick, mouseover, mouseout…). |
+| `tasto("cerca", "Enter")` | Azione: preme un tasto mentre si è nel campo. |
+| `aspetta(2)` | Azione: fa passare i secondi per setTimeout e setInterval, senza aspettare davvero. |
+| `rispondi("Anna", False)` | Le risposte a prompt e confirm, nell'ordine; va scritto per primo. None è Annulla. |
+| `casuali(0.1, 0.9)` | I valori che darà Math.random(), nell'ordine: rende prevedibile un dado o un'estrazione. |
+| `mostra("risultato", 180)` | L'elemento, o il campo, contiene il testo (anche più d'uno; maiuscole e spazi non contano) e si vede. Un numero si confronta come numero: 180 va bene in «180.00 euro» e non in «1800». |
+| `non_mostra("lista", "Pane")` | L'elemento non contiene quel testo. |
+| `vuoto("messaggio")` | L'elemento, o il campo, è vuoto. |
+| `visibile("menu")` | L'elemento si vede. Conta display, visibility e hidden, anche con una classe del CSS; `nascosto("menu")` è il contrario. |
+| `quanti("#lista li", 3)` | Nella pagina ci sono tanti elementi per quel selettore. |
+| `ha_classe("menu", "aperto")` | L'elemento ha la classe in quel momento; con `False` in fondo, non ce l'ha. |
+| `ha_stile("box", "background-color", "yellow")` | La proprietà CSS ha quel valore in quel momento (o uno dei valori indicati). I colori si confrontano come colori: red e #ff0000 sono uguali. |
+| `ha_attributo("foto", "src", "img/2.jpg")` | L'attributo ha quel valore in quel momento; senza valore, basta che ci sia. |
+| `avviso("Scrivi il nome")` | Si è aperta una finestra alert con quel testo; `nessun_avviso()`: non se n'è aperta nessuna. |
+| `restituisce("sconto(200)", 180)` | Chiama una funzione dello script e controlla che cosa restituisce. |
 <!-- funzioni-html-con-file: fine -->
 
 ## Il prototipo in Moodle

@@ -56,7 +56,7 @@ Una tabella con, per ogni domanda: pagina, posizione, argomento, tipo, che cosa 
 
 Il quiz resta in **feedback differito** (impostazioni «verifica» del `.mbz`): le domande di teoria, i Cloze e le risposte multiple non mostrano il feedback fino alla restituzione. Le domande **CodeRunner** seguono le loro opzioni: lo studente esegue il codice e vede il risultato dei test, in tutti i linguaggi. Quindi:
 
-- in JavaScript, SQL e PHP non nascondere il pulsante di controllo (`hidecheck` resta 0) e non ridurre il controllo alla sola sintassi; fanno eccezione i siti con l'editor e gli esercizi con controllo di HTML e CSS, con i controlli nascosti (`controllo: nascosto`), perché direbbero allo studente che cosa manca;
+- in JavaScript, SQL e PHP non nascondere il pulsante di controllo (`hidecheck` resta 0) e non ridurre il controllo alla sola sintassi; fanno eccezione i siti con l'editor e gli esercizi con controllo di HTML e CSS (non quelli di JavaScript sulla pagina, `tracce-dom.md`), con i controlli nascosti (`controllo: nascosto`), perché direbbero allo studente che cosa manca;
 - scrivi i test pensando che lo studente li vede: descrizioni chiare, casi diversi tra loro;
 - aggiungi almeno un **test nascosto** con dati diversi da quelli visibili, così una risposta costruita sui valori degli esempi non passa.
 

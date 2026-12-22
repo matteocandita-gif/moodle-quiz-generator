@@ -209,7 +209,7 @@ def scrivi(percorso, domande):
 
 def tabella_funzioni():
     """La tabella delle funzioni in Markdown, per tracce-consegna.md (stesso elenco della descrizione)."""
-    from testi import FUNZIONI_HTML, FUNZIONI_CARTELLA, FUNZIONI_CSS, FUNZIONI_STILE, FUNZIONI_JS
+    from testi import FUNZIONI_HTML, FUNZIONI_CARTELLA, FUNZIONI_CSS, FUNZIONI_STILE, FUNZIONI_JS, FUNZIONI_DOM
     def md(testo):
         # il codice in linea si mette da parte prima di togliere i tag, così <link> e <style> restano
         codici = []
@@ -223,7 +223,8 @@ def tabella_funzioni():
     parti = []
     for titolo, righe in (("La pagina HTML", FUNZIONI_HTML), ("La cartella del sito e i collegamenti", FUNZIONI_CARTELLA),
                           ("Il CSS", FUNZIONI_CSS), ("Il CSS nella pagina: `<style>` e attributo style", FUNZIONI_STILE),
-                          ("Il JavaScript", FUNZIONI_JS)):
+                          ("Il JavaScript", FUNZIONI_JS),
+                          ("Eseguire la pagina (un passo per riga: prima le azioni, poi che cosa si deve vedere)", FUNZIONI_DOM)):
         parti.append("**%s**\n\n| Test | Che cosa controlla |\n|---|---|\n" % titolo
                      + "\n".join("| `%s` | %s |" % (f, md(d)) for f, d in righe))
     return "\n\n".join(parti)
@@ -240,8 +241,8 @@ def aggiorna_tracce():
 
 
 def main():
-    if facciata.allinea():
-        print("facciata di mysqli ricopiata in template.py da domande-php-mysqli-mock: rilancia python3 prove.py")
+    for cosa in facciata.allinea():
+        print("ricopiata in template.py %s: rilancia python3 prove.py" % cosa)
     scrivi(ASSET, [prototipo()])
     scrivi(ASSET_CSS, [prototipo("css_con_test")])
     scrivi(ASSET_PHP, [prototipo("php_sito")])

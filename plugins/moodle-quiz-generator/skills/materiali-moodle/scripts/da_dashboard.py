@@ -1311,6 +1311,15 @@ def specifica_sito(quiz, r):
         errore = controlla_test_consegna(t["codice"], funzioni)
         if errore:
             raise ValueError(errore)
+    if tipologia == "sito_html":
+        # l'anteprima è un iframe isolato: queste funzioni lì non si aprono o danno errore, e lo studente non capisce perché
+        fuori = sorted(set(re.findall(r"\b(alert|prompt|confirm)\s*\(|\b(localStorage|sessionStorage)\b",
+                                      " ".join(c for p, c in files.items() if p.endswith((".js", ".html"))))))
+        fuori = [a or b for a, b in fuori]
+        if fuori:
+            print("AVVISO: riga %s: la soluzione usa %s, che nell'anteprima dell'editor non funziona: meglio un messaggio "
+                  "scritto nella pagina, oppure una consegna di file (tracce-dom.md di progettazione-quiz)."
+                  % (r.get("pos") or "?", ", ".join(fuori)), file=sys.stderr)
     sito = sito_json(files, cartelle, immagini)
     partenza = sito_json(p_files, p_cartelle, p_immagini) if (p_files or p_cartelle or p_immagini) else ""
     import xml.etree.ElementTree as ET

@@ -1,6 +1,6 @@
 # Tracce delle domande CodeRunner JavaScript
 
-Da leggere quando il quiz ha domande CodeRunner JavaScript. Le regole generali sono in `SKILL.md` («Le tracce») e `regole-comuni.md`, le convenzioni della traccia in `formato-consegna.md`.
+Da leggere quando il quiz ha domande CodeRunner JavaScript. **Se lo script lavora sulla pagina** (`document`, eventi, campi) queste domande non vanno bene: `tracce-dom.md`. Le regole generali sono in `SKILL.md` («Le tracce») e `regole-comuni.md`, le convenzioni della traccia in `formato-consegna.md`.
 
 ## Domande CodeRunner JavaScript
 
@@ -24,4 +24,4 @@ Il prototipo è «Javascript (con gapfiller)» se la tipologia è `compl_eseguit
 
 - Scegli dati di test che, oltre a dare output diversi tra loro, coprano i casi limite.
 - Verifica soluzione e codice di partenza con Node prima di scriverli.
-- Le convenzioni JavaScript (niente `alert` né `document`, `prompt` e `console.log`) sono quelle di `domande-coderunner-js`.
+- Le convenzioni JavaScript di queste domande (niente `alert` né `document`, `prompt` e `console.log`) sono quelle di `domande-coderunner-js`.
