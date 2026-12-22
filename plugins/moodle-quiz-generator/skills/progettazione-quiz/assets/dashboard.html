@@ -923,13 +923,13 @@ const CAT_RAW=[
  ["comelavoriamo","Come lavoriamo oggi","Pagine","Descrizione","ED EP ER EDT","p",""],
  ["paginablocco","Pagina del blocco","Pagine","Descrizione","ED ER EDT SD","p","Spiegazione"],
  ["vf","Vero/falso","Concetti","Vero/falso","VT RT ED ER EDT SD","",""],
- ["multipla","Risposta multipla (una giusta)","Concetti","Risposta multipla","VT RT ED ER EDT SD","",""],
- ["crocette","Risposta multipla (più giuste)","Concetti","Risposta multipla","VT RT ED ER EDT SD","",""],
- ["breve","Risposta breve","Concetti","Risposta breve","VT RT ED EDT SD","",""],
+ ["multipla","Risposta multipla (una giusta)","Concetti","Risposta multipla","V VT RT ED ER EDT SD","",""],
+ ["crocette","Risposta multipla (più giuste)","Concetti","Risposta multipla","V VT RT ED ER EDT SD","",""],
+ ["breve","Risposta breve","Concetti","Risposta breve","VT RT ED ER EDT SD","",""],
  ["corrispondenza","Corrispondenza","Concetti","Corrispondenza","VT RT ED ER EDT SD","",""],
- ["cloze_testo","Completamento di testo","Concetti","Cloze","VT RT ED ER EDT","",""],
- ["ordine","Metti in ordine","Concetti","Cloze","VT RT ED EDT","",""],
- ["teoria_aperta","Teoria a risposta aperta","Concetti","Aperta","V VT RT SD","om",""],
+ ["cloze_testo","Completamento di testo","Concetti","Cloze","V VT RT ED EP ER EDT","",""],
+ ["ordine","Metti in ordine","Concetti","Cloze","VT RT ED ER EDT","",""],
+ ["teoria_aperta","Teoria a risposta aperta","Concetti","Aperta","V VT RT ED ER EDT SD","om",""],
  ["esempio_svolto","Esempio svolto da leggere","Lettura del codice","Cloze","ED ER","","Esempio svolto"],
  ["tracciamento","Tracciamento","Lettura del codice","Cloze","V RT ED EP ER","","Tracciamento"],
  ["lettura_output","Lettura dell'output","Lettura del codice","Cloze","V RT ED EP ER","","Tracciamento"],
@@ -993,18 +993,18 @@ const TIPI={
  LIB:{nome:"Libero (senza preset)",p100:false,tempoRule:"nessuna",seq:false,senzaPreset:true,parti:[[0,"Pagina","pag"],[1,"Domanda","dom"]],
    gruppi:[{id:"pag",n:"Pagine",p:null,m:null},{id:"dom",n:"Domande",p:null,m:null}]},
  ED:{nome:"Esercitazione con spiegazione di dettaglio",p100:true,oltre100:true,tempoRule:"margine",seq:true,parti:SEQ_PARTI,
-   gruppi:[{id:"pag",n:"Pagine",p:0,m:[10,15]},{id:"es",n:"Esempio svolto e completamento",p:20,m:15},{id:"dbg",n:"Debugging",p:25,m:15},{id:"gui",n:"Esercizio guidato",p:20,m:15},{id:"fin",n:"Esercizi finali",p:35,m:25}]},
+   gruppi:[{id:"pag",n:"Pagine",p:0,m:[20,25]},{id:"es",n:"Comprensione e completamento",p:30,m:[20,25]},{id:"dbg",n:"Debugging",p:15,m:[5,10]},{id:"gui",n:"Esercizio guidato",p:20,m:15},{id:"fin",n:"Esercizi finali",p:35,m:30}]},
  EDT:{nome:"Esercitazione con spiegazione · solo teoria",p100:true,oltre100:true,tempoRule:"margine",seq:false,cinque:true,parti:[[0,"Apertura","pag"],[1,"Pagina di spiegazione","pag"],[2,"Domande di comprensione","comp"]],
-   gruppi:[{id:"pag",n:"Pagine",p:0,m:null},{id:"comp",n:"Domande di comprensione",p:100,m:null}]},
+   gruppi:[{id:"pag",n:"Pagine",p:0,m:null},{id:"comp",n:"Domande di comprensione",p:100,m:null,almeno:true}]},
  /* teoria divisa in parti, dopo ogni parte le sue domande chiuse e aperte; navigazione sequenziale */
  SD:{nome:"Esercitazione con studio e domande sequenziale",p100:false,tempoRule:"margine",seq:false,studio:true,parti:[[1,"Pagina di teoria","pag"],[2,"Domande chiuse","chi"],[3,"Domande aperte","ape"]],
    gruppi:[{id:"pag",n:"Pagine di teoria",p:0,m:null},{id:"chi",n:"Domande chiuse",p:null,m:null},{id:"ape",n:"Domande aperte",p:null,m:null}]},
- V:{nome:"Verifica di programmazione",p100:true,tempoRule:"quota",seq:false,parti:[[1,"Base","base"],[2,"Avanzata","avz"]],
-   gruppi:[{id:"base",n:"Parte base",p:85,m:null},{id:"avz",n:"Parte avanzata",p:15,m:null}]},
- VT:{nome:"Verifica teorica",p100:true,tempoRule:"quota",seq:false,parti:BLOOM,
-   gruppi:[{id:"b1",n:"Ricordare",p:20,m:null},{id:"b2",n:"Comprendere",p:30,m:null},{id:"b3",n:"Applicare",p:20,m:null},{id:"b4",n:"Analizzare",p:15,m:null},{id:"b5",n:"Valutare / creare",p:15,m:null}]},
- RT:{nome:"Ripasso teorico (verifica formativa)",p100:false,tempoRule:"quota",seq:false,parti:BLOOM,
-   gruppi:BLOOM.map(function(b){return {id:b[2],n:b[1],p:null,m:null};})},
+ V:{nome:"Verifica di programmazione",p100:true,tempoRule:"quota",seq:false,parti:[[0,"Istruzioni","pag"],[1,"Base","base"],[2,"Avanzata","avz"]],
+   gruppi:[{id:"pag",n:"Istruzioni",p:0,m:null},{id:"base",n:"Parte base",p:85,m:null},{id:"avz",n:"Parte avanzata",p:15,m:null}]},
+ VT:{nome:"Verifica teorica",p100:true,tempoRule:"quota",seq:false,parti:[[0,"Istruzioni","pag"]].concat(BLOOM),
+   gruppi:[{id:"pag",n:"Istruzioni",p:0,m:null},{id:"b1",n:"Ricordare",p:20,m:null},{id:"b2",n:"Comprendere",p:30,m:null},{id:"b3",n:"Applicare",p:20,m:null},{id:"b4",n:"Analizzare",p:15,m:null},{id:"b5",n:"Valutare / creare",p:15,m:null}]},
+ RT:{nome:"Ripasso teorico (verifica formativa)",p100:false,tempoRule:"quota",seq:false,parti:[[0,"Istruzioni","pag"]].concat(BLOOM),
+   gruppi:[[0,"Istruzioni","pag"]].concat(BLOOM).map(function(b){return {id:b[2],n:b[1],p:null,m:null};})},
  EP:{nome:"Esercitazione pratica",p100:false,tempoRule:"margine",seq:false,parti:[[1,"Richiamo breve","a"],[4,"Completamento","b"],[5,"Debugging","c"],[6,"Esercizio guidato","d"],[7,"Esercizi finali","e"]],
    gruppi:[{id:"a",n:"Richiamo breve",p:null,m:null},{id:"b",n:"Completamento",p:null,m:null},{id:"c",n:"Debugging",p:null,m:null},{id:"d",n:"Esercizio guidato",p:null,m:null},{id:"e",n:"Esercizi finali",p:null,m:null}]},
  ER:{nome:"Esercitazione complessiva di ripasso",p100:true,oltre100:true,tempoRule:"margine",seq:true,parti:SEQ_PARTI,
@@ -1336,8 +1336,8 @@ function crInfo(r){
   /* controllo tollerante (parametro lasco): predefinito nelle esercitazioni, non nelle verifiche (come specifica_sito) */
   I.tollerante=I.sitoPhp&&(I.opzioni.tollerante?["sì","si","true","1"].indexOf(I.opzioni.tollerante.toLowerCase())>=0:presetQuiz(S.quiz||{})!=="verifica");
   if(I.consegna||I.controllo||I.sito){I.gap=false;I.sql=false;I.php=false;}
-  /* nel sito con l'editor il controllo è nascosto per default nelle verifiche (come specifica_sito in da_dashboard.py) */
-  I.nascosto=I.controllo?I.opzioni.controllo==="nascosto":I.sito?(I.opzioni.controllo?I.opzioni.controllo.toLowerCase()==="nascosto":presetQuiz(S.quiz||{})==="verifica"):false;
+  /* nel sito con l'editor e nell'esercizio con controllo il controllo è nascosto per default nelle verifiche (come in da_dashboard.py) */
+  I.nascosto=I.controllo||I.sito?(I.opzioni.controllo?I.opzioni.controllo.toLowerCase()==="nascosto":presetQuiz(S.quiz||{})==="verifica"):false;
   I.pagina=I.opzioni.pagina||"index.html";
   I.fornite=String(I.opzioni.immagini||"").split(/[,;]/).map(function(x){return x.trim();}).filter(Boolean);
   I.prototipo=I.consegna?"html_con_file (file allegato, controlli automatici)":I.controllo?"css_con_test (casella "+((I.opzioni.risposta||"css")==="html"?"HTML":"CSS")+", controlli "+(I.nascosto?"nascosti: punteggio alla consegna":"visibili con Verifica")+")":I.consegnaPhp?"php_sito con lo .zip allegato (niente editor, PHP eseguito davvero, controlli "+(I.nascosto?"nascosti: punteggio alla consegna":"visibili con Verifica")+", controllo "+(I.tollerante?"tollerante":"esatto")+")":I.sito?(I.sitoPhp?"php_sito":"html_con_file")+" con l'interfaccia html_sito (editor del sito"+(I.sitoPhp?", PHP eseguito davvero, controllo "+(I.tollerante?"tollerante":"esatto"):"")+", controlli "+(I.nascosto?"nascosti: punteggio alla consegna":"visibili con Verifica")+")":I.sql?"sql_salvemini (SQLite 3.46 su Jobe)":I.php?"php_mysqli_sqlite (PHP vero, query su SQLite)":I.gap?"Javascript (con gapfiller)":"Javascript (con prompt)";
@@ -1634,7 +1634,7 @@ function controlliRiga(q,r,add){
     const peso=cs.reduce(function(a,f){return a+f.peso;},0);
     if(q.tipoQuiz==="EDT"&&prefDi("E17",q)){/* regola cambiata dal docente */}
     else if(q.tipoQuiz==="EDT"){if(cs.length&&Math.abs(peso*5-num(r.punti))>0.001&&!(cs.length>1&&Math.abs(num(r.punti)-5)<0.001))add("warn",w+": nella spiegazione solo teoria ogni campo vale 5 punti: "+cs.length+(cs.length===1?" campo":" campi")+" e "+f1(num(r.punti))+" punti.",r.id);}
-    else if(cs.length&&Math.abs(peso-num(r.punti))>0.001)add("info",w+": i campi pesano "+f1(peso)+" e la riga vale "+f1(num(r.punti))+" punti: nel quiz contano i punti della riga, il peso dei campi si riproporziona.",r.id);
+    else if(cs.length&&Math.abs(peso-num(r.punti))>0.001&&!(c.gruppo==="Concetti"&&presetQuiz(q)!=="verifica"))add("info",w+": i campi pesano "+f1(peso)+" e la riga vale "+f1(num(r.punti))+" punti: nel quiz contano i punti della riga, il peso dei campi si riproporziona.",r.id);
   }else if(["Risposta multipla","Vero/falso","Risposta breve"].indexOf(real)>=0){
     if(!gr.length)add("warn",w+": mancano le opzioni, una per riga con ( ) o [ ] e (x) / [x] sulle giuste.",r.id);
     else if(gr.length>1)add("warn",w+": ci sono "+gr.length+" gruppi di opzioni separati: ne serve uno solo.",r.id);
@@ -1647,7 +1647,7 @@ function controlliRiga(q,r,add){
       if(ng<2)add("warn",w+": con [ ] ci sono più risposte giuste, ma ne è segnata una sola: con una sola giusta usa ( ).",r.id);
       const neg=gr[0].reduce(function(a,x){return a+(x.fr<0?x.fr:0);},0);
       if(ns&&Math.abs(neg+100)>0.5)add("err",w+": più risposte giuste: le penalità delle sbagliate sommano "+f1(neg)+"%, devono fare −100% (chi spunta tutto deve prendere 0).",r.id);
-      if(!/selezion\w*\s+tutte/i.test(tr))add("info",w+": più risposte giuste: scrivi nella traccia «Seleziona tutte le risposte corrette» (l'istruzione standard di Moodle è nascosta).",r.id);
+      if(!/(selezion|scegli|segna|indica)\w*\s+tutt|più di un|\b(due|tre|quattro)\b/i.test(tr.split(/^\s*\[/m)[0]))add("info",w+": più risposte giuste: scrivi nella traccia «Seleziona tutte le risposte corrette» (l'istruzione standard di Moodle è nascosta).",r.id);
     }
     if(gr.length&&tb(r.tipologia)==="crocette"&&!gr[0].some(function(x){return x.multi;}))add("warn",w+": la tipologia è «più giuste», ma le opzioni sono scritte con ( ): usa [x] e [ ].",r.id);
   }else if(real==="Aperta"){
@@ -1766,17 +1766,20 @@ function avvisi(q,rows,C){
   if(nSql&&!dbList(q).length)add("err","Il quiz ha "+nSql+(nSql===1?" domanda SQL o PHP":" domande SQL o PHP")+" ma nessun database: mettilo nel riquadro «Database del quiz» (dal catalogo «Database didattici»).");
   dbList(q).forEach(function(d){if(!d.nome.trim()||/\s/.test(d.nome))add("err","Database «"+d.nome+"»: il nome non può essere vuoto né contenere spazi.");else if(!tabelleDi(d.sql).length)add("warn","Database «"+d.nome+"»: non trovo nessuna CREATE TABLE.");});
   const GT=gruppiTag(rows);
+  /* di norma si scrive e si prova prima la sola variante a: una nota sola, non un avviso per posizione */
+  const soloA=Object.keys(GT).length>0&&Object.keys(GT).every(function(k){return GT[k].length===1;});
   Object.keys(GT).forEach(function(k){
     const g=GT[k],nomi=g.map(function(r){return r.pos;}).join(", "),t=tagDi(g[0]);
     ["punti","pag","sezione"].forEach(function(f,i){if(new Set(g.map(function(r){return String(r[f]==null?"":r[f]);})).size>1)add("err","Le varianti del tag «"+t+"» ("+nomi+") hanno "+["punti","pagine","sezioni"][i]+" diversi: devono essere uguali.",g[1].id);});
-    if(g.length<2)add("warn","Il tag «"+t+"» ha una sola variante ("+nomi+"): la posizione pescherà sempre la stessa domanda.",g[0].id);
+    if(g.length<2&&!soloA)add("warn","Il tag «"+t+"» ha una sola variante ("+nomi+"), le altre posizioni ne hanno di più: qui il quiz pescherà sempre la stessa domanda.",g[0].id);
     if(new Set(g.map(function(r){return r.tipologia;})).size>1)add("info","Le varianti del tag «"+t+"» ("+nomi+") sono di tipologie diverse.",g[0].id);
     if(new Set(g.map(function(r){return num(r.minuti);})).size>1)add("info","Le varianti del tag «"+t+"» ("+nomi+") hanno minuti diversi: nei totali conta la prima.",g[0].id);
     const ix=g.map(function(r){return rows.indexOf(r);});if(ix[ix.length-1]-ix[0]+1!==g.length)add("warn","Le varianti del tag «"+t+"» ("+nomi+") non sono consecutive nella scaletta.",g[0].id);
     if(/\s/.test(t))add("err","Il tag «"+t+"» contiene spazi: usa i trattini (es. rjs4-T1-assegnamento).",g[0].id);
     g.forEach(function(r){const c=CAT[r.tipologia];if(c&&c.pagina)add("err",(r.pos||"")+": una pagina non può avere un tag (le pagine restano fisse).",r.id);});
   });
-  if(Object.keys(GT).length)add("info","Verifica ripetibile: "+Object.keys(GT).length+" posizioni casuali per tag con "+Object.keys(GT).reduce(function(a,k){return a+GT[k].length;},0)+" varianti. Nei totali ogni posizione conta una volta.");
+  if(soloA)add("info","Verifica ripetibile: per ora c'è una sola variante per posizione. Le altre si scrivono quando servono, per esempio per il recupero.");
+  else if(Object.keys(GT).length)add("info","Verifica ripetibile: "+Object.keys(GT).length+" posizioni casuali per tag con "+Object.keys(GT).reduce(function(a,k){return a+GT[k].length;},0)+" varianti. Nei totali ogni posizione conta una volta.");
   if(P.cinque&&!prefDi("E17",q)){const no5=rows.filter(function(r){const p=num(r.punti);return p>0&&Math.abs(p/5-Math.round(p/5))>1e-9;});if(no5.length)add("warn","Punti non multipli di 5 in "+no5.map(function(r){return r.pos;}).join(", ")+": nella spiegazione solo teoria i punti vanno a multipli di 5.",no5[0].id);}
   if(P.studio&&!prefDi("E20",q)){
     /* ogni pagina di teoria è seguita dalle sue domande: almeno una chiusa e una aperta, le aperte dopo le chiuse; la teoria sta su una pagina del quiz da sola */
@@ -1813,7 +1816,7 @@ function avvisi(q,rows,C){
       add("info","Le domande vanno nel deposito «"+(dep.nome||dep.id)+"»: ripristina il backup nel corso «"+(dep.corso||dep.nome||dep.id)+"», perché solo lì Moodle scrive nella banca del deposito. Le domande uguali a quelle già presenti vengono riusate, senza doppioni.");
     }
   }
-  if(P.p100&&Math.abs(tot.p-100)>0.001){if(tot.p>100&&P.oltre100)add("info","Il totale dei punti è "+f1(tot.p)+", oltre 100: va bene se in più ci sono le domande di ricordare (5 punti ciascuna). L'esercitazione non è valutata e Moodle riporta comunque il voto in decimi.");else add(tot.p>100?"err":"warn","Il totale dei punti è "+f1(tot.p)+": dovrebbe essere 100.");}
+  if(P.p100&&Math.abs(tot.p-100)>0.001){if(tot.p>100&&P.oltre100)add("info","Il totale dei punti è "+f1(tot.p)+", oltre 100: va bene per le domande di ricordare e per le domande doppie. Moodle riporta comunque il voto in decimi.");else add(tot.p>100?"err":"warn","Il totale dei punti è "+f1(tot.p)+": dovrebbe essere 100.");}
   const T=num(q.tempo);
   if(P.importato)add("info","Quiz importato da un backup Moodle: nessun preset, quindi nessuna regola su punti, tempi, parti e tipologie. Per applicarle scegli un tipo di quiz in «Modifica i dati».");
   else if(P.senzaPreset||P.tempoRule==="nessuna"){if(T&&tot.m>T)add("warn","I tempi sommano "+tot.m+" minuti: superano i "+T+" disponibili.");}
@@ -1829,20 +1832,22 @@ function avvisi(q,rows,C){
   }
   if(!String(q.lezione||"").trim())add("info","Il numero di lezione non è impostato: i nomi delle domande mostrano «L?».");
   const byPag={};rows.forEach(function(r){if(contaRiga(rows,r))(byPag[r.pag]=byPag[r.pag]||[]).push(r);});
-  /* una pagina di spiegazione (descrizione) può introdurre una domanda complessa sulla stessa pagina del quiz: conta solo le domande */
-  if(!prefDi("D07",q))Object.keys(byPag).forEach(function(pg){const rs=byPag[pg].filter(function(r){return !(CAT[r.tipologia]&&CAT[r.tipologia].pagina);});if(rs.length>1&&rs.some(function(r){return CAT[r.tipologia]&&CAT[r.tipologia].propria;}))add("warn","Pagina "+pg+": contiene "+rs.map(function(r){return r.pos||"?";}).join(", ")+", ma le domande di programmazione stanno su una pagina da sole.",rs[0].id);});
+  /* una domanda complessa può stare con ciò che le serve o che si riferisce a lei: la pagina che la introduce, i passi di preparazione,
+     una domanda breve sullo stesso contesto, la teoria aperta «sull'esercizio precedente». Due domande complesse insieme no */
+  const complessa=function(r){const c=CAT[r.tipologia];return !!(c&&c.propria&&tb(r.tipologia)!=="teoria_aperta");};
+  if(!prefDi("D07",q))Object.keys(byPag).forEach(function(pg){const rs=byPag[pg].filter(function(r){return !(CAT[r.tipologia]&&CAT[r.tipologia].pagina);});const cx=rs.filter(complessa);if(cx.length>1)add("warn","Pagina "+pg+": contiene "+cx.map(function(r){return r.pos||"?";}).join(", ")+": due domande complesse (programmazione, esercizi liberi, consegne) vanno su pagine diverse.",cx[0].id);});
   for(let i=1;i<rows.length;i++)if(num(rows[i].pag)<num(rows[i-1].pag)){add("warn","Il numero di pagina scende da "+rows[i-1].pag+" ("+rows[i-1].pos+") a "+rows[i].pag+" ("+rows[i].pos+").",rows[i].id);break;}
   if(tot.man)add("info",tot.man+(tot.man===1?" domanda richiede":" domande richiedono")+" la correzione a mano ("+f1(tot.manP)+" punti).");
   P.gruppi.forEach(function(g){
     const a=gr[g.id],tp=target(g,"p"),tm=target(g,"m");
-    if(tp&&off(a.p,tp))add("warn",g.n+": "+f1(a.p)+" punti, l'obiettivo è "+tp.label+".",null,true);
+    if(tp&&off(a.p,tp))add(presetQuiz(q)==="esercitazione"?"info":"warn",g.n+": "+f1(a.p)+" punti, "+(presetQuiz(q)==="esercitazione"?"indicativi ":"l'obiettivo è ")+tp.label+".",null,true);
     if(tm&&off(a.m,tm))add("info",g.n+": "+f1(a.m)+" minuti, previsti "+tm.label+".",null,true);
   });
   if(P.seq){
     if(!prefDi("E10",q))[[5,"il debugging"],[6,"l'esercizio guidato"],[7,"l'esercizio finale"]].forEach(function(x){if(!rows.some(function(r){return Number(r.parte)===x[0];}))add("warn","Manca "+x[1]+".");});
     const secs={};if(!prefDi("E10",q))rows.forEach(function(r){(secs[r.sezione]=secs[r.sezione]||[]).push(r);});
     Object.keys(secs).forEach(function(s){const rs=secs[s];const i4=rs.findIndex(function(r){return Number(r.parte)===4;}),i5=rs.findIndex(function(r){return Number(r.parte)===5;});if(i4>=0&&i5>=0&&i5<i4)add("warn",s+": il debugging ("+rs[i5].pos+") viene prima del completamento ("+rs[i4].pos+").",rs[i5].id);});
-    rows.forEach(function(r){if(Number(r.parte)===5&&r.tipologia&&["trova_errore","debug_msg","debug_silenzioso"].indexOf(tb(r.tipologia))<0)add("warn",r.pos+": una domanda di debugging dovrebbe essere «Trova l'errore» o «Debug».",r.id);});
+    rows.forEach(function(r){if(Number(r.parte)===5&&r.tipologia&&["trova_errore","debug_msg","debug_silenzioso","esercizio_controllo"].indexOf(tb(r.tipologia))<0)add("warn",r.pos+": è nella parte «Debugging», ma non è una domanda di debugging. Se è una domanda di comprensione, la sua parte è «Completamento».",r.id);});
     const SO={"quanti-dove":2,"solo-quanti":1,"nulla":0},deb=rows.filter(function(r){return Number(r.parte)===5;});
     const noS=deb.filter(function(r){return !(r.sostegno in SO);});
     if(noS.length)add("info","Sostegno non deciso per "+noS.map(function(r){return r.pos;}).join(", ")+".",noS[0].id);
@@ -1859,6 +1864,7 @@ function avvisi(q,rows,C){
 /* obiettivo di una parte: {a,b,tol,label}; null se non definito */
 function target(g,k){
   const v=g[k];if(v==null)return null;
+  if(k==="p"&&g.almeno)return {a:v,b:Infinity,tol:4.99,label:"almeno "+v}; /* le domande di ricordare e quelle doppie fanno salire i punti */
   if(Array.isArray(v))return {a:v[0],b:v[1],tol:0,label:v[0]+"–"+v[1]};
   return k==="p"?{a:v,b:v,tol:4.99,label:String(v)}:{a:v,b:v,tol:5,label:"circa "+v};
 }
@@ -1876,7 +1882,7 @@ function renderHeader(){
   if(S.view==="personalizza")$("#btnPers").setAttribute("aria-current","page");else $("#btnPers").removeAttribute("aria-current");
 }
 /* ------------------------------------------------------------------ vista iniziale e nuovo quiz */
-const VERSIONE_PAGINA="0.12.0";
+const VERSIONE_PAGINA="0.12.1";
 const PERCORSO_IMPOSTAZIONI="impostazioni/avvio";
 /* depositi delle domande (banche qbank dei corsi deposito): li scrive Claude leggendo un backup */
 const PERCORSO_DEPOSITI="impostazioni/depositi";
@@ -1890,7 +1896,7 @@ const LINGUAGGI=[["","Scegli"],["teoria","Teoria, senza codice"],["html-css","HT
 const DESCR_TIPO={LIB:"Nessuna regola su tipi e quantità di domande, punti o tempi: decide tutto la richiesta.",ED:"Spiegazione dentro il quiz, poi esercizi guidati e finali: una lezione di due ore (105 minuti).",EDT:"Pagine di spiegazione seguite da domande di comprensione, senza codice.",V:"Verifica di programmazione con voto: parte base e parte avanzata.",VT:"Verifica di teoria con voto, per livelli di Bloom.",RT:"Ripasso di teoria senza voto: risposte e spiegazioni visibili subito.",SD:"Teoria divisa in parti, una per nucleo; dopo ogni parte domande chiuse su definizioni e dettagli e un'aperta sull'esposizione del concetto generale; senza tornare indietro, risposte dopo la consegna.",EP:"Solo esercizi, senza spiegazione: tipica per casa.",ER:"Rispiega gli argomenti dell'anno prima, a inizio anno."};
 const GUIDA_TIPO={
   LIB:["Nessuna regola prefissata","Tipi e numero di domande, punti, tempi e struttura li decide la richiesta. Scegli anche come si comporta in Moodle: come un'esercitazione (risposte e feedback subito, tentativi illimitati) o come una verifica (un tentativo, feedback alla restituzione)."],
-  ED:["Lezione su un argomento nuovo","Le pagine di spiegazione stanno dentro il quiz; per ogni blocco esempio svolto, completamento, debugging ed esercizio guidato, poi gli esercizi finali. 100 punti (completamento 20, debugging 25, guidato 20, finali 35), voto interno non verbalizzato, feedback subito. Una lezione di due ore: 105 minuti."],
+  ED:["Lezione su un argomento nuovo","Le pagine di spiegazione stanno dentro il quiz; per ogni blocco esempio svolto, completamento, debugging ed esercizio guidato, poi gli esercizi finali. 100 punti (comprensione e completamento 30, debugging 15, guidato 20, finali 35), voto interno non verbalizzato, feedback subito. Una lezione di due ore: 105 minuti."],
   EDT:["Come la precedente, senza codice","Pagine di spiegazione seguite subito dalle domande di comprensione (vero/falso, risposta multipla, completamento, metti in ordine, corrispondenze). 100 punti a multipli di 5, feedback subito. Per un argomento con teoria e pratica si fanno due quiz: questo e un'esercitazione con spiegazione."],
   V:["Verifica con voto di JavaScript, SQL o PHP","Di ripasso (tutti gli argomenti, un esercizio per argomento) o di dettaglio (uno o due argomenti, esercizi di difficoltà crescente). Parte base 85 punti e parte avanzata 15, per il 9 e il 10. Un tentativo, feedback alla restituzione; varianti possibili per le verifiche di recupero."],
   VT:["Verifica di teoria con voto","Domande per livelli di Bloom: ricordare 20, comprendere 30, applicare 20, analizzare 15, valutare e creare 15. Puoi anche non usare i livelli: lo scegli in «Personalizza». Feedback alla restituzione."],
@@ -1929,12 +1935,12 @@ function avanzateHTML(q,k){
 }
 function faseLabel(f){return label(FASI,f)||"Senza fase";}
 /* ------------------------------------------------------------------ personalizzazione del docente
-   Tre documenti, che scrivono la pagina e Claude (formato in references/preset-personali.md e references/preferenze.md):
+   Tre documenti, che scrivono la pagina e Claude (formato in references/preset-personali.md e references/preferenze-regole.md):
    impostazioni/preset      {propri: [tipo…], nascosti: ["V"…]}        tipi di quiz del docente e tipi del plugin nascosti
    impostazioni/preferenze  {voci: [regola…], chieste: {codice: data}} regole del plugin cambiate dal docente
    impostazioni/profilo     {materia, codice, classi}                  materia, se nei quiz c'è programmazione, classi
    impostazioni/tipologie   {proprie: [tipologia…], nascoste: ["vf"…]}  tipologie di domanda del docente e del plugin nascoste */
-const VERSIONE_PLUGIN="0.16.23"; /* versione del plugin con cui è uscita questa pagina: va nelle preferenze salvate */
+const VERSIONE_PLUGIN="0.16.26"; /* versione del plugin con cui è uscita questa pagina: va nelle preferenze salvate */
 const PERCORSO_TIPOLOGIE="impostazioni/tipologie",PERCORSO_PRESET="impostazioni/preset",PERCORSO_PREFERENZE="impostazioni/preferenze",PERCORSO_PROFILO="impostazioni/profilo";
 const TIPI_PLUGIN=Object.keys(TIPI).filter(function(t){return !TIPI[t].importato;});
 const TIPI_CODICE=["ED","V","EP","ER"];
@@ -2007,7 +2013,7 @@ const REGOLE_PAGINA=[
  {cod:"V07",tipi:["V","VT"],chiedi:true,titolo:"Risposte sbagliate vicine al vero",testo:"Nelle verifiche con voto le risposte sbagliate sono vicine al vero: equivoci reali, vere a metà, senza parole assolute che le facciano scartare.",no:"Nelle verifiche le risposte sbagliate devono essere riconoscibili da chi ha studiato: plausibili, ma non vicine al vero."},
  {cod:"V22",tipi:["V","VT"],soloPlugin:true,chiedi:true,titolo:"Safe Exam Browser",testo:"Le verifiche di programmazione usano Safe Exam Browser con il file del docente, quelle teoriche la configurazione manuale di Moodle.",scelta:["seb","Nelle mie verifiche",[["no","Non usare Safe Exam Browser"],["manuale","Usarlo con la configurazione manuale di Moodle"],["file","Usarlo con il mio file"]]],scrivi:function(v){return {no:"Le verifiche non usano Safe Exam Browser.",manuale:"Le verifiche usano Safe Exam Browser con la configurazione manuale di Moodle.",file:"Le verifiche usano Safe Exam Browser con il mio file."}[v.seb];}},
  {cod:"L12",tipi:["V"],codice:true,chiedi:true,titolo:"Argomenti svolti",testo:"Nelle verifiche si usano solo gli argomenti del programma del plugin (JavaScript, SQL, PHP).",esempio:"In JavaScript ho svolto anche gli oggetti; in SQL non ho svolto le sottoquery."},
- {cod:"E11",tipi:["ED"],codice:true,soloPlugin:true,titolo:"Punti dell'esercitazione con spiegazione",testo:"Esempio svolto e completamento 20 punti, debugging 25, esercizio guidato 20, esercizi finali 35.",somma:100,campi:[["es","Esempio svolto e completamento",20],["dbg","Debugging",25],["gui","Esercizio guidato",20],["fin","Esercizi finali",35]],scrivi:function(v){return "Nell'esercitazione con spiegazione: esempio svolto e completamento "+v.es+" punti, debugging "+v.dbg+", esercizio guidato "+v.gui+", esercizi finali "+v.fin+".";}},
+ {cod:"E11",tipi:["ED"],codice:true,soloPlugin:true,titolo:"Punti dell'esercitazione con spiegazione",testo:"Comprensione e completamento 30 punti, debugging 15, esercizio guidato 20, esercizi finali 35.",somma:100,campi:[["es","Comprensione e completamento",30],["dbg","Debugging",15],["gui","Esercizio guidato",20],["fin","Esercizi finali",35]],scrivi:function(v){return "Nell'esercitazione con spiegazione: comprensione e completamento "+v.es+" punti, debugging "+v.dbg+", esercizio guidato "+v.gui+", esercizi finali "+v.fin+".";}},
  {cod:"E21",tipi:["SD"],soloPlugin:true,titolo:"Durata di studio e domande",testo:"L'esercitazione con studio e domande dura 40 minuti in tutto.",campi:[["tempo","Minuti",40]],scrivi:function(v){return "L'esercitazione con studio e domande dura "+v.tempo+" minuti in tutto.";}}
 ];
 const REG={};REGOLE_PAGINA.forEach(function(r){REG[r.cod]=r;});
@@ -2657,7 +2663,7 @@ function metaHTML(q,modo){
 /* ---- testata della scaletta (dalla 0.11.0) */
 function kpiTag(q,C){
   const P=C.P,t=C.tot,T=num(q.tempo);let p,m;
-  if(!P.p100)p="";else p=Math.abs(t.p-100)<0.001?tag("ok","check","ok"):tag("warn","warn","deve fare 100");
+  if(!P.p100)p="";else p=Math.abs(t.p-100)<0.001||(P.oltre100&&t.p>100)?tag("ok","check","ok"):tag("warn","warn","deve fare 100");
   if(P.senzaPreset||P.tempoRule==="nessuna"||!T)m="";
   else if(P.tempoRule==="quota"&&prefDi("V04",q))m=t.m>T?tag("err","err","oltre di "+(t.m-T)):"";
   else if(P.tempoRule==="quota"){const k=t.m/T;m=k>0.85||k<0.65?tag("warn","warn","previsti circa "+Math.round(T*0.75)):"";}
@@ -2698,7 +2704,7 @@ function avvisiGruppiHTML(list){
 function meter(val,t,max,label){
   const w=Math.max(0,Math.min(100,val/max*100)),o=t&&off(val,t);
   let mark="";
-  if(t){mark=t.b>t.a+0.001?'<span class="band" style="left:'+(t.a/max*100)+"%;width:"+((t.b-t.a)/max*100)+'%"></span>':'<span class="tick" style="left:'+(t.a/max*100)+'%"></span>';}
+  if(t){mark=t.b>t.a+0.001?'<span class="band" style="left:'+(t.a/max*100)+"%;width:"+((Math.min(t.b,max)-t.a)/max*100)+'%"></span>':'<span class="tick" style="left:'+(t.a/max*100)+'%"></span>';}
   let diff="";
   if(o){const d=val>t.b?val-t.b:val-t.a;diff='<span class="off">'+ico("warn")+(d>0?"+":"")+f1(d)+"</span>";}
   return '<div class="mt"><div class="meter'+(o?" off":"")+'" role="img" aria-label="'+esc(label)+'"><i style="width:'+w+'%"></i>'+mark+'</div><span class="mv">'+f1(val)+" / "+(t?esc(t.label):"–")+diff+"</span></div>";

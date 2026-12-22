@@ -20,6 +20,13 @@ def seme_quiz():
         s["quiz/" + q] = leggi(EXPORT / "quiz" / (q + ".json"))
         for f in EXPORT.glob("quiz/%s/domande/*.json" % q):
             s["quiz/%s/domande/%s" % (q, f.stem)] = leggi(f)
+    # una verifica con la sola variante a, come si fa di norma, e un esercizio con controllo senza «controllo:»
+    s["quiz/solo-a"] = dict(s["quiz/verprova"], titolo="Verifica con la sola variante a")
+    for k in [k for k in s if k.startswith("quiz/verprova/domande/")]:
+        if not str(s[k].get("pos", "")).endswith("b"):
+            s[k.replace("verprova", "solo-a")] = dict(s[k])
+    s["quiz/solo-a/domande/r99"] = dict(s["quiz/prova/domande/r36"], pos="Z1", ordine=990, pag=90, parte=1, coderunner="\n".join(
+        x for x in s["quiz/prova/domande/r36"]["coderunner"].split("\n") if not x.startswith("controllo:")))
     return s
 
 
@@ -96,6 +103,18 @@ def percorso_bozze(p):
             p.wait_for_timeout(200)
             if tab == "#tab-scaletta" and testo not in testo_visibile(p):
                 manca.append("nella scaletta di «%s» non si vede «%s»" % (q, testo))
+    p.locator("#quizSel").select_option("solo-a")
+    p.click("#tab-scaletta")
+    p.wait_for_timeout(200)
+    t = p.text_content("#main")
+    if "ha una sola variante" in t or "per ora c'è una sola variante" not in t:
+        manca.append("con la sola variante a deve comparire una nota sola, non un avviso per ogni posizione")
+    p.click("#tab-dettaglio")
+    p.wait_for_timeout(200)
+    p.locator("text=Z1").first.click()
+    p.wait_for_timeout(200)
+    if "Controllo nascosto" not in p.text_content("#main"):
+        manca.append("in una verifica l'esercizio con controllo senza «controllo:» deve avere i controlli nascosti")
     p.click("#btnPers")
     p.wait_for_timeout(200)
     return manca

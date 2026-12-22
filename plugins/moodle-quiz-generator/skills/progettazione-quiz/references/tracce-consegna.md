@@ -1,6 +1,6 @@
 # Consegne con controllo automatico
 
-Da leggere quando un'esercitazione chiede di consegnare file (una pagina, la cartella di un sito), già per la scaletta. Fa parte delle regole sulle tracce di `progettazione-quiz` (`SKILL.md`, «Le tracce»): le regole generali restano lì e valgono anche qui; quelle degli esercizi HTML e CSS sono in `tracce-html.md`.
+Da leggere per il dettaglio, quando un'esercitazione chiede di consegnare file (una pagina, la cartella di un sito) o quando serve l'elenco dei controlli di HTML e CSS («I controlli»), anche per i siti con l'editor e gli esercizi con controllo. Le regole degli esercizi HTML e CSS sono in `tracce-html.md`.
 
 ## Quando si usa
 

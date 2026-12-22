@@ -2,6 +2,21 @@
 
 Le novità di ogni versione di «Moodle: quiz generator». Le righe segnate **Dashboard** cambiano la pagina «Bozze dei quiz», quelle segnate **Editor mappe** la pagina «Mappe dei prerequisiti», quelle segnate **Tracce** la pagina «Tracce di progettazione», quelle segnate **Correzione verifiche** la pagina con lo stesso nome: Claude propone di aggiornarle, e quiz e mappe salvati restano.
 
+## 0.16.26 — 22/12/2026
+
+Terzo blocco della revisione generale: la progettazione dei quiz.
+
+- **Claude legge molto meno prima di cominciare**: le istruzioni sono divise per fase (sempre, scaletta, dettaglio, quando capita). Per la scaletta di un'esercitazione HTML si passa da circa 25.800 a 12.300 parole; per il quiz intero a 18.800. Ripetizioni tolte; nessuna regola didattica cambiata, salvo quelle elencate qui sotto.
+- **Dashboard** (pagina 0.12.1), **meno falsi avvisi**: la pagina segnalava come sbagliate cose previste dalle regole. Ora non avvisa più per una verifica con la sola variante a (una nota sola invece di un avviso per posizione), per la preparazione, una domanda breve o la teoria sulla stessa pagina dell'esercizio, per i Cloze e le risposte multiple nelle verifiche di programmazione, per i punti oltre 100 dovuti alle domande di ricordare e doppie. Due domande complesse sulla stessa pagina restano segnalate. Le istruzioni della verifica hanno la loro parte.
+- **Verifiche di HTML e CSS**: in una verifica l'«Esercizio con controllo» mostrava i controlli agli studenti, se la riga non diceva altro; ora sono nascosti come nel «Sito con l'editor». Le regole delle verifiche valgono anche per HTML e CSS, con una sezione propria.
+- **Esercitazioni con spiegazione, punti e minuti nuovi**: comprensione e completamento 30 punti, debugging 15, guidato 20, finali 35 (prima 20, 25, 20, 35), con minuti più vicini a quelli reali. Sono indicativi: se un'esercitazione se ne allontana la pagina mette una nota, non un avviso. Chi ha una sua preferenza la mantiene.
+- **Argomento nuovo**: come indicazione, uno schema nuovo ha una sezione sua (spiegazione, esempio svolto, completamento, esercizio) e gli esercizi su un concetto nuovo hanno condizioni semplici. In SQL è ammesso `LIMIT`, senza che debba esserci in ogni verifica.
+- **Regole aggiunte**: le domande di comprensione hanno una parte precisa nella scaletta; per ogni argomento ci si chiede se è da saper scrivere o da saper leggere; nel testo delle domande le regole CSS vanno su più righe; nei quiz sull'IA ogni prompt ha una richiesta esplicita, e quello scritto dagli studenti si valuta come primo messaggio.
+- **Correzioni alle istruzioni**: rimandi sbagliati, l'invio dei moduli nell'anteprima (c'è, le istruzioni dicevano di no), il riquadro del manuale solo se il docente ha indicato il suo libro, «voi» nelle domande brevi e forma impersonale negli esercizi.
+- **Prove**: da 17 a 18 controlli automatici.
+- **Da fare**: aggiornare la pagina «Bozze dei quiz». Cambia anche il testo dell'attività «Avvia quiz dalla dashboard» (Claude lo aggiorna insieme alla pagina).
+- Prove superate.
+
 ## 0.16.25 — 22/12/2026
 
 Secondo blocco della revisione generale: la correzione delle verifiche.

@@ -1,13 +1,13 @@
 ---
 name: "verifiche-programmazione"
-description: "Regole didattiche predefinite per le verifiche di programmazione in JavaScript, SQL e PHP (di ripasso o di dettaglio): struttura, taratura del voto, parte avanzata, teoria, debug, tracce, prova del codice durante la verifica, varianti. Non è un percorso a sé: una verifica si crea sempre partendo da progettazione-quiz e dalla dashboard «Bozze dei quiz», e progettazione-quiz carica questa skill quando il quiz è una verifica di programmazione. Le regole valgono anche per una singola domanda da verifica chiesta fuori dalla dashboard."
+description: "Regole didattiche predefinite per le verifiche di programmazione in JavaScript, SQL, PHP, HTML e CSS (di ripasso o di dettaglio): struttura, taratura del voto, parte avanzata, teoria, debug, tracce, prova del codice durante la verifica, varianti. Non è un percorso a sé: una verifica si crea sempre partendo da progettazione-quiz e dalla dashboard «Bozze dei quiz», e progettazione-quiz carica questa skill quando il quiz è una verifica di programmazione. Le regole valgono anche per una singola domanda da verifica chiesta fuori dalla dashboard."
 ---
 
 # Verifiche di programmazione
 
 **Lingua.** Rispondi all'utente sempre in italiano, anche quando il messaggio che avvia la skill o il comando è in inglese: quando si sceglie un comando o una skill dal menù senza scrivere nulla, l'app aggiunge da sola una frase in inglese.
 
-Questa skill dice **come deve essere fatta una verifica di programmazione** in JavaScript, SQL o PHP rispetto al suo scopo: che cosa chiedere, come scrivere le tracce, come tarare il voto. Non è un percorso a sé e non produce file: una verifica si crea sempre con il percorso della dashboard (sotto), e questa skill la carica `progettazione-quiz` al passo 1, quando il quiz è una verifica di programmazione (preset V). Se l'utente chiede una verifica e sei partito da qui, passa subito a `progettazione-quiz` e applica queste regole lì. Valgono anche per una singola domanda da verifica chiesta fuori dalla dashboard.
+Questa skill dice **come deve essere fatta una verifica di programmazione** in JavaScript, SQL, PHP o HTML e CSS rispetto al suo scopo: che cosa chiedere, come scrivere le tracce, come tarare il voto. Non è un percorso a sé e non produce file: una verifica si crea sempre con il percorso della dashboard (sotto), e questa skill la carica `progettazione-quiz` al passo 1, quando il quiz è una verifica di programmazione (preset V). Se l'utente chiede una verifica e sei partito da qui, passa subito a `progettazione-quiz` e applica queste regole lì. Valgono anche per una singola domanda da verifica chiesta fuori dalla dashboard.
 
 <!-- percorso-dei-quiz: inizio (blocco comune: si modifica in sviluppo/strumenti/percorso-dei-quiz.md, poi allinea_copie.py) -->
 ## Il percorso dei quiz
@@ -56,7 +56,7 @@ Una tabella con, per ogni domanda: pagina, posizione, argomento, tipo, che cosa 
 
 Il quiz resta in **feedback differito** (impostazioni «verifica» del `.mbz`): le domande di teoria, i Cloze e le risposte multiple non mostrano il feedback fino alla restituzione. Le domande **CodeRunner** seguono le loro opzioni: lo studente esegue il codice e vede il risultato dei test, in tutti i linguaggi. Quindi:
 
-- non nascondere il pulsante di controllo (`hidecheck` resta 0; gli esercizi HTML e CSS, che hanno un test fittizio, lo nascondono) e non ridurre il controllo alla sola sintassi;
+- in JavaScript, SQL e PHP non nascondere il pulsante di controllo (`hidecheck` resta 0) e non ridurre il controllo alla sola sintassi; fanno eccezione i siti con l'editor e gli esercizi con controllo di HTML e CSS, con i controlli nascosti (`controllo: nascosto`), perché direbbero allo studente che cosa manca;
 - scrivi i test pensando che lo studente li vede: descrizioni chiare, casi diversi tra loro;
 - aggiungi almeno un **test nascosto** con dati diversi da quelli visibili, così una risposta costruita sui valori degli esempi non passa.
 
@@ -69,6 +69,7 @@ Estese ed esplicite, in forma impersonale:
 - La situazione e le regole per intero, con i **casi limite scritti in chiaro**: estremi inclusi o esclusi, valori da cercare scritti esattamente come nel database, dato mancante o non valido e che cosa fare in quel caso.
 - La **forma esatta del risultato** in un blocco (output del programma, colonne e ordine delle righe di una query, HTML prodotto da una pagina PHP) e un **esempio svolto**.
 - L'ordine degli input, i nomi dei parametri del form, i nomi delle funzioni: dichiarati, perché i test li usano.
+- Un **esercizio libero** a correzione manuale è ammesso, con indicazioni per il correttore e punti per criterio.
 
 ## Le domande di teoria
 
@@ -114,6 +115,13 @@ La riduzione si fa in una **copia PDP** del quiz: in apertura, su una pagina sua
 
 **La copia la genera `materiali-moodle`** (`crea_pdp.py`, «Copia PDP» in `references/verifiche.md`), verificata con ripristini reali il 25/10/2026: direttamente dalla dashboard se le domande della verifica stanno in un deposito registrato, altrimenti dal backup della verifica ripristinata. L'utente la chiede quando la verifica è pronta.
 
+## HTML e CSS
+
+- **Scrittura di pagine e siti**: «Sito con l'editor» (`sito_html`, `tracce-html.md` di `progettazione-quiz`) con i controlli nascosti: gli studenti scrivono il sito dentro la domanda, senza file del computer, e il punteggio dei controlli arriva alla consegna. «Esercizio con controllo» per i pezzi brevi.
+- **Lettura**: «Dal risultato al codice», lettura dell'output, «Trova l'errore», e domande chiuse o Cloze con i menù sulla teoria e sul codice (distrattori: `preset-verifiche.md` di `progettazione-quiz`, «I distrattori delle verifiche»).
+- **Teoria nella verifica di dettaglio**: una o due domande aperte brevi sull'argomento, anche insieme alle chiuse.
+- **Parte avanzata**: la decide il docente.
+
 ## JavaScript
 
 - **Argomenti** (terza; il docente può averne altri tra le preferenze, codice L12): input e calcoli, selezione, cicli `while` e `for`, contatori e accumulatori, array, funzioni (parametri, `return` contro `console.log`), condizioni di guardia ed early return, visibilità delle variabili.
@@ -125,10 +133,10 @@ La riduzione si fa in una **copia PDP** del quiz: in apertura, su una pagina sua
 
 ## SQL
 
-- **Argomenti**: SELECT con WHERE e ORDER BY, funzioni di aggregazione, GROUP BY e HAVING, JOIN su due o più tabelle, INSERT, UPDATE, DELETE, CREATE TABLE con chiavi e vincoli.
+- **Argomenti**: SELECT con WHERE e ORDER BY, funzioni di aggregazione, GROUP BY e HAVING, JOIN su due o più tabelle, INSERT, UPDATE, DELETE, CREATE TABLE con chiavi e vincoli. Ammesso anche `LIMIT`, quando serve al problema: non deve esserci in ogni verifica.
 - **Parte avanzata**: la decide il docente; esempi da proporre: «chi non ha…» (LEFT JOIN), conteggi e somme per gruppo su più tabelle con condizione sul gruppo (GROUP BY e HAVING con JOIN), modifiche che dipendono da un'altra tabella. NOT IN e subquery sono fuori dal programma predefinito: proponile solo se il docente le ha tra le sue preferenze (codice L11) o le chiede.
 - **Il database**: dal catalogo di `database-didattici` (di norma la taglia realistica, 20-50 righe). Senza varianti, uno solo per tutta la verifica; con le varianti, **uno per lettera** (a, b, c), database paralleli con la stessa forma e trappole equivalenti, e lo studente li vede mescolati: lo schema va in testa a ogni domanda. Prima di consegnare, controlla le soluzioni con `verifica_query.py`: ogni errore tipico deve cambiare il risultato e l'ordine del risultato non deve avere pari merito, altrimenti sistema i dati del database del quiz (INSERT o UPDATE commentati in fondo allo script).
-- **Tracce**: forma fissa delle query («Il database contiene:», schema, breve descrizione del non ovvio, **«Scrivere la query opportuna per ottenere i seguenti dati:»**, richiesta in un paragrafo a sé; dettaglio in `formato-consegna.md` della dashboard). Niente elenco delle colonne: lo studente le vede nel risultato atteso. L'ordinamento si chiede solo dove serve, ma l'ordine della soluzione deve essere unico (nessun pari merito sui dati, prove nascoste comprese). Valori da cercare scritti esattamente come nel database (il confronto distingue le maiuscole); per le CREATE tipi e vincoli esatti; nessun costrutto che SQLite rifiuta (`compatibilita.md` di `domande-coderunner-sql`). Non dire quale clausola usare.
+- **Tracce**: forma fissa delle query («Il database contiene:», schema, breve descrizione del non ovvio, **«Scrivere la query opportuna per ottenere i seguenti dati:»**, richiesta in un paragrafo a sé; dettaglio in `tracce-sql.md` di `progettazione-quiz`). Niente elenco delle colonne: lo studente le vede nel risultato atteso. L'ordinamento si chiede solo dove serve, ma l'ordine della soluzione deve essere unico (nessun pari merito sui dati, prove nascoste comprese). Valori da cercare scritti esattamente come nel database (il confronto distingue le maiuscole); per le CREATE tipi e vincoli esatti; nessun costrutto che SQLite rifiuta (`compatibilita.md` di `domande-coderunner-sql`). Non dire quale clausola usare.
 - **Teoria facile**: chiave primaria e chiave esterna, differenza tra WHERE e HAVING, che cosa restituisce una JOIN rispetto a una LEFT JOIN su due righe date, che cosa fa una query letta senza eseguirla.
 - **Debug**: JOIN senza condizione o sui campi sbagliati, WHERE dimenticata in un UPDATE, `= NULL` al posto di `IS NULL`, condizione sul gruppo messa nel WHERE, `>` al posto di `>=` su una soglia.
 - **Criteri nelle istruzioni**: la query deve dare esattamente le colonne e l'ordine del risultato atteso; alias e indentazione chiari.

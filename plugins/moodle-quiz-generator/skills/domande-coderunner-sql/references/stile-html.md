@@ -132,4 +132,4 @@ Ai siti dimostrativi dell'utente, sempre in una nuova scheda:
 
 ## Registro
 
-Tecnico e semplice, frasi brevi, seconda persona plurale nelle pagine («guardate», «rileggiamo»), seconda singolare nelle consegne («completa», «scegli»). Ogni termine nuovo si definisce prima di usarlo. Niente aggettivi enfatici e niente formule tipiche dei testi generati («davvero», «fondamentale», «non solo… ma anche»).
+Tecnico e semplice, frasi brevi, seconda persona plurale nelle pagine («guardate», «rileggiamo») e nelle domande brevi («completate», «scegliete»), forma impersonale nelle tracce degli esercizi («Definire una funzione…», `regole-comuni.md`). Resta com'è la formula «Seleziona tutte le risposte corrette». Ogni termine nuovo si definisce prima di usarlo. Niente aggettivi enfatici e niente formule tipiche dei testi generati («davvero», «fondamentale», «non solo… ma anche»).

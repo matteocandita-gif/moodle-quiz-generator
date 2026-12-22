@@ -36,14 +36,14 @@ Breve, senza riquadri:
 4. Riquadro giallo **Esempio svolto**: il codice completo e, sotto, la spiegazione delle righe importanti.
 5. Riquadro arancione **N.B.** per le semplificazioni didattiche da dichiarare (per esempio `or die`: «un sito vero gestisce gli errori in un altro modo»).
 6. Riquadro giallo **Guardalo in azione**: il rimando alla tappa del sito dimostrativo, con che cosa provare.
-7. Riquadro verde **Da rileggere sul manuale**: il capitolo del libro.
+7. Riquadro verde **Da rileggere sul manuale**: il capitolo del libro, solo se il docente ha indicato quale manuale usa (nelle preferenze, codice D12, o nella richiesta).
 8. In fondo, in grassetto, l'invito a rispondere alla domanda che sta sotto la pagina, sulla stessa pagina del quiz («**Ora rispondete alla domanda qui sotto**: si risolve con quello che avete appena letto in questa pagina»). Al posto del vecchio riquadro arancione «Prima di andare avanti», che nessuno compilava: la domanda vera costringe a leggere la pagina.
 
 Non tutte le pagine hanno tutti i riquadri: «Guardalo in azione» solo se esiste una tappa pertinente, «N.B.» solo se c'è qualcosa da dichiarare. L'ordine invece resta questo.
 
 ## I siti dimostrativi
 
-- **Il web dietro le quinte** (`https://salvemini.synology.me/webdemo/`): richiesta e risposta, PHP, form GET e POST, PHP e MySQL, divisi in tappe. Rimanda alla tappa precisa quando la pagina tratta lo stesso argomento.
+- **Il web dietro le quinte** (`https://salvemini.synology.me/webdemo/`, il sito della scuola): richiesta e risposta, PHP, form GET e POST, PHP e MySQL, divisi in tappe. Rimanda alla tappa precisa quando la pagina tratta lo stesso argomento.
 - Un sito analogo per JavaScript è in costruzione: chiedi all'utente l'indirizzo prima di citarlo.
 
 Non inventare indirizzi di tappe: se non conosci quello giusto, chiedilo o rimanda alla pagina principale del sito.

@@ -179,6 +179,7 @@ CONTROLLI = [
     ("Domande generate uguali a quelle attese", controllo_struttura),
     ("Output dei test CodeRunner uguali a quelli attesi", controllo_output),
     ("Cartelle e sezioni citate nelle skill esistenti", skill.controllo_rimandi),
+    ("Catalogo delle tipologie uguale nella pagina", skill.controllo_catalogo),
     ("Dal database ai file e ritorno", skill.controllo_dati_dashboard),
     ("Importazione di un backup", skill.controllo_importazione),
     ("Copia PDP e domanda delle note", skill.controllo_pdp),

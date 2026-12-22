@@ -1,6 +1,6 @@
 # Tracce delle domande CodeRunner SQL
 
-Da leggere quando il quiz ha domande CodeRunner SQL. Fa parte delle regole sulle tracce di `progettazione-quiz` (`SKILL.md`, «Le tracce»): le regole generali (tracce estese, convenzioni, feedback, correzione e note interne) restano lì e valgono anche qui. Le convenzioni generali della traccia (riquadri, scelte, campi Cloze, immagini) sono in `formato-consegna.md`; il formato del campo «Soluzione e test» di queste domande è qui sotto.
+Da leggere quando il quiz ha domande CodeRunner SQL. Le regole generali sono in `SKILL.md` («Le tracce») e `regole-comuni.md`, le convenzioni della traccia in `formato-consegna.md`.
 
 ## Domande CodeRunner SQL
 
@@ -42,7 +42,6 @@ Gli output non si scrivono: li calcola la parte 2 eseguendo la soluzione sul dat
 ## In più, scrivendo le tracce
 
 - Lo script da mettere nel campo `database` del quiz è quello comune del database scelto con `database-didattici`.
-- Nello schema della traccia: una tabella per riga, chiave primaria sottolineata (`__IdCorso__`), asterisco sulle chiavi esterne.
 - La breve descrizione si ripete in ogni domanda perché con le domande casuali non si sa quale lo studente vede per prima.
 - Le eccezioni all'ordine unico le decide il docente.
 - Di norma un solo test visibile: per le SELECT il risultato della query, per le modifiche la SELECT sullo stato finale. Nelle verifiche in più un `=== test HIDE` con `=== extra`.

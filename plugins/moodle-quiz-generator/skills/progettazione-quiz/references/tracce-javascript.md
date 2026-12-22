@@ -1,6 +1,6 @@
 # Tracce delle domande CodeRunner JavaScript
 
-Da leggere quando il quiz ha domande CodeRunner JavaScript. Fa parte delle regole sulle tracce di `progettazione-quiz` (`SKILL.md`, «Le tracce»): le regole generali (tracce estese, convenzioni, feedback, correzione e note interne) restano lì e valgono anche qui. Le convenzioni generali della traccia (riquadri, scelte, campi Cloze, immagini) sono in `formato-consegna.md`; il formato del campo «Soluzione e test» di queste domande è qui sotto.
+Da leggere quando il quiz ha domande CodeRunner JavaScript. Le regole generali sono in `SKILL.md` («Le tracce») e `regole-comuni.md`, le convenzioni della traccia in `formato-consegna.md`.
 
 ## Domande CodeRunner JavaScript
 

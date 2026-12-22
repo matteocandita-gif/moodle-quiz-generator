@@ -72,6 +72,34 @@ def controllo_rimandi():
     return problemi
 
 
+# ------------------------------------------------------------------ catalogo delle tipologie
+def controllo_catalogo():
+    """Il catalogo scritto per Claude (catalogo.md) e quello della pagina (CAT_RAW) dicono le stesse cose; in una verifica
+    i controlli di HTML e CSS sono nascosti se la riga non dice altro."""
+    base, problemi = SKILL / "progettazione-quiz", []
+    md = {}
+    for r in re.findall(r"^\| `(\w+)` \|(.*)\|$", (base / "references" / "catalogo.md").read_text(encoding="utf-8"), flags=re.M):
+        c = [x.strip() for x in r[1].split("|")]
+        if len(c) == 6:
+            md[r[0]] = (c[0], c[1], frozenset(c[3].split()))
+    pagina = (base / "assets" / "dashboard.html").read_text(encoding="utf-8")
+    righe = json.loads(re.search(r"const CAT_RAW=(\[.*?\n\]);", pagina, flags=re.S).group(1))
+    html = {r[0]: (r[1], r[2], frozenset(r[4].split())) for r in righe}
+    for k in sorted(set(md) | set(html)):
+        if md.get(k) != html.get(k):
+            problemi.append("La tipologia «%s» è diversa in catalogo.md e nella pagina (CAT_RAW di dashboard.html): nome, famiglia o "
+                            "tipi di quiz.\n   CHE COSA FARE: scrivi la stessa cosa in tutti e due." % k)
+    sys.path.insert(0, str(SKILL / "materiali-moodle" / "scripts"))
+    import da_dashboard
+    riga = leggi(EXPORT / "quiz" / "prova" / "domande" / "r36.json")
+    riga["coderunner"] = "\n".join(x for x in riga["coderunner"].split("\n") if not x.startswith("controllo:"))
+    for verifica, atteso in ((True, "nascosto"), (False, "visibile")):
+        if da_dashboard.specifica_controllo(dict(riga), verifica)[0]["controllo"] != atteso:
+            problemi.append("Esercizio con controllo senza «controllo:»: in %s deve essere %s.\n%s" % (
+                "una verifica" if verifica else "un'esercitazione", atteso, CORREGGI))
+    return problemi
+
+
 # ------------------------------------------------------------------ dal database ai file
 def controllo_dati_dashboard():
     """dati_dashboard.py: dai file di db_list e db_get alla stessa esportazione, e ritorno con le versioni."""

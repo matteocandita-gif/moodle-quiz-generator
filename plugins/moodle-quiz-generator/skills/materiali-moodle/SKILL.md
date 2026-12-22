@@ -24,7 +24,7 @@ Nessun'altra skill è un punto di partenza per un quiz. Da sole servono solo per
 
 ## Regola di lavoro
 
-- **Un quiz completo** (verifica, esercitazione, ripasso) si progetta con la skill `progettazione-quiz`: tipo di quiz, scaletta e tracce nella dashboard «Bozze dei quiz». Questa skill interviene dopo, come parte 2, e trasforma il database della dashboard in XML e `.mbz` (sezione «Dalla dashboard»). Per una verifica di programmazione (JavaScript, SQL, PHP) le indicazioni didattiche stanno in `verifiche-programmazione`.
+- **Un quiz completo** (verifica, esercitazione, ripasso) si progetta con la skill `progettazione-quiz`: tipo di quiz, scaletta e tracce nella dashboard «Bozze dei quiz». Questa skill interviene dopo, come parte 2, e trasforma il database della dashboard in XML e `.mbz` (sezione «Dalla dashboard»). Per una verifica di programmazione (JavaScript, SQL, PHP, HTML e CSS) le indicazioni didattiche stanno in `verifiche-programmazione`.
 - **Un gruppo di domande o pagine** che non diventa un quiz progettato nella dashboard: prima una proposta breve (elenco con nome, tipo, che cosa allena; categoria di destinazione; domande che passano a una skill CodeRunner; distribuzione su pagine), poi i file dopo la conferma.
 - **Una richiesta puntuale** (una domanda, una correzione, un controllo) si esegue subito.
 
@@ -43,12 +43,12 @@ Il database della dashboard è il formato di consegna tra le due parti: tutto qu
    ```
    python3 dati_dashboard.py EXPORT quiz/<id>=FILE1 quiz/<id>/domande=FILE2 impostazioni=FILE3
    ```
-   **Non ricopiare mai le righe a mano** e non chiedere file all'utente. Solo se in questa sessione il database non si può salvare su file in nessun modo, chiedi il file del pulsante «Scarica il quiz» (`<id>.quiz.json`, nel menù «Altro» in cima alla Scaletta) e al passo 3 dai quel file a `genera_quiz.py` al posto di `EXPORT <id>` (`dashboard.md` di `progettazione-quiz`, «Scaricare il quiz su file»).
+   **Non ricopiare mai le righe a mano** e non chiedere file all'utente. Solo se in questa sessione il database non si può salvare su file in nessun modo, chiedi il file del pulsante «Scarica il quiz» (`<id>.quiz.json`, nel menù «Altro» in cima alla Scaletta) e al passo 3 dai quel file a `genera_quiz.py` al posto di `EXPORT <id>` (`dashboard-pagina.md` di `progettazione-quiz`, «Scaricare il quiz su file»).
 3. **Genera**: `python3 genera_quiz.py EXPORT <id> USCITA --nome="<nome del quiz>"`, oppure con il file scaricato `python3 genera_quiz.py <id>.quiz.json USCITA --nome="<nome del quiz>"` (con `--immagini=CARTELLA` se le tracce citano immagini `![…](nome.png)`: le incorpora nell'XML con `allega_immagini.py` e quindi nell'`.mbz`; con `--varianti=a` in una verifica ripetibile di cui è pronta solo la variante a: converte solo quelle righe ed elenca le altre). In un comando: `da_dashboard.py` (specifica, con categoria «Lezione N - argomento» e nomi `L<lezione> - <pos> - <prefisso>: <titolo>`, o «V5R - argomento» e `V5R - <pos> - …` quando la lezione è il codice di una verifica; ogni a capo dentro un paragrafo della traccia diventa `<br>`, e `impaginazione.json` con sezioni, pagine, punti e preset), `crea_xml.py`, le domande CodeRunner JavaScript con `crea_xml.py` di `domande-coderunner-js` (cerca da solo la sua cartella `scripts/`, altrimenti `--js=CARTELLA`), le SQL con `crea_xml.py` di `domande-coderunner-sql` (`--sql=CARTELLA`), le PHP con `php_attesi.py` e `crea_xml.py --verifica` di `domande-php-mysqli-mock` (`--php=CARTELLA`), `unisci_xml.py`, `controlla_xml.py`, `crea_mbz.py`. Si ferma al primo passo che fallisce con l'elenco delle righe che non rispettano le convenzioni, e segnala le righe non ancora approvate. Leggi i messaggi `PRELOAD` delle domande di debug: dicono che cosa vede lo studente al primo tentativo, e deve corrispondere alla traccia.
    **Immagini**: l'originale è il file nella cartella del quiz; nella dashboard c'è una copia per l'anteprima. Lo script le confronta: se dice che sono diverse, dillo all'utente prima di consegnare, perché può aver approvato l'altra. Se la cartella non è raggiungibile in questa sessione, puoi prendere le immagini dalla dashboard (documenti di `immagini` del quiz, poi `read_asset` con l'`asset` di ognuna), salvarle con il loro `nome` in una cartella e usare quella: di' all'utente che il backup ha le immagini dell'anteprima. I file da scaricare (`.zip`, `.html`) nella dashboard non ci sono: se il quiz ne ha, servono la cartella o i file allegati in chat.
 4. **Consegna** solo il `.mbz`. L'XML (che lo script crea comunque, perché serve al backup) si consegna solo se l'utente lo chiede o se serve per un motivo preciso: per esempio aggiornare un quiz già in Moodle (`aggiornare-quiz.md`) o importare le domande nella banca senza ripristinare il quiz. Se il computer è collegato e l'utente ha indicato una cartella per i quiz generati, salva lì gli stessi file.
 
-5. **Esito nella dashboard**: alla fine scrivi nel quiz il campo `esportazione` e aggiungi questa conversazione al campo `chat` (`dashboard.md` di `progettazione-quiz`, «Registrare la chat»). Per `esportazione`: scrivi (`stato` `fatta` o `errore`, `fine`, `file`, `esito` in una riga). La pagina lo mostra accanto al pulsante «Esporta», che fa partire questo stesso lavoro in una sessione dell'attività programmata (`dashboard.md` di `progettazione-quiz`, «Esportare dalla pagina»).
+5. **Esito nella dashboard**: alla fine scrivi nel quiz il campo `esportazione` e aggiungi questa conversazione al campo `chat` (`dashboard.md` di `progettazione-quiz`, «Registrare la chat»). Per `esportazione`: scrivi (`stato` `fatta` o `errore`, `fine`, `file`, `esito` in una riga). La pagina lo mostra accanto al pulsante «Esporta», che fa partire questo stesso lavoro in una sessione dell'attività programmata (`dashboard-pagina.md` di `progettazione-quiz`, «Esportare dalla pagina»).
 
 **Prima di generare, leggi i file che riguardano il quiz**, e solo quelli:
 
@@ -88,7 +88,7 @@ Leggi solo i file che servono alla richiesta:
 | `references/strumenti-dashboard.md` | esporti o scrivi il database della dashboard: strumenti di questa app, salvataggio su file, caricamento da file |
 | `references/verifiche.md` | generi una verifica o la sua copia PDP: «Copia PDP», «Domanda delle note», «Safe Exam Browser», «Verifiche ripetibili» |
 | `references/depositi.md` | il quiz ha `deposito`, o c'è un deposito da registrare: «Depositi», «Registrare un deposito» |
-| `references/righe-coderunner.md` | il quiz ha domande CodeRunner o corrispondenze: «Righe CodeRunner», «Corrispondenze» |
+| `references/righe-coderunner.md` | il quiz ha domande CodeRunner o corrispondenze: «Righe CodeRunner», «Corrispondenze»; o `genera_quiz.py` si ferma e devi capire a che passo |
 | `references/interfaccia-html-sito.md` | il quiz ha un «Sito con l'editor» o un «Sito PHP con l'editor», o l'utente chiede di installare o aggiornare l'interfaccia `html_sito` sul server Moodle |
 | `references/aggiornare-quiz.md` | il quiz è già in Moodle: «Aggiornare un quiz già in Moodle», «Riallineare la dashboard» |
 | `references/fuori-dashboard.md` | la richiesta non viene dalla dashboard: «Distribuzione su pagine», «Produrre le domande», «Produrre le pagine», «Controllare materiale esistente» |
@@ -97,7 +97,7 @@ Leggi solo i file che servono alla richiesta:
 | `references/cloze.md` | scrivi o correggi Cloze: sintassi, le sette regole dell'utente, le quattro famiglie con esempi |
 | `references/domande.md` | risposta multipla, vero/falso, risposta breve, aperta, descrizioni |
 | `references/pagine.md` | scrivi pagine: struttura della lezione, pagina «Come lavoriamo oggi», pagina di un blocco, siti dimostrativi |
-| `references/sequenza.md` | prepari un'esercitazione completa, soprattutto con codice: le sette parti, il debugging, chi fa che cosa. |
+| `references/sequenza.md` | prepari fuori dalla dashboard un gruppo di domande con codice: quale skill CodeRunner usare per ogni linguaggio |
 | `references/formato-specifica.md` | **sempre** prima di produrre l'XML: formato della specifica, opzioni, script |
 | `references/backup-mbz.md` | l'utente carica un backup `.mbz` da leggere |
 | `references/esempio-specifica.txt` | modello di specifica con una domanda per famiglia: copia la forma |
@@ -116,7 +116,7 @@ Valgono anche per una risposta veloce in chat. Quelle comuni a tutte le domande 
 | Per | Skill |
 |---|---|
 | Progettazione di un quiz completo (parte 1: preset, scaletta, tracce, dashboard) | `progettazione-quiz` |
-| Indicazioni didattiche delle verifiche di programmazione (JavaScript, SQL, PHP) | `verifiche-programmazione` |
+| Indicazioni didattiche delle verifiche di programmazione (JavaScript, SQL, PHP, HTML e CSS) | `verifiche-programmazione` |
 | CodeRunner JavaScript | `domande-coderunner-js` |
 | CodeRunner SQL (SQLite) | `domande-coderunner-sql` |
 | CodeRunner PHP con database simulato | `domande-php-mysqli-mock` |

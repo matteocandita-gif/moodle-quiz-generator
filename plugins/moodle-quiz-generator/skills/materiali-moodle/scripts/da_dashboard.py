@@ -967,7 +967,7 @@ def esegui_controlli(template, testcodes, risposta, pagina, soluzione=None, php=
     return [u.rstrip("\n") for u in r.stdout.split(separatore + "\n")]
 
 
-def specifica_controllo(r):
+def specifica_controllo(r, verifica=False):
     """Opzioni, test, soluzione e codice di partenza di un esercizio con controllo, già controllati."""
     opzioni, test, answer, preload = {}, [], "", ""
     for n, a, c in sezioni_cr(r.get("coderunner")):
@@ -1020,7 +1020,7 @@ def specifica_controllo(r):
         if errore:
             raise ValueError(errore)
     opzioni.setdefault("risposta", "css")
-    opzioni.setdefault("controllo", "visibile")
+    opzioni.setdefault("controllo", "nascosto" if verifica else "visibile")   # come nel sito con l'editor
     pagina = "stile.css" if opzioni["risposta"] == "css" else "index.html"
     import xml.etree.ElementTree as ET
     template = ET.parse(PROTOTIPO_CONTROLLO).getroot().find("question/template").text or ""
@@ -1033,10 +1033,11 @@ def specifica_controllo(r):
 
 def domanda_controllo(quiz, r):
     """Esercizio con controllo automatico (prototipo css_con_test), già in Moodle XML: casella di risposta con
-    l'editor CSS o HTML, un test per controllo con il peso scritto nella riga. Con «controllo: nascosto» il
+    l'editor CSS o HTML, un test per controllo con il peso scritto nella riga. Con «controllo: nascosto»
+    (predefinito nelle verifiche) il
     pulsante Verifica e i risultati dei test sono nascosti (hidecheck; displayfeedback da feedback_coderunner) e il
     punteggio si calcola alla consegna, come in una verifica."""
-    opzioni, pagina, test, answer, preload = specifica_controllo(r)
+    opzioni, pagina, test, answer, preload = specifica_controllo(r, e_verifica(quiz))
     tr = r.get("traccia") or ""
     if not tr.strip():
         raise ValueError("traccia vuota")

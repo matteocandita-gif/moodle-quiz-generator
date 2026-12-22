@@ -43,4 +43,4 @@ Con `ArtifactData` le stesse voci vanno in una `batch`: `path` diviso in `collec
 
 ## Se il database non si legge su file
 
-È un caso raro: nessuno dei due modi c'è in questa sessione, neanche dopo `ToolSearch`. Solo allora, per un quiz, chiedi all'utente il file del pulsante «Scarica il quiz» (`dashboard.md` di `progettazione-quiz`, «Scaricare il quiz su file»).
+È un caso raro: nessuno dei due modi c'è in questa sessione, neanche dopo `ToolSearch`. Solo allora, per un quiz, chiedi all'utente il file del pulsante «Scarica il quiz» (`dashboard-pagina.md` di `progettazione-quiz`, «Scaricare il quiz su file»).
